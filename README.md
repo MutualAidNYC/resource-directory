@@ -232,7 +232,7 @@ The site and the API deploy together to Cloudflare as one Worker, `resource-dire
 
 The last two POST the Worker's deploy hook.
 
-A second Cron Trigger runs `worker/src/alerts.ts` every hour. It posts to Slack when runs of the Worker failed in the past hour, or when the Worker hasn't been deployed for over a day (the daily rebuild isn't landing, so the data may be out of date). It POSTs `{"text": "..."}`, Slack's incoming-webhook format, which can also be used with other messaging products.
+A second Cron Trigger runs `worker/src/alerts.ts` every hour. It posts to Slack when runs of the Worker failed in the past hour, or when the Worker hasn't been deployed for over a day (the daily rebuild isn't landing, so the data may be out of date). It POSTs `{"text": "..."}`, Slack's incoming-webhook format, which can also be used with other messaging products. Without its secrets, each run fails on purpose; to go without alerts, remove `"17 * * * *"` from `triggers.crons` in `worker/wrangler.jsonc`.
 
 ### Workers Builds settings
 
