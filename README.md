@@ -144,7 +144,7 @@ Dependabot opens update PRs every two months: one each for pip, npm and GitHub A
 
 The deploy also publishes all three as `/build-data.tar.gz`, for [previews](#previews).
 
-It then prints a build report of what to fix in Airtable. Production builds in the daily rebuild's hour also post the records to fix, each linked to Airtable, to `DIGEST_WEBHOOK_URL` (see [Workers Builds settings](#workers-builds-settings)). The build fails only if the pull fails or finds no published services. The HSDS version is `HSDS_VERSION` in `models/hsds.py`. Its schemas, and how to upgrade, are in [`schemas/hsds/`](schemas/hsds/README.md).
+It then prints a build report of what to fix in Airtable. Production builds in the daily rebuild's hour also post the records to fix, each linked to Airtable, to `DIGEST_WEBHOOK_URL` (see [Workers Builds settings](#workers-builds-settings)), and post nothing when there's nothing to fix. The build fails only if the pull fails or finds no published services. The HSDS version is `HSDS_VERSION` in `models/hsds.py`. Its schemas, and how to upgrade, are in [`schemas/hsds/`](schemas/hsds/README.md).
 
 ## Airtable base
 
