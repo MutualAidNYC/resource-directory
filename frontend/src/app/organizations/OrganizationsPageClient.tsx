@@ -3,8 +3,9 @@
 import { FormEvent, MouseEventHandler, Ref, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { OrganizationCard } from '@/components/organizations/OrganizationCard';
-import { ORGANIZATION_FIELDS, search } from '@/lib/search';
+import { noMatchHelp, ORGANIZATION_FIELDS, search } from '@/lib/search';
 import { CountLine } from '@/components/ui/CountLine';
+import { NoMatchNote } from '@/components/ui/NoMatchNote';
 import { Pagination, PerPage, paginate } from '@/components/ui/Pagination';
 import { rememberOnDetailClick } from '@/lib/listUrl';
 import type { OrganizationListItem } from '@/lib/types';
@@ -53,12 +54,23 @@ export default function OrganizationsPageClient({ organizations }: Organizations
         setState(next);
     }
 
-    const results = useMemo(
+    const matches = useMemo(
         () => search(organizations, state.q, ORGANIZATION_FIELDS),
         [organizations, state.q],
     );
     const searched = state.q.trim();
+    // Nothing matches every word: a spelling fix, and the groups matching some words.
+    const help = useMemo(
+        () =>
+            matches.length || !searched
+                ? undefined
+                : noMatchHelp(organizations, state.q, ORGANIZATION_FIELDS),
+        [matches, organizations, state.q, searched],
+    );
+    const someWords = help !== undefined && help.someWords.length > 0;
+    const results = someWords ? help.someWords : matches;
     const { shown, page, pageCount, range, perPage } = paginate(results, state.page, state.per);
+    const count = `${pageCount > 1 ? `Showing ${range} of ` : ''}${groups(results.length)}${searched && ` for “${searched}”`}`;
 
     /**
      * Keep the state in the URL. `replaceState`, so typing doesn't add a history entry
@@ -87,7 +99,24 @@ export default function OrganizationsPageClient({ organizations }: Organizations
         <OrganizationGrid
             organizations={shown}
             searched={searched}
-            count={`${pageCount > 1 ? `Showing ${range} of ` : ''}${groups(results.length)}${searched && ` for “${searched}”`}`}
+            count={count}
+            // The note above the results isn't announced, so its gist is.
+            status={someWords ? `No groups match every word. ${count}` : count}
+            note={
+                help && (
+                    <NoMatchNote
+                        things="groups"
+                        searched={searched}
+                        unmatched={help.unmatched}
+                        didYouMean={help.didYouMean}
+                        someWords={someWords}
+                        onSearch={(q) => {
+                            updateQuery(q);
+                            requestAnimationFrame(() => countRef.current?.focus());
+                        }}
+                    />
+                )
+            }
             countRef={countRef}
             perPage={
                 <PerPage total={results.length} per={perPage} onPer={(per) => update({ per })} />
@@ -174,6 +203,10 @@ interface OrganizationGridProps {
     searched?: string;
     /** The count line; defaults to the number of cards. */
     count?: string;
+    /** What screen readers hear for the count; defaults to `count`. */
+    status?: string;
+    /** Above the cards: what to try when a search finds nothing. */
+    note?: React.ReactNode;
     countRef?: Ref<HTMLParagraphElement>;
     /** The search box; left out while the page loads (no JavaScript yet). */
     searchBox?: React.ReactNode;
@@ -189,6 +222,8 @@ export function OrganizationGrid({
     organizations,
     searched = '',
     count = groups(organizations.length),
+    status,
+    note,
     countRef,
     searchBox,
     perPage,
@@ -207,9 +242,11 @@ export function OrganizationGrid({
             {/* So the cards' h3s don't follow the h1 directly. */}
             <h2 className="sr-only">All groups</h2>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                <CountLine ref={countRef} text={count} />
+                <CountLine ref={countRef} text={count} status={status || count} />
                 {perPage}
             </div>
+
+            {note}
 
             {/* Groups Grid: equal columns, equal heights per row */}
             {total > 0 ? (
@@ -222,16 +259,19 @@ export function OrganizationGrid({
                     {pagination}
                 </>
             ) : (
-                <div className="text-center py-16">
-                    <h3 className="mb-2">
-                        {searched ? `No results for "${searched}"` : 'No groups found'}
-                    </h3>
-                    <p>
-                        {searched
-                            ? 'Try a different search term.'
-                            : 'No groups are currently available.'}
-                    </p>
-                </div>
+                // The note above says what matched nothing; this is for when there's no note.
+                !note && (
+                    <div className="text-center py-16">
+                        <h3 className="mb-2">
+                            {searched ? `No results for "${searched}"` : 'No groups found'}
+                        </h3>
+                        <p>
+                            {searched
+                                ? 'Try a different search term.'
+                                : 'No groups are currently available.'}
+                        </p>
+                    </div>
+                )
             )}
         </div>
     );

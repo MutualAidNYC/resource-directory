@@ -5,9 +5,10 @@ import { useSearchParams } from 'next/navigation';
 import { MapContainer } from '@/components/map/MapContainer';
 import { ServiceCard } from '@/components/services/ServiceCard';
 import { CountLine } from '@/components/ui/CountLine';
+import { NoMatchNote } from '@/components/ui/NoMatchNote';
 import { Pagination, PerPage, paginate } from '@/components/ui/Pagination';
 import { rememberOnDetailClick } from '@/lib/listUrl';
-import { search, SERVICE_FIELDS } from '@/lib/search';
+import { noMatchHelp, search, SERVICE_FIELDS } from '@/lib/search';
 import type { Category, MapService } from '@/lib/types';
 import { BAR, FRAME, PAGE, TEXT_BUTTON } from '@/lib/styles';
 
@@ -116,15 +117,36 @@ export default function MapPageClient({
 
     // Dropdown filters first (pass/fail), then search (lib/search.ts): every word
     // must match, best matches first.
-    const filteredServices = useMemo(() => {
-        const filtered = services.filter(
-            (service) =>
-                (!state.category || service.needFocus.includes(state.category)) &&
-                (!state.community || service.communityFocus.includes(state.community)) &&
-                (!state.area || service.service_areas.includes(state.area)),
-        );
-        return search(filtered, state.q, SERVICE_FIELDS);
-    }, [services, state.q, state.category, state.community, state.area]);
+    const filtered = useMemo(
+        () =>
+            services.filter(
+                (service) =>
+                    (!state.category || service.needFocus.includes(state.category)) &&
+                    (!state.community || service.communityFocus.includes(state.community)) &&
+                    (!state.area || service.service_areas.includes(state.area)),
+            ),
+        [services, state.category, state.community, state.area],
+    );
+    const matches = useMemo(() => search(filtered, state.q, SERVICE_FIELDS), [filtered, state.q]);
+
+    const searched = state.q.trim();
+    const applied = FILTERS.filter((f) => state[f.key]);
+
+    // Nothing matches every word: a spelling fix, the resources matching some of the
+    // words (shown instead), and how many match with no filters.
+    const help = useMemo(() => {
+        if (matches.length > 0 || !searched) return undefined;
+        const inFilters = noMatchHelp(filtered, state.q, SERVICE_FIELDS);
+        if (!applied.length) return { ...inFilters, withoutFilters: 0 };
+        return {
+            ...inFilters,
+            // Fix only words no resource has: "rental" in Food isn't a typo for "mental".
+            didYouMean: noMatchHelp(services, state.q, SERVICE_FIELDS).didYouMean,
+            withoutFilters: search(services, state.q, SERVICE_FIELDS).length,
+        };
+    }, [matches, filtered, services, state.q, searched, applied.length]);
+    const someWords = help !== undefined && help.someWords.length > 0;
+    const filteredServices = someWords ? help.someWords : matches;
 
     // Get locations for map
     const mapLocations = useMemo(() => {
@@ -162,8 +184,6 @@ export default function MapPageClient({
         });
     }, [filteredServices]);
 
-    const searched = state.q.trim();
-    const applied = FILTERS.filter((f) => state[f.key]);
     const isMap = state.view === 'map';
     const total = filteredServices.length;
     const unmapped = total - mapLocations.length;
@@ -178,11 +198,19 @@ export default function MapPageClient({
         !isMap && pageCount > 1
             ? `Showing ${range} of ${resources(total)}${searched ? ` for “${searched}”` : ''}`
             : `${resources(total)} ${searched ? `for “${searched}”` : 'found'}`;
+    // The note above the results isn't announced, so its gist is.
     const countStatus =
+        (someWords ? 'No resources match every word. ' : '') +
         countText +
         (applied.length
             ? `, filtered by ${applied.map((f) => `${f.label}: ${state[f.key]}`).join(', ')}`
             : '');
+
+    /** Search for the suggested spelling; its button goes, so focus moves to the count. */
+    const searchFor = (q: string) => {
+        update({ q });
+        requestAnimationFrame(() => countRef.current?.focus());
+    };
 
     const searchInput = (id: string, className: string) => (
         <input
@@ -305,7 +333,7 @@ export default function MapPageClient({
                     </h2>
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                         <CountLine ref={countRef} text={countText} status={countStatus} />
-                        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                        <div className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-3">
                             {/* The map shows every result, so no page size there. */}
                             {!isMap && (
                                 <PerPage
@@ -359,6 +387,30 @@ export default function MapPageClient({
                         </div>
                     )}
 
+                    {help && (
+                        <NoMatchNote
+                            things="resources"
+                            searched={searched}
+                            unmatched={help.unmatched}
+                            didYouMean={help.didYouMean}
+                            someWords={someWords}
+                            onSearch={searchFor}
+                            withoutFilters={
+                                help.withoutFilters > 0
+                                    ? {
+                                          count: resources(help.withoutFilters),
+                                          onClick: () => {
+                                              update({ category: '', community: '', area: '' });
+                                              requestAnimationFrame(() =>
+                                                  countRef.current?.focus(),
+                                              );
+                                          },
+                                      }
+                                    : undefined
+                            }
+                        />
+                    )}
+
                     {isMap ? (
                         <>
                             <p ref={mapNoteRef} tabIndex={-1} className="mb-3">
@@ -399,7 +451,7 @@ export default function MapPageClient({
                         </>
                     ) : (
                         <div className="py-10 text-center">
-                            <p>Try fewer filters or a different word.</p>
+                            <p>Try another word{applied.length > 0 && ' or fewer filters'}.</p>
                             <button
                                 type="button"
                                 onClick={clearAll}
