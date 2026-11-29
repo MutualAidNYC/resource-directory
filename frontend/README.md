@@ -21,6 +21,7 @@ What belongs to Mutual Aid NYC is in these places. Change them to run the direct
 | Names, copy, header, footer and social links, submit and suggest links, the map's starting view | `src/site.config.ts` |
 | Logo | `public/logo.png` (square) |
 | Category icons | `public/icons/need_categories/` (below) |
+| Search synonyms | `src/search-synonyms.json` (below) |
 | Colors | `@theme` in `src/app/globals.css`. Check new colors meet WCAG 2.2 AA contrast |
 | Fonts | `src/app/layout.tsx` (`next/font` needs the font names in code) |
 | The API's title and publisher | `../static_build/openapi.json`, `../static_build/worker_data.py` |
@@ -28,6 +29,8 @@ What belongs to Mutual Aid NYC is in these places. Change them to run the direct
 Leave `submitUrl`, `suggestUrl` or `newsletterUrl` out of the config to hide that link.
 
 **Category icons.** The home page's category tiles show `<slug>.png` from `public/icons/need_categories/`. The slug is the category name in lowercase with each run of other characters replaced by `-` ("Delivery/Transport" → `delivery-transport.png`). Square PNG, at least 60×60, shown at 32–40px, with empty alt text because the name is beside it. A category without an icon shows a plain circle. Renaming a category in Airtable means renaming its icon.
+
+**Search synonyms.** `src/search-synonyms.json` is a list of groups of single words; a search for any word in a group also finds the others, as whole words, ranked after what was typed (`["lawyer", "attorney"]`). Lowercase, no punctuation. Renaming a category in Airtable means checking this file.
 
 ## Data
 
@@ -44,4 +47,6 @@ The API docs page (`/api-docs`) is built from `../static_build/openapi.json` by 
 
 ## Search
 
-`src/lib/search.ts` is shared with the API: `worker/` imports it, so a change here also changes the API's `search`. After changing it, run `npm test` in `worker/` too.
+`src/lib/search.ts` is shared with the API: `worker/` imports it, so a change here also changes the API's `search`. After changing it, run `npm test` in `worker/` too (`test/search.test.ts`).
+
+When nothing matches every word, the Resources and Groups pages show what matches some of the words, a spelling fix ("Did you mean…") and, on Resources, how many match without the filters. That help is the site's only; the API's `search` always means every word.

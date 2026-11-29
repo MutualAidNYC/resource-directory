@@ -52,6 +52,8 @@ describe('singular', () => {
         ['boxes', 'box'],
         ['churches', 'church'],
         ['challenges', 'challenge'],
+        ['sizes', 'size'],
+        ['lives', 'life'],
         ['children', 'child'],
         ['women', 'woman'],
         ['men', 'man'],
