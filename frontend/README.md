@@ -30,7 +30,7 @@ Leave `submitUrl`, `suggestUrl` or `newsletterUrl` out of the config to hide tha
 
 **Category icons.** The home page's category tiles show `<slug>.png` from `public/icons/need_categories/`. The slug is the category name in lowercase with each run of other characters replaced by `-` ("Delivery/Transport" → `delivery-transport.png`). Square PNG, at least 60×60, shown at 32–40px, with empty alt text because the name is beside it. A category without an icon shows a plain circle. Renaming a category in Airtable means renaming its icon.
 
-**Search synonyms.** `src/search-synonyms.json` is a list of groups of single words; a search for any word in a group also finds the others, as whole words, ranked after what was typed (`["lawyer", "attorney"]`). Lowercase, no punctuation. Renaming a category in Airtable means checking this file.
+**Search synonyms.** `src/search-synonyms.json` is a list of groups of single words; a search for any word in a group also finds the others, as whole words, ranked after what was typed (`["lawyer", "attorney"]`). Lowercase, no punctuation. Words under 5 letters don't get a plural. Renaming a category in Airtable means checking this file.
 
 ## Data
 

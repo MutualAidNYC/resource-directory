@@ -56,6 +56,7 @@ describe('singular', () => {
         ['lives', 'life'],
         ['children', 'child'],
         ['women', 'woman'],
+        ['womens', 'woman'],
         ['men', 'man'],
     ])('%s → %s', (plural, one) => expect(singular(plural)).toBe(one));
 

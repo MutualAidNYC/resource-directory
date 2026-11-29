@@ -138,10 +138,11 @@ export default function MapPageClient({
         if (matches.length > 0 || !searched) return undefined;
         const inFilters = noMatchHelp(filtered, state.q, SERVICE_FIELDS);
         if (!applied.length) return { ...inFilters, withoutFilters: 0 };
+        const all = noMatchHelp(services, state.q, SERVICE_FIELDS);
         return {
             ...inFilters,
-            // Fix only words no resource has: "rental" in Food isn't a typo for "mental".
-            didYouMean: noMatchHelp(services, state.q, SERVICE_FIELDS).didYouMean,
+            unmatched: all.unmatched,
+            didYouMean: all.didYouMean,
             withoutFilters: search(services, state.q, SERVICE_FIELDS).length,
         };
     }, [matches, filtered, services, state.q, searched, applied.length]);

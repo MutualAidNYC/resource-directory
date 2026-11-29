@@ -102,6 +102,7 @@ export function normalize(text: string): string {
 const IRREGULAR_PLURALS: Readonly<Record<string, string>> = {
     children: 'child',
     women: 'woman',
+    womens: 'woman',
     men: 'man',
     lives: 'life', // not "live": "people who live in…"
 };
