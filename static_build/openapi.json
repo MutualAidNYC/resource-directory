@@ -612,7 +612,7 @@
         "name": "search",
         "in": "query",
         "required": false,
-        "description": "Full text search: records that contain every word (the first 8 different words count).",
+        "description": "Full text search: records that contain every word, or its singular, plural or a synonym, best matches first (the first 8 different words count).",
         "schema": {
           "type": "string"
         }

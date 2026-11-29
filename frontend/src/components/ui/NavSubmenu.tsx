@@ -54,7 +54,7 @@ export function NavSubmenu({ label, items }: NavSubmenuProps) {
             <button
                 aria-expanded={open}
                 onClick={() => setOpen((v) => !v)}
-                className="nav-link inline-flex items-center gap-1 bg-transparent border-0 cursor-pointer"
+                className="nav-link inline-flex items-center gap-1 bg-transparent border-0"
             >
                 {label}
                 <svg

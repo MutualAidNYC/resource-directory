@@ -61,6 +61,16 @@ def test_pin_and_address_come_from_the_first_location_with_coordinates():
     assert fridge.address == "2 Side St, New York"  # not the hall's, which has no coordinates
 
 
+def test_services_are_in_name_order_like_the_api():
+    raw = pull()
+    edit(raw, FRIDGE, name="zebra Fridge")  # first in the pull, last by name (case ignored)
+    dataset = Dataset.from_pull(raw)
+
+    services = map_data(dataset, select(dataset), Terms.from_dataset(dataset)).services
+
+    assert [s.name for s in services] == ["Hotline", "Orphan", "zebra Fridge"]
+
+
 def test_service_areas_in_airtable_order(dataset: Dataset, published: Published, terms: Terms):
     data = map_data(dataset, published, terms)
 

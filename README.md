@@ -144,7 +144,7 @@ Dependabot opens update PRs every two months: one each for pip, npm and GitHub A
 
 The deploy also publishes all three as `/build-data.tar.gz`, for [previews](#previews).
 
-It then prints a build report of what to fix in Airtable. Production builds in the daily rebuild's hour also post the records to fix, each linked to Airtable, to `DIGEST_WEBHOOK_URL` (see [Workers Builds settings](#workers-builds-settings)). The build fails only if the pull fails or finds no published services. The HSDS version is `HSDS_VERSION` in `models/hsds.py`. Its schemas, and how to upgrade, are in [`schemas/hsds/`](schemas/hsds/README.md).
+It then prints a build report of what to fix in Airtable. Production builds in the daily rebuild's hour also post the records to fix, each linked to Airtable, to `DIGEST_WEBHOOK_URL` (see [Workers Builds settings](#workers-builds-settings)), and post nothing when there's nothing to fix. The build fails only if the pull fails or finds no published services. The HSDS version is `HSDS_VERSION` in `models/hsds.py`. Its schemas, and how to upgrade, are in [`schemas/hsds/`](schemas/hsds/README.md).
 
 ## Airtable base
 
@@ -186,7 +186,7 @@ A read-only [HSDS](https://docs.openreferral.org/en/latest/hsds/api_reference.ht
 | Parameter | Lists | Notes |
 |-----------|-------|-------|
 | `page`, `per_page` | all | 50 per page by default; at most 1,000 |
-| `search` | all | Search returns the records that contain every word you search for (the first 8 different words count) |
+| `search` | all | Search returns the records that contain every word you search for, or its singular, plural or a synonym, best matches first (the first 8 different words count) |
 | `organization_id` | services, service_at_locations | |
 | `taxonomy_term_id`, `taxonomy_id` | services, organizations, service_at_locations | For organizations: those with a matching service |
 | `taxonomy_id`, `parent_id`, `top_only` | taxonomy_terms | |
@@ -232,7 +232,7 @@ The site and the API deploy together to Cloudflare as one Worker, `resource-dire
 
 The last two POST the Worker's deploy hook.
 
-A second Cron Trigger runs `worker/src/alerts.ts` every hour. It posts to Slack when runs of the Worker failed in the past hour, or when the Worker hasn't been deployed for over a day (the daily rebuild isn't landing, so the data may be out of date). It POSTs `{"text": "..."}`, Slack's incoming-webhook format, which can also be used with other messaging products.
+A second Cron Trigger runs `worker/src/alerts.ts` every hour. It posts to Slack when runs of the Worker failed in the past hour, or when the Worker hasn't been deployed for over a day (the daily rebuild isn't landing, so the data may be out of date). It POSTs `{"text": "..."}`, Slack's incoming-webhook format, which can also be used with other messaging products. Without its secrets, each run fails on purpose; to go without alerts, remove `"17 * * * *"` from `triggers.crons` in `worker/wrangler.jsonc`.
 
 ### Workers Builds settings
 
