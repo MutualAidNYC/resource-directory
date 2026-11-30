@@ -59,6 +59,13 @@ class Language(HSDSModel):
     code: str | None = None
 
 
+class ServiceArea(HSDSModel):
+    """Who a service is for (e.g. a borough), not where it is."""
+
+    id: str
+    name: str
+
+
 class Attribute(HSDSModel):
     """Links a record (here: a service) to a taxonomy term."""
 
@@ -153,4 +160,5 @@ class Service(ServiceSummary):
     phones: list[Phone] | None = None
     service_at_locations: list[ServiceAtLocation] | None = None
     languages: list[Language] | None = None
+    service_areas: list[ServiceArea] | None = None
     attributes: list[Attribute] | None = None  # taxonomy terms (categories)

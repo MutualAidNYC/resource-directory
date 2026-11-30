@@ -1,4 +1,4 @@
-"""HSDS objects for linked records (phones, languages, locations, addresses).
+"""HSDS objects for linked records (phones, languages, service areas, locations, addresses).
 
 Shared by the service and organization outputs. Links to records missing from the
 pull (deleted, or in a table the config leaves out) are skipped.
@@ -9,7 +9,7 @@ from __future__ import annotations
 from data_layer.dataset import Dataset
 from data_layer.ids import hsds_id
 from models.airtable import LocationResponse, ServiceAtLocationResponse, ServiceResponse
-from models.hsds import Address, Language, Location, Phone
+from models.hsds import Address, Language, Location, Phone, ServiceArea
 
 
 def service_places(
@@ -39,6 +39,15 @@ def languages(dataset: Dataset, ids: list[str] | None) -> list[Language]:
     return [
         Language(id=hsds_id("languages", lang.id), name=lang.name, code=lang.code)
         for lang in dataset.languages.get_bulk(ids or [])
+    ]
+
+
+def service_areas(dataset: Dataset, ids: list[str] | None) -> list[ServiceArea]:
+    """The linked service area records with a name, in link order."""
+    return [
+        ServiceArea(id=hsds_id("service_areas", a.id), name=a.name)
+        for a in dataset.service_areas.get_bulk(ids or [])
+        if a.name
     ]
 
 
