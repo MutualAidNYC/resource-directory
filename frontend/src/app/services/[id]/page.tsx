@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getMapService, getOrganization, getService, serviceIds } from '@/lib/data';
-import { externalHref } from '@/lib/format';
+import { externalHref, formatDate } from '@/lib/format';
 import { MapAside } from '@/components/map/MapAside';
 import type { MapLocation } from '@/components/map/MapView';
 import { ContactList } from '@/components/ui/ContactList';
@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: ServiceDetailPageProps): Prom
 }
 
 /**
- * Service detail page: a full-width head (name, organization, contact information), then
+ * Service detail page: a full-width head (name, organization, contact information, when
+ * the details were last checked), then
  * "About this resource" and "Who it's for" beside a map of its locations. Services with
  * no location (hotlines, online, citywide) get no map and one column.
  */
@@ -50,6 +51,8 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
     const needFocus = categories?.needFocus ?? [];
     const communityFocus = categories?.communityFocus ?? [];
     const areas = categories?.service_areas ?? [];
+    // When someone last confirmed the details (HSDS assured_date), not when the record changed.
+    const checked = formatDate(service.assured_date);
     const organization = service.organization_id
         ? getOrganization(service.organization_id)
         : undefined;
@@ -101,6 +104,16 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                 locations={locations}
             />
 
+            {checked && (
+                <p className="mt-4 text-lg flex items-start gap-2 text-muted">
+                    <Icon name="calendar-check" className="w-5 h-5 mt-1 shrink-0" />
+                    <span>
+                        Details last checked:{' '}
+                        <time dateTime={service.assured_date}>{checked}</time>
+                    </span>
+                </p>
+            )}
+
             <div
                 className={`mt-10 grid gap-10 ${pins.length > 0 ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-12' : ''}`}
             >
@@ -147,7 +160,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                                 {areas.length > 0 && (
                                     <div>
                                         <p className={`${BRAND_LABEL} text-sm mb-2`}>Area</p>
-                                        <p>{areas.join(', ')}</p>
+                                        <p className="text-lg">{areas.join(', ')}</p>
                                     </div>
                                 )}
                             </div>
