@@ -61,10 +61,13 @@ export function ContactList({ name, website, phones, email, locations }: Contact
                 <Entry label="Address">
                     {addresses.map((address) => (
                         <div key={address.id} className="mt-3 first:mt-0">
-                            {/* Many locations are named after their street: don't say it twice. */}
-                            {address.name && !address.text.startsWith(address.name) && (
-                                <p>{address.name}</p>
-                            )}
+                            {/* Many locations are named after their street: don't display it twice. */}
+                            {address.name &&
+                                !address.text
+                                    .toLowerCase()
+                                    .startsWith(address.name.toLowerCase()) && (
+                                    <p>{address.name}</p>
+                                )}
                             <address className="not-italic">{address.text}</address>
                             <ExternalLink
                                 href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address.text)}`}
