@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { MapContainer } from '@/components/map/MapContainer';
 import { ServiceCard } from '@/components/services/ServiceCard';
 import { CountLine } from '@/components/ui/CountLine';
+import { Icon } from '@/components/ui/Icon';
 import { NoMatchNote } from '@/components/ui/NoMatchNote';
 import { Pagination, PerPage, paginate } from '@/components/ui/Pagination';
 import { rememberOnDetailClick } from '@/lib/listUrl';
@@ -282,8 +283,9 @@ export default function MapPageClient({
                     onClick={() => setIsFiltersOpen(!isFiltersOpen)}
                     aria-expanded={isFiltersOpen}
                     aria-controls="filters-panel"
-                    className="mt-2.5 px-3.5 py-2 border border-muted bg-card-bg"
+                    className="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 border border-muted bg-card-bg"
                 >
+                    <Icon name="filter" className="w-4 h-4 shrink-0" />
                     {isFiltersOpen ? 'Hide filters' : 'Filters'}
                     {/* As text, so it doesn't rely on color. */}
                     {applied.length > 0 && ` (${applied.length})`}
