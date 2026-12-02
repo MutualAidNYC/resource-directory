@@ -75,3 +75,7 @@ export function websiteLabel(href: string): { text: string; detail: string } {
     const handle = segment && !NOT_A_HANDLE.has(segment) ? `@${segment.replace(/^@/, '')}` : '';
     return { text: platform, detail: handle };
 }
+
+/** "1 resource", "1,234 resources". */
+export const resources = (n: number) =>
+    `${n.toLocaleString()} ${n === 1 ? 'resource' : 'resources'}`;

@@ -2,6 +2,8 @@ import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { getMapData } from '@/lib/data';
 import MapPageClient, { ResourceGrid } from './MapPageClient';
+import { CountLine } from '@/components/ui/CountLine';
+import { resources } from '@/lib/format';
 import { BAR, PAGE } from '@/lib/styles';
 import { site } from '@/site.config';
 
@@ -24,9 +26,10 @@ export default function ServicesPage() {
                 <div className={`${PAGE} pt-10 pb-16`}>
                     <div className={`${BAR} mb-4`} />
                     <h1 className="mb-6">Resources</h1>
-                    <p className="mb-4 font-header font-bold text-lg text-secondary">
-                        {services.length.toLocaleString()} resources
-                    </p>
+                    <h2 className="sr-only">Results</h2>
+                    <div className="mb-4">
+                        <CountLine text={`${resources(services.length)} found`} />
+                    </div>
                     <ResourceGrid services={services} />
                 </div>
             }

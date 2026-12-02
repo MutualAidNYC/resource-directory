@@ -8,6 +8,7 @@ import { CountLine } from '@/components/ui/CountLine';
 import { Icon } from '@/components/ui/Icon';
 import { NoMatchNote } from '@/components/ui/NoMatchNote';
 import { Pagination, PerPage, paginate } from '@/components/ui/Pagination';
+import { resources } from '@/lib/format';
 import { rememberOnDetailClick } from '@/lib/listUrl';
 import { noMatchHelp, search, SERVICE_FIELDS } from '@/lib/search';
 import type { Category, MapService } from '@/lib/types';
@@ -25,6 +26,13 @@ const KEYS = ['q', 'address', 'view', 'page', 'per'] as const;
 const MULTI = ['category', 'community', 'area'] as const;
 type State = Record<(typeof KEYS)[number], string> & Record<(typeof MULTI)[number], string[]>;
 
+// The Address filter's options. "Has an address" means a pin, the same test as the map.
+const HAS_ADDRESS = 'Has an address';
+const NO_ADDRESS = 'No address listed';
+
+/** Has a pin on the map. The Address filter, the map and "View on map" all use this. */
+const hasPin = (s: MapService) => s.latitude != null && s.longitude != null;
+
 const urlFor = (state: State) => {
     const params = new URLSearchParams();
     for (const k of MULTI) for (const v of state[k]) params.append(k, v);
@@ -33,15 +41,19 @@ const urlFor = (state: State) => {
     return qs ? `/services?${qs}` : '/services';
 };
 
-const fromParams = (params: URLSearchParams) =>
-    ({
+const fromParams = (params: URLSearchParams) => {
+    const state = {
         ...Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])),
         ...Object.fromEntries(
             MULTI.map((k) => [k, [...new Set(params.getAll(k))].filter(Boolean)]),
         ),
-    }) as State;
+    } as State;
+    // Anything else would hide every resource behind a chip the dropdown can't show.
+    if (![HAS_ADDRESS, NO_ADDRESS].includes(state.address)) state.address = '';
+    return state;
+};
 
-/** The dropdowns, with their labels (also the chips' names). */
+/** The filters, with their labels (also the chips' names). */
 const FILTERS = [
     { key: 'category', label: 'Type of aid' },
     { key: 'community', label: 'Community focus' },
@@ -57,12 +69,6 @@ const NO_FILTERS = Object.fromEntries(FILTERS.map((f) => [f.key, EMPTY[f.key]]))
 
 /** A filter's values as a list: none, one (a dropdown) or several (the category filters). */
 const values = (value: string | string[]) => (Array.isArray(value) ? value : value ? [value] : []);
-
-// The Address filter's options. "Has an address" means a pin, the same test as the map.
-const HAS_ADDRESS = 'Has an address';
-const NO_ADDRESS = 'No address listed';
-
-const resources = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'resource' : 'resources'}`;
 
 interface MapPageClientProps {
     services: MapService[];
@@ -115,7 +121,7 @@ export default function MapPageClient({
         };
     }, []);
 
-    // Sync state when URL params change (e.g. header SearchBar navigation). Done
+    // Sync state when URL params change (e.g. the sub-nav's Resources link). Done
     // while rendering, not in an effect, so the page never renders with stale filters
     const [prevSearchParams, setPrevSearchParams] = useState(searchParams);
     if (searchParams !== prevSearchParams) {
@@ -176,8 +182,7 @@ export default function MapPageClient({
                     (!state.area.length ||
                         service.service_areas.some((a) => state.area.includes(a))) &&
                     (!state.address ||
-                        state.address ===
-                            (service.latitude && service.longitude ? HAS_ADDRESS : NO_ADDRESS)),
+                        state.address === (hasPin(service) ? HAS_ADDRESS : NO_ADDRESS)),
             ),
         [services, state.category, state.community, state.area, state.address],
     );
@@ -207,16 +212,14 @@ export default function MapPageClient({
     // Pins for the map. Resources at one address share a pin; its popup lists them all.
     const mapLocations = useMemo(
         () =>
-            filteredServices
-                .filter((s) => s.latitude && s.longitude)
-                .map((s) => ({
-                    id: s.id,
-                    name: s.name,
-                    latitude: s.latitude!,
-                    longitude: s.longitude!,
-                    orgName: s.organization_name,
-                    href: `/services/${s.id}`,
-                })),
+            filteredServices.filter(hasPin).map((s) => ({
+                id: s.id,
+                name: s.name,
+                latitude: s.latitude!,
+                longitude: s.longitude!,
+                orgName: s.organization_name,
+                href: `/services/${s.id}`,
+            })),
         [filteredServices],
     );
 
@@ -367,7 +370,7 @@ export default function MapPageClient({
             <div className={`${BAR} mb-4`} />
             <h1 className="mb-6">Resources</h1>
 
-            {/* Phones: search on its own, then the Filters button for the dropdowns. */}
+            {/* Phones: search on its own, then the Filters button for the filters. */}
             <div className="md:hidden mb-4 bg-section-alt p-3">
                 <form role="search" onSubmit={handleSearchSubmit}>
                     <label htmlFor="search-resources-phone" className="sr-only">
@@ -567,16 +570,19 @@ export default function MapPageClient({
                             />
                         </>
                     ) : (
-                        <div className="py-10 text-center">
-                            <p>Try another word{applied.length > 0 && ' or fewer filters'}.</p>
-                            <button
-                                type="button"
-                                onClick={clearAll}
-                                className="btn btn-secondary mt-3"
-                            >
-                                Clear all
-                            </button>
-                        </div>
+                        // No search, or the note above would say what to try: only filters.
+                        !help && (
+                            <div className="py-10 text-center">
+                                <p>Try fewer filters.</p>
+                                <button
+                                    type="button"
+                                    onClick={clearAll}
+                                    className="btn btn-secondary mt-3"
+                                >
+                                    Clear all
+                                </button>
+                            </div>
+                        )
                     )}
                 </section>
             </div>
@@ -623,11 +629,8 @@ export function ResourceGrid({ services, onViewOnMap }: ResourceGridProps) {
                     organizationName={service.organization_name}
                     needFocus={service.needFocus}
                     communityFocus={service.communityFocus}
-                    // Only with a pin to go to: a location can have an address but no coordinates.
                     onViewOnMap={
-                        onViewOnMap && service.latitude != null && service.longitude != null
-                            ? () => onViewOnMap(service.id)
-                            : undefined
+                        onViewOnMap && hasPin(service) ? () => onViewOnMap(service.id) : undefined
                     }
                 />
             ))}
