@@ -18,7 +18,7 @@ const LABEL = 'block text-[15px] font-semibold mb-1.5';
 const FIELD = 'w-full border border-muted bg-card-bg px-3 py-2 text-base';
 
 /** The URL's params, which are also the page's state: `/services?category=Food&view=map`. */
-const KEYS = ['q', 'category', 'community', 'area', 'view', 'page', 'per'] as const;
+const KEYS = ['q', 'category', 'community', 'area', 'address', 'view', 'page', 'per'] as const;
 type State = Record<(typeof KEYS)[number], string>;
 
 const urlFor = (state: State) => {
@@ -33,7 +33,15 @@ const FILTERS = [
     { key: 'category', label: 'Type of help' },
     { key: 'community', label: 'Community' },
     { key: 'area', label: 'Area' },
+    { key: 'address', label: 'Address' },
 ] as const;
+
+/** Every dropdown cleared: "Clear all" and "Remove filters" both use it. */
+const NO_FILTERS = Object.fromEntries(FILTERS.map((f) => [f.key, ''])) as Partial<State>;
+
+// The Address filter's options. "Has an address" means a pin, the same test as the map.
+const HAS_ADDRESS = 'Has an address';
+const NO_ADDRESS = 'No address listed';
 
 const fromParams = (params: URLSearchParams) =>
     Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])) as State;
@@ -49,7 +57,7 @@ interface MapPageClientProps {
 
 /**
  * The resources list with search and filters, or the same results on a map (the Map
- * tab). Everything is in the URL (?q=, ?category=, ?community=, ?area=, ?view=map, and
+ * tab). Everything is in the URL (?q=, ?category=, ?community=, ?area=, ?address=, ?view=map, and
  * the list's ?page= and ?per=), so a filtered list or map can be shared, and a back link
  * returns to the same page of results.
  */
@@ -114,7 +122,7 @@ export default function MapPageClient({
             (left[Math.min(chip, left.length - 1)] ?? countRef.current)?.focus();
         });
     };
-    const clearAll = () => clear({ q: '', category: '', community: '', area: '' });
+    const clearAll = () => clear({ q: '', ...NO_FILTERS });
 
     // Dropdown filters first (pass/fail), then search (lib/search.ts): every word
     // must match, best matches first.
@@ -124,9 +132,12 @@ export default function MapPageClient({
                 (service) =>
                     (!state.category || service.needFocus.includes(state.category)) &&
                     (!state.community || service.communityFocus.includes(state.community)) &&
-                    (!state.area || service.service_areas.includes(state.area)),
+                    (!state.area || service.service_areas.includes(state.area)) &&
+                    (!state.address ||
+                        state.address ===
+                            (service.latitude && service.longitude ? HAS_ADDRESS : NO_ADDRESS)),
             ),
-        [services, state.category, state.community, state.area],
+        [services, state.category, state.community, state.area, state.address],
     );
     const matches = useMemo(() => search(filtered, state.q, SERVICE_FIELDS), [filtered, state.q]);
 
@@ -251,7 +262,7 @@ export default function MapPageClient({
                 ))}
             </select>
             {help && (
-                <p id={`filter-${key}-help`} className="mt-1 text-sm text-muted">
+                <p id={`filter-${key}-help`} className="mt-1 text-sm">
                     {help}
                 </p>
             )}
@@ -328,6 +339,13 @@ export default function MapPageClient({
                             serviceAreas,
                             'Where a resource is offered, not where it is located.',
                         )}
+                    {select(
+                        'address',
+                        'Address',
+                        'All resources',
+                        [HAS_ADDRESS, NO_ADDRESS],
+                        'Resources like hotlines and online programs have no address.',
+                    )}
                 </div>
 
                 <section aria-labelledby="results-heading" className="min-w-0">
@@ -403,7 +421,7 @@ export default function MapPageClient({
                                     ? {
                                           count: resources(help.withoutFilters),
                                           onClick: () => {
-                                              update({ category: '', community: '', area: '' });
+                                              update(NO_FILTERS);
                                               requestAnimationFrame(() =>
                                                   countRef.current?.focus(),
                                               );
