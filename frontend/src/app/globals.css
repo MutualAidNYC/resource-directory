@@ -35,6 +35,8 @@
 @theme inline {
     /* Francois One: short labels above headings and beside values (brand guide). */
     --font-label: var(--font-francois), sans-serif;
+    /* Poppins: headings, buttons and other short emphasis. */
+    --font-header: var(--font-poppins), sans-serif;
 }
 
 :root {
@@ -45,7 +47,6 @@
     /* Baseline font variables — next/font overrides these on body via CSS class */
     --font-karla: Karla, sans-serif;
     --font-poppins: Poppins, sans-serif;
-    --font-header: var(--font-poppins), sans-serif;
     --font-body: var(--font-karla), sans-serif;
 }
 
