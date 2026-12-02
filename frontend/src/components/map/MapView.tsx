@@ -35,7 +35,10 @@ interface MapViewProps {
      * browser and isn't tracked as the visitor moves.
      */
     showLocateButton?: boolean;
-    /** Without WebGL, shows a "Use the list" button that calls this (the /services map). */
+    /**
+     * Without WebGL, or when the basemap fails, shows a "Use the list" button that calls this
+     * (the /services map).
+     */
     onUseList?: () => void;
 }
 
@@ -161,6 +164,9 @@ export default function MapView({
     const locationsRef = useRef(locations);
     const highlightedIdRef = useRef(highlightedId);
     const [canRender] = useState(supportsWebGL2);
+    // The basemap's style didn't load (OpenFreeMap down or blocked): 'load' never fires, so
+    // there would be no pins, only an empty frame.
+    const [styleFailed, setStyleFailed] = useState(false);
 
     // Initialize map once; pin changes go through setData below, not a new map.
     useEffect(() => {
@@ -178,6 +184,16 @@ export default function MapView({
         // Defaults: one position per press, no tracking, accuracy circle on.
         if (showLocateButton) map.addControl(new maplibregl.GeolocateControl({}), 'top-right');
         mapRef.current = map;
+
+        // An error before the style is parsed means the style itself failed. Tile and sprite
+        // errors come after, and the map still works without them.
+        let styleParsed = false;
+        map.once('styledata', () => {
+            styleParsed = true;
+        });
+        map.on('error', () => {
+            if (!styleParsed) setStyleFailed(true);
+        });
 
         map.on('load', () => {
             map.addSource('pins', {
@@ -332,10 +348,17 @@ export default function MapView({
         }
     }, [highlightedId]);
 
-    if (!canRender) {
+    // Keyed, so React replaces the map's div (and the canvas MapLibre put in it) instead of
+    // reusing it for this one.
+    if (!canRender || styleFailed) {
         return (
-            <div className="w-full h-full bg-section-alt flex flex-col items-center justify-center p-4 text-center">
-                <p className="text-muted">This browser can&apos;t show the map.</p>
+            <div
+                key="fallback"
+                className="w-full h-full bg-section-alt flex flex-col items-center justify-center p-4 text-center"
+            >
+                <p className="text-muted">
+                    {canRender ? 'The map didn’t load.' : 'This browser can’t show the map.'}
+                </p>
                 {onUseList && (
                     <button type="button" onClick={onUseList} className="btn btn-secondary mt-4">
                         Use the list
@@ -345,5 +368,5 @@ export default function MapView({
         );
     }
 
-    return <div ref={mapContainer} className="w-full h-full" />;
+    return <div key="map" ref={mapContainer} className="w-full h-full" />;
 }
