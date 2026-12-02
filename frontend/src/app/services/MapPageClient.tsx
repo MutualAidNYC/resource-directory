@@ -28,13 +28,15 @@ const urlFor = (state: State) => {
     return qs ? `/services?${qs}` : '/services';
 };
 
-/** The dropdowns, with the names their chips use. */
+/** The dropdowns, with their labels (also the chips' names). */
 const FILTERS = [
-    { key: 'category', label: 'Type of help' },
-    { key: 'community', label: 'Community' },
-    { key: 'area', label: 'Area' },
+    { key: 'category', label: 'Type of aid' },
+    { key: 'community', label: 'Community focus' },
+    // The panel spells out what "area" means; chips keep it short.
+    { key: 'area', label: 'Area', field: 'Who it’s for (area)' },
     { key: 'address', label: 'Address' },
 ] as const;
+const [CATEGORY, COMMUNITY, AREA, ADDRESS] = FILTERS;
 
 /** Every dropdown cleared: "Clear all" and "Remove filters" both use it. */
 const NO_FILTERS = Object.fromEntries(FILTERS.map((f) => [f.key, ''])) as Partial<State>;
@@ -237,21 +239,20 @@ export default function MapPageClient({
     );
 
     const select = (
-        key: (typeof FILTERS)[number]['key'],
-        label: string,
+        filter: (typeof FILTERS)[number],
         all: string,
         options: string[],
         help?: string,
     ) => (
         <div className="mb-6 last:mb-0">
-            <label htmlFor={`filter-${key}`} className={LABEL}>
-                {label}
+            <label htmlFor={`filter-${filter.key}`} className={LABEL}>
+                {'field' in filter ? filter.field : filter.label}
             </label>
             <select
-                id={`filter-${key}`}
-                aria-describedby={help ? `filter-${key}-help` : undefined}
-                value={state[key]}
-                onChange={(e) => update({ [key]: e.target.value })}
+                id={`filter-${filter.key}`}
+                aria-describedby={help ? `filter-${filter.key}-help` : undefined}
+                value={state[filter.key]}
+                onChange={(e) => update({ [filter.key]: e.target.value })}
                 className={FIELD}
             >
                 <option value="">{all}</option>
@@ -262,7 +263,7 @@ export default function MapPageClient({
                 ))}
             </select>
             {help && (
-                <p id={`filter-${key}-help`} className="mt-1 text-sm">
+                <p id={`filter-${filter.key}-help`} className="mt-1 text-sm">
                     {help}
                 </p>
             )}
@@ -320,28 +321,24 @@ export default function MapPageClient({
                         {searchInput('search-resources', FIELD)}
                     </form>
                     {select(
-                        'category',
-                        'Type of help',
+                        CATEGORY,
                         'All types',
                         needCategories.map((c) => c.name),
                     )}
                     {select(
-                        'community',
-                        'Community',
+                        COMMUNITY,
                         'All communities',
                         communityCategories.map((c) => c.name),
                     )}
                     {serviceAreas.length > 0 &&
                         select(
-                            'area',
-                            'Who it’s for (area)',
+                            AREA,
                             'All areas',
                             serviceAreas,
                             'Where a resource is offered, not where it is located.',
                         )}
                     {select(
-                        'address',
-                        'Address',
+                        ADDRESS,
                         'All resources',
                         [HAS_ADDRESS, NO_ADDRESS],
                         'Resources like hotlines and online programs have no address.',

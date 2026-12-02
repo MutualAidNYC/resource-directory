@@ -133,7 +133,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                                 {needFocus.length > 0 && (
                                     <div>
                                         <p className={`${BRAND_LABEL} text-sm mb-2`}>
-                                            Type of help
+                                            Type of aid
                                         </p>
                                         <TagList
                                             name={service.name}
@@ -146,7 +146,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                                 )}
                                 {communityFocus.length > 0 && (
                                     <div>
-                                        <p className={`${BRAND_LABEL} text-sm mb-2`}>Community</p>
+                                        <p className={`${BRAND_LABEL} text-sm mb-2`}>Community focus</p>
                                         <TagList
                                             name={service.name}
                                             tags={communityFocus.map((tag) => ({

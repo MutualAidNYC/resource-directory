@@ -13,7 +13,7 @@ export const FRAME = 'border-4 border-secondary-border';
 export const TITLE_LINK =
     'text-tertiary underline decoration-tertiary-border decoration-2 underline-offset-4 hover:decoration-tertiary';
 
-/** A Francois One label ("Resource", "Type of help"). Add the size per use. */
+/** A Francois One label ("Resource", "Type of aid"). Add the size per use. */
 export const BRAND_LABEL = 'font-label uppercase tracking-[0.04em] text-secondary';
 
 /** The short red bar above a list page's h1 (brand guide). */
