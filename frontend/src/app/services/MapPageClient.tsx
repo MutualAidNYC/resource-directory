@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { MapContainer } from '@/components/map/MapContainer';
 import { ServiceCard } from '@/components/services/ServiceCard';
@@ -17,26 +17,50 @@ import { BAR, FRAME, PAGE, TEXT_BUTTON } from '@/lib/styles';
 const LABEL = 'block text-[15px] font-semibold mb-1.5';
 const FIELD = 'w-full border border-muted bg-card-bg px-3 py-2 text-base';
 
-/** The URL's params, which are also the page's state: `/services?category=Food&view=map`. */
-const KEYS = ['q', 'category', 'community', 'area', 'view', 'page', 'per'] as const;
-type State = Record<(typeof KEYS)[number], string>;
+/**
+ * The URL's params, which are also the page's state: `/services?category=Food&view=map`.
+ * The category and area filters take several values (`?category=Food&category=Housing`).
+ */
+const KEYS = ['q', 'address', 'view', 'page', 'per'] as const;
+const MULTI = ['category', 'community', 'area'] as const;
+type State = Record<(typeof KEYS)[number], string> & Record<(typeof MULTI)[number], string[]>;
 
 const urlFor = (state: State) => {
     const params = new URLSearchParams();
+    for (const k of MULTI) for (const v of state[k]) params.append(k, v);
     for (const k of KEYS) if (state[k]) params.set(k, state[k]);
     const qs = params.toString();
     return qs ? `/services?${qs}` : '/services';
 };
 
-/** The dropdowns, with the names their chips use. */
-const FILTERS = [
-    { key: 'category', label: 'Type of help' },
-    { key: 'community', label: 'Community' },
-    { key: 'area', label: 'Area' },
-] as const;
-
 const fromParams = (params: URLSearchParams) =>
-    Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])) as State;
+    ({
+        ...Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])),
+        ...Object.fromEntries(
+            MULTI.map((k) => [k, [...new Set(params.getAll(k))].filter(Boolean)]),
+        ),
+    }) as State;
+
+/** The dropdowns, with their labels (also the chips' names). */
+const FILTERS = [
+    { key: 'category', label: 'Type of aid' },
+    { key: 'community', label: 'Community focus' },
+    // The panel spells out what "area" means; chips keep it short.
+    { key: 'area', label: 'Area', field: 'Who it’s for (area)' },
+    { key: 'address', label: 'Address' },
+] as const;
+const [CATEGORY, COMMUNITY, AREA, ADDRESS] = FILTERS;
+
+/** Every filter cleared: "Clear all" and "Remove filters" both use it. */
+const EMPTY = fromParams(new URLSearchParams());
+const NO_FILTERS = Object.fromEntries(FILTERS.map((f) => [f.key, EMPTY[f.key]])) as Partial<State>;
+
+/** A filter's values as a list: none, one (a dropdown) or several (the category filters). */
+const values = (value: string | string[]) => (Array.isArray(value) ? value : value ? [value] : []);
+
+// The Address filter's options. "Has an address" means a pin, the same test as the map.
+const HAS_ADDRESS = 'Has an address';
+const NO_ADDRESS = 'No address listed';
 
 const resources = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'resource' : 'resources'}`;
 
@@ -49,7 +73,7 @@ interface MapPageClientProps {
 
 /**
  * The resources list with search and filters, or the same results on a map (the Map
- * tab). Everything is in the URL (?q=, ?category=, ?community=, ?area=, ?view=map, and
+ * tab). Everything is in the URL (?q=, ?category=, ?community=, ?area=, ?address=, ?view=map, and
  * the list's ?page= and ?per=), so a filtered list or map can be shared, and a back link
  * returns to the same page of results.
  */
@@ -67,6 +91,29 @@ export default function MapPageClient({
     const [state, setState] = useState(() => fromParams(searchParams));
     const [highlightedId, setHighlightedId] = useState<string | null>(null);
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
+    // An open filter box closes on Escape (focus goes back to its box if it was inside) or
+    // a click outside it. A click, not a pointer press, so scrolling a phone doesn't close it.
+    useEffect(() => {
+        const close = (e: KeyboardEvent | MouseEvent) => {
+            if (e instanceof KeyboardEvent && e.key !== 'Escape') return;
+            const open = document.querySelectorAll<HTMLDetailsElement>(
+                '#filters-panel details[open]',
+            );
+            for (const box of open) {
+                if (e instanceof MouseEvent && box.contains(e.target as Node)) continue;
+                const hadFocus = box.contains(document.activeElement);
+                box.open = false;
+                if (hadFocus) box.querySelector('summary')?.focus();
+            }
+        };
+        document.addEventListener('keydown', close);
+        document.addEventListener('click', close);
+        return () => {
+            document.removeEventListener('keydown', close);
+            document.removeEventListener('click', close);
+        };
+    }, []);
 
     // Sync state when URL params change (e.g. header SearchBar navigation). Done
     // while rendering, not in an effect, so the page never renders with stale filters
@@ -114,24 +161,31 @@ export default function MapPageClient({
             (left[Math.min(chip, left.length - 1)] ?? countRef.current)?.focus();
         });
     };
-    const clearAll = () => clear({ q: '', category: '', community: '', area: '' });
+    const clearAll = () => clear({ q: '', ...NO_FILTERS });
 
-    // Dropdown filters first (pass/fail), then search (lib/search.ts): every word
-    // must match, best matches first.
+    // Filters first (pass/fail), then search (lib/search.ts): every word must match, best
+    // matches first. Within a filter any value picked matches; filters combine.
     const filtered = useMemo(
         () =>
             services.filter(
                 (service) =>
-                    (!state.category || service.needFocus.includes(state.category)) &&
-                    (!state.community || service.communityFocus.includes(state.community)) &&
-                    (!state.area || service.service_areas.includes(state.area)),
+                    (!state.category.length ||
+                        service.needFocus.some((c) => state.category.includes(c))) &&
+                    (!state.community.length ||
+                        service.communityFocus.some((c) => state.community.includes(c))) &&
+                    (!state.area.length ||
+                        service.service_areas.some((a) => state.area.includes(a))) &&
+                    (!state.address ||
+                        state.address ===
+                            (service.latitude && service.longitude ? HAS_ADDRESS : NO_ADDRESS)),
             ),
-        [services, state.category, state.community, state.area],
+        [services, state.category, state.community, state.area, state.address],
     );
     const matches = useMemo(() => search(filtered, state.q, SERVICE_FIELDS), [filtered, state.q]);
 
     const searched = state.q.trim();
-    const applied = FILTERS.filter((f) => state[f.key]);
+    /** Each value picked, with its filter: one chip each. */
+    const applied = FILTERS.flatMap((f) => values(state[f.key]).map((value) => ({ ...f, value })));
 
     // Nothing matches every word: a spelling fix, the resources matching some of the
     // words (shown instead), and how many match with no filters.
@@ -205,7 +259,7 @@ export default function MapPageClient({
         (someWords ? 'No resources match every word. ' : '') +
         countText +
         (applied.length
-            ? `, filtered by ${applied.map((f) => `${f.label}: ${state[f.key]}`).join(', ')}`
+            ? `, filtered by ${applied.map((f) => `${f.label}: ${f.value}`).join(', ')}`
             : '');
 
     /** Search for the suggested spelling; its button goes, so focus moves to the count. */
@@ -225,36 +279,101 @@ export default function MapPageClient({
         />
     );
 
-    const select = (
-        key: (typeof FILTERS)[number]['key'],
-        label: string,
+    /**
+     * A category or area filter: a box that opens into checkboxes, so several can be picked. A
+     * native disclosure (<details>), so keyboards and screen readers get it for free.
+     */
+    const multi = (
+        filter: typeof CATEGORY | typeof COMMUNITY | typeof AREA,
         all: string,
         options: string[],
         help?: string,
-    ) => (
+    ) => {
+        const picked = state[filter.key];
+        const name = 'field' in filter ? filter.field : filter.label;
+        const helpId = `filter-${filter.key}-help`;
+        return (
+            <div className="mb-6">
+                {/* The summary says it too, so the name a screen reader hears includes it. */}
+                <span className={LABEL} aria-hidden="true">
+                    {name}
+                </span>
+                <details className="group">
+                    <summary
+                        aria-describedby={help ? helpId : undefined}
+                        className={`${FIELD} flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden`}
+                    >
+                        <span className="sr-only">{name}: </span>
+                        <span className="min-w-0 flex-1 truncate">
+                            {picked.length > 1 ? `${picked.length} selected` : (picked[0] ?? all)}
+                        </span>
+                        <Icon
+                            name="chevron-down"
+                            className="w-4 h-4 shrink-0 text-secondary group-open:rotate-180"
+                        />
+                    </summary>
+                    <fieldset className="border border-t-0 border-muted bg-card-bg px-3 py-1">
+                        <legend className="sr-only">{name}</legend>
+                        {options.map((option) => (
+                            <label
+                                key={option}
+                                className="flex cursor-pointer items-start gap-2 py-1.5"
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={picked.includes(option)}
+                                    onChange={(e) =>
+                                        update({
+                                            [filter.key]: e.target.checked
+                                                ? [...picked, option]
+                                                : picked.filter((v) => v !== option),
+                                        } as Partial<State>)
+                                    }
+                                    className="mt-0.5 size-4.5 shrink-0 accent-secondary"
+                                />
+                                {option}
+                            </label>
+                        ))}
+                    </fieldset>
+                </details>
+                {help && (
+                    <p id={helpId} className="mt-1 text-sm leading-tight">
+                        {help}
+                    </p>
+                )}
+            </div>
+        );
+    };
+
+    const select = (filter: typeof ADDRESS, all: string, options: string[], help: string) => (
         <div className="mb-6 last:mb-0">
-            <label htmlFor={`filter-${key}`} className={LABEL}>
-                {label}
+            <label htmlFor={`filter-${filter.key}`} className={LABEL}>
+                {filter.label}
             </label>
-            <select
-                id={`filter-${key}`}
-                aria-describedby={help ? `filter-${key}-help` : undefined}
-                value={state[key]}
-                onChange={(e) => update({ [key]: e.target.value })}
-                className={FIELD}
-            >
-                <option value="">{all}</option>
-                {options.map((option) => (
-                    <option key={option} value={option}>
-                        {option}
-                    </option>
-                ))}
-            </select>
-            {help && (
-                <p id={`filter-${key}-help`} className="mt-1 text-sm text-muted">
-                    {help}
-                </p>
-            )}
+            {/* The browser's arrow swapped for the checkbox boxes' chevron, so all match. */}
+            <div className="relative">
+                <select
+                    id={`filter-${filter.key}`}
+                    aria-describedby={`filter-${filter.key}-help`}
+                    value={state[filter.key]}
+                    onChange={(e) => update({ [filter.key]: e.target.value })}
+                    className={`${FIELD} cursor-pointer appearance-none pr-9 leading-6`}
+                >
+                    <option value="">{all}</option>
+                    {options.map((option) => (
+                        <option key={option} value={option}>
+                            {option}
+                        </option>
+                    ))}
+                </select>
+                <Icon
+                    name="chevron-down"
+                    className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-secondary"
+                />
+            </div>
+            <p id={`filter-${filter.key}-help`} className="mt-1 text-sm leading-tight">
+                {help}
+            </p>
         </div>
     );
 
@@ -295,7 +414,7 @@ export default function MapPageClient({
             <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:gap-8 md:items-start">
                 <div
                     id="filters-panel"
-                    className={`${isFiltersOpen ? 'block' : 'hidden'} md:block mb-4 md:mb-0 bg-section-alt p-5 md:sticky md:top-4`}
+                    className={`${isFiltersOpen ? 'block' : 'hidden'} md:block mb-4 md:mb-0 bg-section-alt p-5 md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:overflow-y-auto`}
                 >
                     <h2 className="text-xl mb-4">Filters</h2>
                     <form
@@ -308,26 +427,29 @@ export default function MapPageClient({
                         </label>
                         {searchInput('search-resources', FIELD)}
                     </form>
-                    {select(
-                        'category',
-                        'Type of help',
+                    {multi(
+                        CATEGORY,
                         'All types',
                         needCategories.map((c) => c.name),
                     )}
-                    {select(
-                        'community',
-                        'Community',
+                    {multi(
+                        COMMUNITY,
                         'All communities',
                         communityCategories.map((c) => c.name),
                     )}
                     {serviceAreas.length > 0 &&
-                        select(
-                            'area',
-                            'Who it’s for (area)',
+                        multi(
+                            AREA,
                             'All areas',
                             serviceAreas,
                             'Where a resource is offered, not where it is located.',
                         )}
+                    {select(
+                        ADDRESS,
+                        'All resources',
+                        [HAS_ADDRESS, NO_ADDRESS],
+                        'Resources like hotlines and online programs have no address.',
+                    )}
                 </div>
 
                 <section aria-labelledby="results-heading" className="min-w-0">
@@ -371,13 +493,25 @@ export default function MapPageClient({
                             aria-label="Applied search and filters"
                             className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2"
                         >
-                            {applied.map((f, i) => (
-                                <Chip
-                                    key={f.key}
-                                    label={`${f.label}: ${state[f.key]}`}
-                                    onRemove={() => clear({ [f.key]: '' }, i)}
-                                />
-                            ))}
+                            {applied.map((f, i) => {
+                                const now = state[f.key];
+                                return (
+                                    <Chip
+                                        key={`${f.key}:${f.value}`}
+                                        label={`${f.label}: ${f.value}`}
+                                        onRemove={() =>
+                                            clear(
+                                                {
+                                                    [f.key]: Array.isArray(now)
+                                                        ? now.filter((v) => v !== f.value)
+                                                        : '',
+                                                } as Partial<State>,
+                                                i,
+                                            )
+                                        }
+                                    />
+                                );
+                            })}
                             {searched && (
                                 <Chip
                                     label={`Search: “${searched}”`}
@@ -403,7 +537,7 @@ export default function MapPageClient({
                                     ? {
                                           count: resources(help.withoutFilters),
                                           onClick: () => {
-                                              update({ category: '', community: '', area: '' });
+                                              update(NO_FILTERS);
                                               requestAnimationFrame(() =>
                                                   countRef.current?.focus(),
                                               );
