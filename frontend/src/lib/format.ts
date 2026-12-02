@@ -14,6 +14,18 @@ export function formatAddress(address: Address): string {
         .join(', ');
 }
 
+const LONG_DATE = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+
+/**
+ * A YYYY-MM-DD date from Airtable as "August 17, 2025", or undefined if it isn't one.
+ * Read as UTC so the day doesn't shift with the build machine's time zone.
+ */
+export function formatDate(date: string | undefined | null): string | undefined {
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined;
+    const parsed = new Date(`${date}T00:00:00Z`);
+    return Number.isNaN(parsed.getTime()) ? undefined : LONG_DATE.format(parsed);
+}
+
 // Letters, digits, + and - before a colon. Dots aren't allowed, so "example.org:8080"
 // is read as a host with a port, not a scheme.
 const SCHEME = /^[a-z][a-z0-9+-]*:/i;
@@ -35,4 +47,31 @@ export function externalHref(url: string | undefined | null): string | undefined
     } catch {
         return undefined;
     }
+}
+
+// Social sites, by host without "www." or "m.". A link to one names the platform.
+const SOCIAL: Record<string, string> = {
+    'instagram.com': 'Instagram',
+    'facebook.com': 'Facebook',
+    'x.com': 'X',
+    'twitter.com': 'X',
+    'tiktok.com': 'TikTok',
+};
+
+// First path segments that aren't an account name ("facebook.com/groups/…").
+const NOT_A_HANDLE = new Set(['groups', 'pages', 'profile.php', 'share', 'p', 'reel']);
+
+/**
+ * How to show a website link (an `externalHref` result): the link text, and plain
+ * text to put after it. "Visit website" + the domain without "www."; for a social
+ * site, the platform + "@handle".
+ */
+export function websiteLabel(href: string): { text: string; detail: string } {
+    const url = new URL(href);
+    const host = url.hostname.replace(/^(www\d*|m)\./, '');
+    const platform = SOCIAL[host];
+    if (!platform) return { text: 'Visit website', detail: host };
+    const segment = url.pathname.split('/')[1] ?? '';
+    const handle = segment && !NOT_A_HANDLE.has(segment) ? `@${segment.replace(/^@/, '')}` : '';
+    return { text: platform, detail: handle };
 }

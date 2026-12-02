@@ -17,7 +17,7 @@ flowchart LR
   airtable["Airtable<br>(where the data is maintained)"]
   build["Data build<br>(Python)"]
   site["Website build<br>(Next.js)"]
-  worker["Cloudflare Worker<br>(serves the files,<br>pages and searches the API's lists)"]
+  worker["Cloudflare Worker<br>(serves the files;<br>paginates and searches the API's lists)"]
   people["Visitors and<br>API users"]
   airtable --> build
   build -- "API files" --> worker
@@ -32,6 +32,21 @@ flowchart LR
 4. **The Worker** (`worker/`, Cloudflare) serves the website and the API at `/api`. Single records are static files. The lists (`/api/services` and others) run a little code, because they need paging and search.
 
 To change what's live: edit in Airtable. Changing a service's `status` rebuilds the site; other edits go live with the daily rebuild (see [Deployment](#deployment)). To run everything locally, see [Quick Start](#quick-start-local-development).
+
+## Repository layout
+
+| Folder | What's in it |
+|--------|--------------|
+| `data_layer/` | The one bulk Airtable pull, the in-memory `Dataset`, public ids |
+| `application_layer/` | What may be published (`publish.py`), and the services, organizations, categories and map data built from it |
+| `static_build/` | Writes the API files and Worker data, checks them against HSDS, prints the build report, posts the digest |
+| `models/` | Pydantic models: Airtable records in, HSDS objects out |
+| `frontend/` | The website ([frontend README](frontend/README.md)) |
+| `worker/` | The Cloudflare Worker and deploy scripts ([worker README](worker/README.md)) |
+| `schemas/hsds/` | Vendored HSDS JSON Schemas ([README](schemas/hsds/README.md)) |
+| `tests/unit/`, `tests/integration/` | Python tests (see [Testing and CI](#testing-and-ci)) |
+
+Each Python module starts with a docstring saying what it does.
 
 ## Prerequisites
 
@@ -65,8 +80,6 @@ source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt -r requirements-dev.txt
 ```
 
-Versions are pinned. To add or upgrade a package, edit `requirements.in` or `requirements-dev.in`, then run `pip-compile requirements.in && pip-compile requirements-dev.in` and commit the `.in` and `.txt` files.
-
 ### 3. Add your Airtable settings
 
 ```bash
@@ -90,7 +103,7 @@ With an Airtable token (steps 2–3), build it:
 python build_dataset.py   # repo root: pulls Airtable, writes dist/
 ```
 
-Without a token, download what production last built. It won't show changes to the data build or newer Airtable edits:
+Without a token, download what production last built. Ask a maintainer for `PRODUCTION_URL`. The download won't show changes to the data build or newer Airtable edits:
 
 ```bash
 PRODUCTION_URL=https://… bash worker/scripts/fetch-data.sh   # writes dist/
@@ -125,14 +138,14 @@ Run the checks for the parts you changed:
 | Where | Checks |
 |-------|--------|
 | Repo root (venv active) | `pytest tests/unit`, `ruff check .`, `ruff format --check .`, `pyright` |
-| `frontend/` | `npm run lint`, `npm run format:check`, `npm run typecheck` |
+| `frontend/` | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build` (needs the data from [step 4](#4-get-the-data)) |
 | `worker/` | `npm test`, `npm run format:check`, `npm run typecheck` |
 
 The unit tests need no Airtable access and include the HSDS schema check. `pytest tests/unit --cov` fails below 94% coverage.
 
-GitHub Actions runs these checks on every pull request and on pushes to `main` (`.github/workflows/checks.yml`).
+`pytest -m integration tests/integration` reads the real base. It needs the token in `.env` and is skipped without one.
 
-Dependabot opens update PRs every two months: one each for pip, npm and GitHub Actions, with minor and patch updates only. Each pip or npm major update gets its own PR (`.github/dependabot.yml`).
+GitHub Actions runs these checks on every pull request and on pushes to `main` (`.github/workflows/checks.yml`). It has no data or token, so it doesn't run the integration tests or `npm run build` in `frontend/`.
 
 ## Static build
 
@@ -142,13 +155,17 @@ Dependabot opens update PRs every two months: one each for pip, npm and GitHub A
 - `dist/site-data/map.json`: the site's own data read when the site builds: map pins, category names, search fields, filter values.
 - `dist/worker-data/data.json`: the lists, filters and search fields the API's code serves. Built into that code.
 
-The deploy also publishes all three as `/build-data.tar.gz`, for [previews](#previews).
+The deploy also publishes all three as `/build-data.tar.gz`, for previews and [step 4](#4-get-the-data).
 
-It then prints a build report of what to fix in Airtable. Production builds in the daily rebuild's hour also post the records to fix, each linked to Airtable, to `DIGEST_WEBHOOK_URL` (see [Workers Builds settings](#workers-builds-settings)). The build fails only if the pull fails or finds no published services. The HSDS version is `HSDS_VERSION` in `models/hsds.py`. Its schemas, and how to upgrade, are in [`schemas/hsds/`](schemas/hsds/README.md).
+Then:
+
+- It prints a build report of what to fix in Airtable. Schema problems go in the report; they don't fail the build.
+- It fails only if the pull fails or finds no published services.
+- The HSDS version is `HSDS_VERSION` in `models/hsds.py`. Its schemas, and how to upgrade, are in [`schemas/hsds/`](schemas/hsds/README.md).
 
 ## Airtable base
 
-The build requests only the tables and fields listed in `airtable.toml`, so private/internal fields never leave Airtable. Field names must match Airtable exactly. A table's optional `filter` limits which records are pulled. Tables and fields left out are treated as empty. 
+The build requests only the tables and fields listed in `airtable.toml`, so private/internal fields never leave Airtable. Field names must match Airtable exactly. A table's optional `filter` limits which records are pulled. Tables and fields left out are treated as empty.
 
 To add a new field, also add it to its models in `models/airtable.py` and `models/hsds.py`, and set it in `application_layer/`.
 
@@ -165,10 +182,11 @@ The base needs:
 1. Copy `airtable.toml`. For each table, set `id` to its Airtable table id (`tbl…`, under **Help → API documentation**), or leave `id` out if the Airtable table has the same name as the section (for example `services`). List the fields to read and set the filters. If your category fields or taxonomies have other names, see **Categories** above.
 2. In `.env`, set `AIRTABLE_BASE_ID`, and `AIRTABLE_CONFIG` to your copy's path.
 3. Run `python build_dataset.py` and fix what the build report lists.
+4. For the site's name, links, logo, icons and colors, see "Your own site" in the [frontend README](frontend/README.md#your-own-site).
 
 ## API
 
-A read-only [HSDS](https://docs.openreferral.org/en/latest/hsds/api_reference.html) API at `/api`. Its docs are a site page, `/api-docs`, built from `static_build/openapi.json`: a change there shows on the page at the next build.
+A read-only [HSDS](https://docs.openreferral.org/en/latest/hsds/api_reference.html) API at `/api`.
 
 | Endpoint | Served as | Returns |
 |----------|-----------|---------|
@@ -180,17 +198,7 @@ A read-only [HSDS](https://docs.openreferral.org/en/latest/hsds/api_reference.ht
 
 `/api/organizations/{id}` includes the organization's locations and phones but not its services. For those, use `/api/services?organization_id={id}`.
 
-### List parameters
-
-| Parameter | Lists | Notes |
-|-----------|-------|-------|
-| `page`, `per_page` | all | 50 per page by default; at most 1,000 |
-| `search` | all | Search returns the records that contain every word you search for (the first 8 different words count) |
-| `organization_id` | services, service_at_locations | |
-| `taxonomy_term_id`, `taxonomy_id` | services, organizations, service_at_locations | For organizations: those with a matching service |
-| `taxonomy_id`, `parent_id`, `top_only` | taxonomy_terms | |
-
-Errors return JSON: `{"error": "…"}`. A request gets a 400 if it uses an HSDS parameter this API doesn't support (`modified_after`, `minimal`, `full`, `full_service`, `postcode`, `proximity`, or `format` other than `json`), has a bad value, or repeats a parameter. To get everything, use `/api/download.json`. Parameters HSDS doesn't define are ignored. Only GET and HEAD are allowed.
+Each list's parameters and limits are in `static_build/openapi.json`, shown on the site's `/api-docs` page (a change there shows at the next build). Bad requests, including HSDS parameters this API doesn't support, get a 400 with `{"error": "…"}`. Only GET and HEAD are allowed.
 
 ## Configuration
 
@@ -200,7 +208,8 @@ Errors return JSON: `{"error": "…"}`. A request gets a 400 if it uses an HSDS 
 |------|---------|-----------|
 | `.env` (repo root) | `build_dataset.py` | No: it holds your Airtable token |
 | `airtable.toml` | `build_dataset.py` | Yes |
-| `frontend/.env.local` | `npm run dev` and `npm run build` in `frontend/`. Optional. | No |
+| `frontend/src/site.config.ts` | The site's build: names, copy, links, the map's starting view | Yes |
+| `frontend/.env.local` | `npm run dev` and `npm run build` in `frontend/`. Optional; copy `frontend/.env.example` | No |
 | `worker/wrangler.jsonc` | wrangler: `npm run dev` in `worker/`, and deploys | Yes |
 
 ### Build settings (`.env`)
@@ -216,75 +225,9 @@ Errors return JSON: `{"error": "…"}`. A request gets a 400 if it uses an HSDS 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `SITE_DATA_DIR` | `../dist` | The build's output folder, relative to `frontend/` |
-| `NEXT_PUBLIC_BASEMAP_STYLE_URL` | OpenFreeMap bright | The map's basemap style URL |
+| `NEXT_PUBLIC_BASEMAP_STYLE_URL` | OpenFreeMap positron | The map's basemap style URL |
 
 `NEXT_PUBLIC_` variables are public. Put secrets only in the root `.env`.
-
-## Deployment
-
-The site and the API deploy together to Cloudflare as one Worker, `resource-directory`. [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) builds and deploys it when:
-
-- There is a commit to the `main` branch.
-- A service's `status` changes in Airtable: an automation runs `worker/scripts/airtable-rebuild.js`.
-- Once a day, with the Worker's Cron Trigger (`worker/src/rebuild.ts`).
-
-The last two POST the Worker's deploy hook.
-
-A second Cron Trigger runs `worker/src/alerts.ts` every hour. It posts to Slack when runs of the Worker failed in the past hour, or when the Worker hasn't been deployed for over a day (the daily rebuild isn't landing, so the data may be out of date). It POSTs `{"text": "..."}`, Slack's incoming-webhook format, which can also be used with other messaging products.
-
-### Workers Builds settings
-
-| Setting | Value |
-|---------|-------|
-| Branch | `main`; Enable Preview Builds off (other branches must not build with the Airtable token) |
-| Root directory | `worker` |
-| Build command | `cd .. && bash worker/scripts/build.sh` |
-| Deploy command | `npx wrangler deploy` |
-| Build variables | `AIRTABLE_BASE_ID` |
-| Build secrets | `AIRTABLE_API_KEY`, and `DIGEST_WEBHOOK_URL` (a Slack incoming webhook for the daily digest of records to fix). Each a build variable set to encrypted |
-| Deploy hook | One, on `main`. Its URL is a secret |
-| Runtime secrets | `DEPLOY_HOOK_URL`: the hook's URL, for the daily rebuild. For the hourly check: `ALERTS_WEBHOOK_URL` (a Slack incoming webhook), `ANALYTICS_API_TOKEN` (an API token that can only read account analytics) and `ACCOUNT_ID` |
-
-Builds use the Node and Python versions in `.nvmrc` and `.python-version`. Keep Python at the [build image's](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/) own version, or each build spends minutes installing one.
-
-### Previews
-
-A second Worker, `resource-directory-preview`, gives every branch a Preview URL ([Worker Previews](https://developers.cloudflare.com/workers/previews/)), and Cloudflare comments it on the branch's PR. It has no Airtable token, so it builds from production's data: previews show changes to the site and the Worker, not to `build_dataset.py`. Builds of `main` deploy a copy of production to it.
-
-Its settings differ from production's in:
-
-| Setting | Value |
-|---------|-------|
-| Branch | `main`; Enable Preview Builds on |
-| Build command | `cd .. && bash worker/scripts/build.sh preview` |
-| Deploy command | `npx wrangler deploy --env preview` |
-| Preview command | `npx wrangler preview --env preview` |
-| Build variables | `PRODUCTION_URL`, set on both the **Production** and **Previews Base** tabs (preview builds use only Previews Base). No Airtable token |
-| Deploy hook, runtime secrets, Cron Triggers | None |
-
-### Deploying manually
-
-Needs a Cloudflare account with access to the Worker. From the repo root:
-
-```bash
-python build_dataset.py                    # pull Airtable, write dist/
-(cd frontend && npm ci && npm run build)   # build the site
-cd worker
-npm ci
-npx wrangler login                         # once per machine
-npm run assemble                           # write dist/public/
-npx wrangler deploy
-```
-
-The next build from Workers Builds replaces a manual deploy.
-
-## Before launch
-
-Until the site launches, it asks search engines not to index it. To launch, remove that from all three places:
-
-- `frontend/src/app/layout.tsx`: `robots: { index: false }`
-- `worker/_headers`: the `X-Robots-Tag: noindex` rule
-- `worker/src/handler.ts`: `NOINDEX`, and the `x-robots-tag` check in `worker/test/handler.test.ts`
 
 ## Troubleshooting
 
@@ -303,10 +246,22 @@ The site reads `dist/api/download.json` and `dist/site-data/map.json`. From the 
 
 ### Map pins are missing
 
-A service gets a pin from its first location with coordinates, found through `service_at_location`. There is no fallback.
+On the Resources map, a service gets a pin from its first location with coordinates, found through `service_at_location`; its own page pins each of them. There is no fallback.
 
 - **The location has no coordinates.** Add `latitude` and `longitude` to the location in Airtable. The build report lists locations with an address but no coordinates.
 - **The service has no location.** Link it to a location through `service_at_location`.
+
+## Deployment
+
+The site and the API deploy together to Cloudflare as one Worker. Workers Builds deploys it on every commit to `main`, when a service's `status` changes in Airtable, and once a day. Each PR from a branch in this repository gets a Preview URL, built from production's data. Settings, alerts, previews and manual deploys: [worker README](worker/README.md#deployment).
+
+## Before launch
+
+Until the site launches, it asks search engines not to index it. To launch, remove that from all three places:
+
+- `frontend/src/app/layout.tsx`: `robots: { index: false }`
+- `worker/_headers`: the `X-Robots-Tag: noindex` rule
+- `worker/src/handler.ts`: `NOINDEX`, and the `x-robots-tag` check in `worker/test/handler.test.ts`
 
 ## Contributing
 
