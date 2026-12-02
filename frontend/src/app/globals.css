@@ -187,6 +187,11 @@
     }
 }
 
+/* Every map has a set height, so popups can size against it (cqh). */
+.maplibregl-map {
+    container-type: size;
+}
+
 .maplibregl-popup-close-button {
     /* 36×36: WCAG 2.5.8 needs at least 24×24; MapLibre's default is ~20×18. */
     width: 36px;
@@ -209,6 +214,11 @@
     letter-spacing: -0.5px;
     padding: 2px 28px 0 0;
     max-width: 260px;
+    /* A pin shared by several resources lists them all: scroll rather than run past the
+       map's edge. Fits on either side of a pin in the middle of the map (half the map, less
+       the popup's padding, tip and offset). */
+    max-height: calc(50cqh - 60px);
+    overflow-y: auto;
 }
 
 .popup-title {
@@ -222,4 +232,11 @@
 
 .popup-org {
     color: var(--color-secondary);
+}
+
+/* Several resources at one address. role="list" keeps the list for Safari's VoiceOver. */
+.popup-list > li + li {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-card-border);
 }

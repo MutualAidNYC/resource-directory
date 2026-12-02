@@ -86,13 +86,22 @@ function toGeoJSON(locations: MapLocation[]): GeoJSON.FeatureCollection {
                 coordinates: [loc.longitude, loc.latitude],
             },
             properties: {
-                id: loc.id,
                 name: loc.name,
                 orgName: loc.orgName ?? '',
                 href: loc.href ?? '',
             },
         })),
     };
+}
+
+/** One resource in a popup: its title (a link when there's an href) and its group. */
+function popupEntry(props: { name: string; orgName: string; href: string }): string {
+    const name = escapeHtml(props.name);
+    const title = props.href
+        ? `<a href="${escapeHtml(props.href)}" class="popup-title ${TITLE_LINK}">${name}</a>`
+        : `<p class="popup-title text-tertiary">${name}</p>`;
+    const org = props.orgName ? `<p class="popup-org">${escapeHtml(props.orgName)}</p>` : '';
+    return title + org;
 }
 
 /** Zoom the map to show every location. */
@@ -243,33 +252,33 @@ export default function MapView({
                 });
             });
 
-            // Click handler — show popup
+            // Several resources can share an address, so one pin may hide others: the popup
+            // lists every pin under the click. A GeoJSON source can return a pin twice (once
+            // per tile), so drop repeats.
             map.on('click', 'pins-layer', (e) => {
-                if (!e.features || e.features.length === 0) return;
-                const feature = e.features[0];
+                const feature = e.features?.[0];
+                if (!feature) return;
                 const coords = (feature.geometry as GeoJSON.Point).coordinates.slice() as [
                     number,
                     number,
                 ];
-                const props = feature.properties;
+                const entries = [
+                    ...new Set(
+                        e.features!.map((f) =>
+                            popupEntry(f.properties as Parameters<typeof popupEntry>[0]),
+                        ),
+                    ),
+                ];
+                const html =
+                    entries.length === 1
+                        ? entries[0]
+                        : `<ul role="list" class="popup-list">${entries.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 
-                // Remove existing popup
                 popupRef.current?.remove();
-
-                // The title links only when there's an href.
-                const name = escapeHtml(props.name);
-                const title = props.href
-                    ? `<a href="${escapeHtml(props.href)}" class="popup-title ${TITLE_LINK}">${name}</a>`
-                    : `<p class="popup-title text-tertiary">${name}</p>`;
-                const org = props.orgName
-                    ? `<p class="popup-org">${escapeHtml(props.orgName)}</p>`
-                    : '';
-                const popup = new maplibregl.Popup({ offset: 10 })
+                popupRef.current = new maplibregl.Popup({ offset: 10 })
                     .setLngLat(coords)
-                    .setHTML(`<div class="popup-content">${title}${org}</div>`)
+                    .setHTML(`<div class="popup-content">${html}</div>`)
                     .addTo(map);
-
-                popupRef.current = popup;
             });
 
             for (const layer of ['pins-layer', 'clusters']) {
@@ -302,6 +311,8 @@ export default function MapView({
         const pins = map?.getSource('pins') as maplibregl.GeoJSONSource | undefined;
         if (!map || !pins) return; // not loaded yet: the load handler reads locationsRef
         pins.setData(toGeoJSON(locations));
+        // Its resource may be filtered out now.
+        popupRef.current?.remove();
         // Zoom once typing pauses, so the map doesn't jump and reload tiles on every letter.
         const timer = setTimeout(() => {
             if (!showHighlight(map, highlightedIdRef.current, locations)) {

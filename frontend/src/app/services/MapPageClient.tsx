@@ -204,41 +204,21 @@ export default function MapPageClient({
     const someWords = help !== undefined && help.someWords.length > 0;
     const filteredServices = someWords ? help.someWords : matches;
 
-    // Get locations for map
-    const mapLocations = useMemo(() => {
-        const locations = filteredServices
-            .filter((s) => s.latitude && s.longitude)
-            .map((s) => ({
-                id: s.id,
-                name: s.name,
-                latitude: s.latitude!,
-                longitude: s.longitude!,
-                orgName: s.organization_name,
-                href: `/services/${s.id}`,
-            }));
-
-        // Add jitter for overlapping coordinates (exact matches)
-        const locationMap = new Map<string, number>();
-        const jitterDegrees = 0.00005; // ~5 meters
-
-        return locations.map((loc) => {
-            const key = `${loc.latitude},${loc.longitude}`;
-            const count = locationMap.get(key) || 0;
-            locationMap.set(key, count + 1);
-
-            if (count > 0) {
-                // Apply a spiral or simple offset based on index to separate them visually
-                const angle = (count * Math.PI) / 4; // Spread them around
-                const radius = jitterDegrees * Math.ceil(count / 8);
-                return {
-                    ...loc,
-                    latitude: loc.latitude + Math.sin(angle) * radius,
-                    longitude: loc.longitude + Math.cos(angle) * radius,
-                };
-            }
-            return loc;
-        });
-    }, [filteredServices]);
+    // Pins for the map. Resources at one address share a pin; its popup lists them all.
+    const mapLocations = useMemo(
+        () =>
+            filteredServices
+                .filter((s) => s.latitude && s.longitude)
+                .map((s) => ({
+                    id: s.id,
+                    name: s.name,
+                    latitude: s.latitude!,
+                    longitude: s.longitude!,
+                    orgName: s.organization_name,
+                    href: `/services/${s.id}`,
+                })),
+        [filteredServices],
+    );
 
     const isMap = state.view === 'map';
     const total = filteredServices.length;
