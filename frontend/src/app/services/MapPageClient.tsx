@@ -36,7 +36,9 @@ const urlFor = (state: State) => {
 const fromParams = (params: URLSearchParams) =>
     ({
         ...Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])),
-        ...Object.fromEntries(MULTI.map((k) => [k, [...new Set(params.getAll(k))].filter(Boolean)])),
+        ...Object.fromEntries(
+            MULTI.map((k) => [k, [...new Set(params.getAll(k))].filter(Boolean)]),
+        ),
     }) as State;
 
 /** The dropdowns, with their labels (also the chips' names). */
@@ -343,12 +345,7 @@ export default function MapPageClient({
         );
     };
 
-    const select = (
-        filter: typeof ADDRESS,
-        all: string,
-        options: string[],
-        help: string,
-    ) => (
+    const select = (filter: typeof ADDRESS, all: string, options: string[], help: string) => (
         <div className="mb-6 last:mb-0">
             <label htmlFor={`filter-${filter.key}`} className={LABEL}>
                 {filter.label}
