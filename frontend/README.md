@@ -49,4 +49,4 @@ The API docs page (`/api-docs`) is built from `../static_build/openapi.json` by 
 
 `src/lib/search.ts` is shared with the API: `worker/` imports it, so a change here also changes the API's `search`. After changing it, run `npm test` in `worker/` too (`test/search.test.ts`).
 
-When nothing matches every word, the Resources and Groups pages show what matches some of the words, a spelling fix ("Did you mean…") and, on Resources, how many match without the filters. That help is the site's only; the API's `search` always means every word.
+`noMatchHelp` in the same file (partial matches, "Did you mean…") is site-only; the API's `search` always means every word.
