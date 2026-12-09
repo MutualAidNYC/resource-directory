@@ -65,7 +65,7 @@ export default function Home() {
                         {stats.groups.toLocaleString()} groups
                     </p>
                     <div className="flex justify-center">
-                        <SearchBar placeholder="Search resources" />
+                        <SearchBar />
                     </div>
                     {(site.submitUrl || site.suggestUrl) && (
                         <div className="flex flex-wrap justify-center gap-4 mt-8">
