@@ -10,14 +10,15 @@ export const metadata: Metadata = {
 
 /**
  * Groups page: every group, filtered in the browser as you type (`?q=`).
- * Suspense boundary required because the client component reads useSearchParams();
- * until it loads, the full list shows.
+ * Suspense boundary required because the client component reads useSearchParams(), so
+ * the built HTML holds only the fallback. Its list is in <noscript>, as on Resources: the
+ * full list without JavaScript; with it, only the heading until the page takes over.
  */
 export default function OrganizationsPage() {
     const organizations = listOrganizations();
 
     return (
-        <Suspense fallback={<OrganizationGrid organizations={organizations} />}>
+        <Suspense fallback={<OrganizationGrid organizations={organizations} noscript />}>
             <OrganizationsPageClient organizations={organizations} />
         </Suspense>
     );

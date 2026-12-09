@@ -208,6 +208,11 @@ interface OrganizationGridProps {
     /** Below the cards: the page links. Left out while the page loads, so it shows all. */
     pagination?: React.ReactNode;
     onClickCapture?: MouseEventHandler;
+    /**
+     * The loading fallback (page.tsx): the list goes in <noscript>, so without JavaScript
+     * the full list shows, and with it only the heading, until the page takes over.
+     */
+    noscript?: boolean;
 }
 
 /** Page header, optional search box and the grid of group cards. */
@@ -221,16 +226,12 @@ export function OrganizationGrid({
     perPage,
     pagination,
     onClickCapture,
+    noscript = false,
 }: OrganizationGridProps) {
     const total = organizations.length;
 
-    return (
-        <div className={`${PAGE} pt-10 pb-16`} onClickCapture={onClickCapture}>
-            <div className={`${BAR} mb-4`} />
-            <h1 className="mb-6">Groups</h1>
-
-            {searchBox && <div className="mb-6">{searchBox}</div>}
-
+    const list = (
+        <>
             {/* So the cards' h3s don't follow the h1 directly. */}
             <h2 className="sr-only">All groups</h2>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -259,6 +260,17 @@ export function OrganizationGrid({
                     </div>
                 )
             )}
+        </>
+    );
+
+    return (
+        <div className={`${PAGE} pt-10 pb-16`} onClickCapture={onClickCapture}>
+            <div className={`${BAR} mb-4`} />
+            <h1 className="mb-6">Groups</h1>
+
+            {searchBox && <div className="mb-6">{searchBox}</div>}
+
+            {noscript ? <noscript>{list}</noscript> : list}
         </div>
     );
 }
