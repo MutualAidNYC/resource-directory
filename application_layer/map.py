@@ -58,7 +58,11 @@ AreaOrder = Callable[[str], tuple[int, float, str]]
 
 
 def map_data(dataset: Dataset, published: Published, terms: Terms) -> MapData:
-    """Published services in pull order, and the values the map filters on."""
+    """Published services by name, and the values the map filters on.
+
+    Name order, ignoring case, like the API's lists (`list_services`), so search ties come
+    out the same on the site and in the API.
+    """
     areas = {a.id: a for a in dataset.service_areas.all() if a.name}
     orders = {a.name: a.order for a in areas.values()}
 
@@ -68,15 +72,16 @@ def map_data(dataset: Dataset, published: Published, terms: Terms) -> MapData:
         return (0, order, name) if order is not None else (1, 0.0, name)
 
     services = [
-        _map_service(s, dataset, published, terms, areas, area_order) for s in published.services
+        _map_service(s, dataset, published, terms, areas, area_order)
+        for s in sorted(published.services, key=lambda s: s.name.lower())
     ]
     needs = {n for s in services for n in s.needFocus}
     communities = {c for s in services for c in s.communityFocus}
     area_names = {a for s in services for a in s.service_areas}
     return MapData(
         services=services,
-        needCategories=[Category(name=n) for n in sorted(needs)],
-        communityCategories=[Category(name=c) for c in sorted(communities)],
+        needCategories=[Category(name=n) for n in sorted(needs, key=str.casefold)],
+        communityCategories=[Category(name=c) for c in sorted(communities, key=str.casefold)],
         serviceAreas=sorted(area_names, key=area_order),
     )
 

@@ -67,12 +67,6 @@ export interface Service {
     attributes?: Attribute[];
 }
 
-/** A service in a list: what the API's services list carries. */
-export type ServiceSummary = Pick<
-    Service,
-    'id' | 'organization_id' | 'name' | 'status' | 'description' | 'url' | 'email'
->;
-
 export interface Organization {
     id: string;
     name: string;

@@ -1,10 +1,31 @@
 'use client';
 
-import { FormEvent, useMemo, useRef, useState } from 'react';
+import { FormEvent, MouseEventHandler, Ref, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { OrganizationCard } from '@/components/organizations/OrganizationCard';
-import { ORGANIZATION_FIELDS, search } from '@/lib/search';
+import { noMatchHelp, ORGANIZATION_FIELDS, search } from '@/lib/search';
+import { CountLine } from '@/components/ui/CountLine';
+import { NoMatchNote } from '@/components/ui/NoMatchNote';
+import { Pagination, PerPage, paginate } from '@/components/ui/Pagination';
+import { rememberOnDetailClick } from '@/lib/listUrl';
 import type { OrganizationListItem } from '@/lib/types';
+import { BAR, PAGE } from '@/lib/styles';
+
+/** The URL's params, which are also the page's state: `/organizations?q=food&page=2`. */
+const KEYS = ['q', 'page', 'per'] as const;
+type State = Record<(typeof KEYS)[number], string>;
+
+const fromParams = (params: URLSearchParams) =>
+    Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])) as State;
+
+const urlFor = (state: State) => {
+    const params = new URLSearchParams();
+    for (const k of KEYS) if (state[k]) params.set(k, state[k]);
+    const qs = params.toString();
+    return qs ? `/organizations?${qs}` : '/organizations';
+};
+
+const groups = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'group' : 'groups'}`;
 
 interface OrganizationsPageClientProps {
     organizations: OrganizationListItem[];
@@ -12,32 +33,52 @@ interface OrganizationsPageClientProps {
 
 /**
  * The groups list with search. Filters as you type (lib/search.ts: name, then
- * description) and keeps the query in `?q=`, so a search can be shared.
+ * description) and keeps the query and page in the URL (`?q=`, `?page=`, `?per=`), so a
+ * search can be shared and a back link returns to the same page.
  */
 export default function OrganizationsPageClient({ organizations }: OrganizationsPageClientProps) {
     const searchParams = useSearchParams();
     const inputRef = useRef<HTMLInputElement>(null);
-    const [query, setQuery] = useState(searchParams.get('q') ?? '');
+    const countRef = useRef<HTMLParagraphElement>(null);
+    const [state, setState] = useState(() => fromParams(searchParams));
 
-    const results = useMemo(
-        () => search(organizations, query, ORGANIZATION_FIELDS),
-        [organizations, query],
+    // A link to the list (the sub-nav's "Groups") clears the search. Done while rendering,
+    // not in an effect, so the page never renders with a stale query.
+    const [prevSearchParams, setPrevSearchParams] = useState(searchParams);
+    if (searchParams !== prevSearchParams) {
+        setPrevSearchParams(searchParams);
+        setState(fromParams(searchParams));
+    }
+
+    const matches = useMemo(
+        () => search(organizations, state.q, ORGANIZATION_FIELDS),
+        [organizations, state.q],
     );
-    const searched = query.trim();
+    const searched = state.q.trim();
+    // Nothing matches every word: a spelling fix, and the groups matching some words.
+    const help = useMemo(
+        () =>
+            matches.length || !searched
+                ? undefined
+                : noMatchHelp(organizations, state.q, ORGANIZATION_FIELDS),
+        [matches, organizations, state.q, searched],
+    );
+    const someWords = help !== undefined && help.someWords.length > 0;
+    const results = someWords ? help.someWords : matches;
+    const { shown, page, pageCount, range, perPage } = paginate(results, state.page, state.per);
+    const count = `${pageCount > 1 ? `Showing ${range} of ` : ''}${groups(results.length)}${searched && ` for “${searched}”`}`;
 
     /**
-     * Keep the query in the URL. `replaceState`, so typing doesn't add a history entry
-     * per key, and not router.replace, which would download the page's data again.
+     * Keep the state in the URL. `replaceState`, so typing doesn't add a history entry
+     * per key, and not router.replace, which would download the page's data again. A new
+     * search or page size starts at page 1.
      */
-    const updateQuery = (value: string) => {
-        setQuery(value);
-        const q = value.trim();
-        window.history.replaceState(
-            null,
-            '',
-            q ? `/organizations?q=${encodeURIComponent(q)}` : '/organizations',
-        );
+    const update = (changes: Partial<State>) => {
+        const next = { ...state, page: '', ...changes };
+        setState(next);
+        window.history.replaceState(null, '', urlFor(next));
     };
+    const updateQuery = (q: string) => update({ q });
 
     /** Close the phone keyboard; on a desktop, focus stays in the search box. */
     const handleSubmit = (e: FormEvent) => {
@@ -52,8 +93,43 @@ export default function OrganizationsPageClient({ organizations }: Organizations
 
     return (
         <OrganizationGrid
-            organizations={results}
-            searched={searched}
+            organizations={shown}
+            count={count}
+            // The note above the results isn't announced, so its gist is.
+            status={someWords ? `No groups match every word. ${count}` : count}
+            note={
+                help && (
+                    <NoMatchNote
+                        things="groups"
+                        searched={searched}
+                        unmatched={help.unmatched}
+                        didYouMean={help.didYouMean}
+                        someWords={someWords}
+                        onSearch={(q) => {
+                            updateQuery(q);
+                            requestAnimationFrame(() => countRef.current?.focus());
+                        }}
+                    />
+                )
+            }
+            countRef={countRef}
+            perPage={
+                <PerPage total={results.length} per={perPage} onPer={(per) => update({ per })} />
+            }
+            pagination={
+                <Pagination
+                    page={page}
+                    pageCount={pageCount}
+                    href={(page) => urlFor({ ...state, page, per: perPage })}
+                    onPage={(page) => {
+                        update({ page, per: perPage });
+                        // The links are gone with the page: focus (and scroll) to "Showing x–y of n".
+                        requestAnimationFrame(() => countRef.current?.focus());
+                    }}
+                />
+            }
+            // So "Back to groups" on a group opened from here returns to this search.
+            onClickCapture={rememberOnDetailClick('/organizations')}
             searchBox={
                 // The list filters as you type, so submitting (Enter, or the phone keyboard's
                 // Search key) only closes the keyboard on touch screens, so the results show.
@@ -63,7 +139,7 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                     </label>
                     <div className="relative flex items-center">
                         <svg
-                            className="absolute left-3 w-5 h-5 text-[var(--muted)]"
+                            className="absolute left-4 w-5 h-5 text-muted"
                             aria-hidden="true"
                             fill="none"
                             stroke="currentColor"
@@ -80,16 +156,16 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                             ref={inputRef}
                             id="org-search"
                             type="text"
-                            value={query}
+                            value={state.q}
                             onChange={(e) => updateQuery(e.target.value)}
-                            placeholder="Search groups..."
-                            className="w-full pl-10 pr-12 py-3 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] text-[var(--foreground)] shadow-sm focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
+                            placeholder="Search groups"
+                            className="w-full pl-11 pr-12 py-3 rounded-full border border-muted bg-card-bg text-lg"
                         />
-                        {query && (
+                        {state.q && (
                             <button
                                 type="button"
                                 onClick={handleClear}
-                                className="absolute right-2 p-1.5 text-[var(--muted)] hover:text-[var(--foreground)]"
+                                className="absolute right-3 p-1.5 text-muted hover:text-foreground"
                                 aria-label="Clear search"
                             >
                                 <svg
@@ -116,53 +192,85 @@ export default function OrganizationsPageClient({ organizations }: Organizations
 }
 
 interface OrganizationGridProps {
+    /** The cards to show: this page of the results. */
     organizations: OrganizationListItem[];
-    /** The trimmed search query, if any. */
-    searched?: string;
+    /** The count line; defaults to the number of cards. */
+    count?: string;
+    /** What screen readers hear for the count; defaults to `count`. */
+    status?: string;
+    /** Above the cards: what to try when a search finds nothing. */
+    note?: React.ReactNode;
+    countRef?: Ref<HTMLParagraphElement>;
     /** The search box; left out while the page loads (no JavaScript yet). */
     searchBox?: React.ReactNode;
+    /** Beside the count: how many a page. Left out while the page loads, like `pagination`. */
+    perPage?: React.ReactNode;
+    /** Below the cards: the page links. Left out while the page loads, so it shows all. */
+    pagination?: React.ReactNode;
+    onClickCapture?: MouseEventHandler;
+    /**
+     * The loading fallback (page.tsx): the list goes in <noscript>, so without JavaScript
+     * the full list shows, and with it only the heading, until the page takes over.
+     */
+    noscript?: boolean;
 }
 
 /** Page header, optional search box and the grid of group cards. */
 export function OrganizationGrid({
     organizations,
-    searched = '',
+    count = groups(organizations.length),
+    status,
+    note,
+    countRef,
     searchBox,
+    perPage,
+    pagination,
+    onClickCapture,
+    noscript = false,
 }: OrganizationGridProps) {
     const total = organizations.length;
 
-    return (
-        <div className="container mx-auto px-4 py-8">
-            {/* Page Header */}
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-[var(--foreground)] mb-4">Groups</h1>
-                <p className="text-[var(--foreground)]">
-                    {total.toLocaleString()} {total === 1 ? 'group' : 'groups'} providing community
-                    resources{searched && ` for search term "${searched}"`}
-                </p>
+    const list = (
+        <>
+            {/* So the cards' h3s don't follow the h1 directly. */}
+            <h2 className="sr-only">All groups</h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <CountLine ref={countRef} text={count} status={status || count} />
+                {perPage && <div className="ml-auto">{perPage}</div>}
             </div>
 
-            {searchBox && <div className="mb-8">{searchBox}</div>}
+            {note}
 
-            {/* Groups Grid */}
+            {/* Groups Grid: equal columns, equal heights per row */}
             {total > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                    {organizations.map((org) => (
-                        <OrganizationCard key={org.id} organization={org} />
-                    ))}
-                </div>
+                <>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {organizations.map((org) => (
+                            <OrganizationCard key={org.id} organization={org} />
+                        ))}
+                    </div>
+                    {pagination}
+                </>
             ) : (
-                <div className="text-center py-16">
-                    <h3 className="text-lg font-medium text-[var(--foreground)] mb-2">
-                        {searched ? `No results for "${searched}"` : 'No groups found'}
-                    </h3>
-                    <p className="text-[var(--foreground)]">
-                        {searched
-                            ? 'Try a different search term.'
-                            : 'No groups are currently available.'}
-                    </p>
-                </div>
+                // A search that finds nothing has the note above; this is for no groups at all.
+                !note && (
+                    <div className="text-center py-16">
+                        <h3 className="mb-2">No groups found</h3>
+                        <p>No groups are currently available.</p>
+                    </div>
+                )
             )}
+        </>
+    );
+
+    return (
+        <div className={`${PAGE} pt-10 pb-16`} onClickCapture={onClickCapture}>
+            <div className={`${BAR} mb-4`} />
+            <h1 className="mb-6">Groups</h1>
+
+            {searchBox && <div className="mb-6">{searchBox}</div>}
+
+            {noscript ? <noscript>{list}</noscript> : list}
         </div>
     );
 }

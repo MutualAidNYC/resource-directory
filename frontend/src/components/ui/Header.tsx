@@ -1,32 +1,94 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { Icon } from './Icon';
 import { NavSubmenu } from './NavSubmenu';
-
-const ABOUT_ITEMS = [
-    { label: 'About Mutual Aid NYC', href: 'https://mutualaid.nyc/about/' },
-    { label: 'Guiding Principles', href: 'https://mutualaid.nyc/about/principles/' },
-];
+import { site } from '@/site.config';
 
 /**
- * Site header that matches mutualaid.nyc.
+ * The header links: the directory's home, then `site.nav`. Desktop opens submenus from a
+ * button; the phone menu lists their links flat, under their label.
+ */
+function NavItems({ phone }: { phone?: boolean }) {
+    const link = phone ? 'nav-link block py-2' : 'nav-link';
+    return (
+        <>
+            <li>
+                <Link href="/" className={link}>
+                    {site.name}
+                </Link>
+            </li>
+            {site.nav.map((entry) =>
+                !('items' in entry) ? (
+                    <li key={entry.label}>
+                        <a href={entry.href} className={link}>
+                            {entry.label}
+                        </a>
+                    </li>
+                ) : phone ? (
+                    <Fragment key={entry.label}>
+                        <li className="text-white/60 text-sm font-semibold tracking-tight pt-3 pb-1">
+                            {entry.label}
+                        </li>
+                        {entry.items.map((item) => (
+                            <li key={item.href}>
+                                <a href={item.href} className={`${link} pl-3`}>
+                                    {item.label}
+                                </a>
+                            </li>
+                        ))}
+                    </Fragment>
+                ) : (
+                    <li key={entry.label}>
+                        <NavSubmenu label={entry.label} items={entry.items} />
+                    </li>
+                ),
+            )}
+        </>
+    );
+}
+
+/**
+ * Site header: the owner's logo and the links in `site.config.ts`.
  */
 export function Header() {
-    const [mobileOpen, setMobileOpen] = useState(false);
+    const pathname = usePathname();
+    // The page the phone menu was opened on: it closes when the page changes (e.g. from the
+    // sub-nav below it).
+    const [openOn, setOpenOn] = useState<string | null>(null);
+    const mobileOpen = openOn === pathname;
+    const headerRef = useRef<HTMLElement>(null);
+    const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+    // Escape closes the phone menu; from inside the header, focus goes back to the menu
+    // button, not to the page top (as in NavSubmenu).
+    useEffect(() => {
+        if (!mobileOpen) return;
+        function onKeyDown(e: KeyboardEvent) {
+            if (e.key !== 'Escape') return;
+            if (headerRef.current?.contains(document.activeElement)) {
+                menuButtonRef.current?.focus();
+            }
+            setOpenOn(null);
+        }
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [mobileOpen]);
 
     return (
-        <header className="w-full bg-[var(--nav-bg)]">
+        <header ref={headerRef} className="w-full bg-secondary">
             {/* Wide margins only from md up: on phones they pushed the logo and menu button to the middle. */}
             <div className="w-full px-4 md:px-[50px]">
                 {/* ── Header row */}
                 <div className="flex h-[80px] xl:h-[160px] items-center justify-between md:mx-[42.36px]">
                     {/* Logo */}
-                    <a href="https://mutualaid.nyc" className="flex items-center gap-3">
+                    <a href={site.owner.url} className="flex items-center gap-3">
                         <Image
                             src="/logo.png"
-                            alt="Mutual Aid NYC logo"
+                            alt={site.owner.name}
                             width={130}
                             height={130}
                             className="w-[60px] h-[60px] xl:w-[120px] xl:h-[120px]"
@@ -35,127 +97,38 @@ export function Header() {
 
                     {/* Hamburger — mobile only */}
                     <button
+                        ref={menuButtonRef}
                         aria-expanded={mobileOpen}
-                        aria-label="Toggle navigation"
-                        onClick={() => setMobileOpen((v) => !v)}
+                        aria-controls={mobileOpen ? 'mobile-nav' : undefined}
+                        aria-label={mobileOpen ? 'Close menu' : 'Menu'}
+                        onClick={() => setOpenOn(mobileOpen ? null : pathname)}
                         className="xl:hidden text-white p-2 -mr-2"
                     >
-                        {mobileOpen ? (
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                aria-hidden="true"
-                            >
-                                <path d="M18 6L6 18M6 6l12 12" />
-                            </svg>
-                        ) : (
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                aria-hidden="true"
-                            >
-                                <path d="M3 6h18M3 12h18M3 18h18" />
-                            </svg>
-                        )}
+                        <Icon name={mobileOpen ? 'close' : 'menu'} className="w-6 h-6" />
                     </button>
 
-                    {/* Desktop nav — always visible at xl+ */}
+                    {/* Desktop nav — always visible at xl+. No wrapping: below xl the links
+                        would split onto two lines, so the menu button takes over there. */}
                     <nav className="hidden xl:flex" aria-label="Main navigation">
-                        <ul className="flex items-center gap-[19.2px] list-none m-0 p-0">
-                            <li>
-                                <Link href="/" className="nav-link">
-                                    Community Resources Library
-                                </Link>
-                            </li>
-                            <li>
-                                <a
-                                    href="https://mutualaid.nyc/mutual-aid-groups/"
-                                    className="nav-link"
-                                >
-                                    Mutual aid groups
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="https://mutualaid.nyc/for-groups-organizers/"
-                                    className="nav-link"
-                                >
-                                    For groups + organizers
-                                </a>
-                            </li>
-                            <li>
-                                <a href="https://mutualaid.nyc/get-involved/" className="nav-link">
-                                    Volunteer
-                                </a>
-                            </li>
-                            <li>
-                                <NavSubmenu label="About" items={ABOUT_ITEMS} />
-                            </li>
+                        <ul className="flex items-center gap-[19.2px] list-none m-0 p-0 whitespace-nowrap">
+                            <NavItems />
                         </ul>
                     </nav>
                 </div>
 
-                {/* ── Mobile nav panel */}
+                {/* ── Mobile nav panel. Same name as the desktop nav: only one shows at a time.
+                    A link to the page already open doesn't change the path, so close on any link. */}
                 {mobileOpen && (
                     <nav
-                        aria-label="Mobile navigation"
+                        id="mobile-nav"
+                        aria-label="Main navigation"
                         className="xl:hidden py-4 border-t border-white/20"
+                        onClick={(e) => {
+                            if ((e.target as Element).closest('a')) setOpenOn(null);
+                        }}
                     >
                         <ul className="flex flex-col gap-1 list-none m-0 p-0">
-                            <li>
-                                <Link
-                                    href="/"
-                                    className="nav-link block py-2"
-                                    onClick={() => setMobileOpen(false)}
-                                >
-                                    Community Resources Library
-                                </Link>
-                            </li>
-                            <li>
-                                <a
-                                    href="https://mutualaid.nyc/mutual-aid-groups/"
-                                    className="nav-link block py-2"
-                                >
-                                    Mutual aid groups
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="https://mutualaid.nyc/for-groups-organizers/"
-                                    className="nav-link block py-2"
-                                >
-                                    For groups + organizers
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="https://mutualaid.nyc/get-involved/"
-                                    className="nav-link block py-2"
-                                >
-                                    Volunteer
-                                </a>
-                            </li>
-                            {/* About items shown flat on mobile — no hover submenu */}
-                            <li className="text-white/60 text-sm font-semibold tracking-tight pt-3 pb-1">
-                                About
-                            </li>
-                            {ABOUT_ITEMS.map((item) => (
-                                <li key={item.href}>
-                                    <a href={item.href} className="nav-link block py-2 pl-3">
-                                        {item.label}
-                                    </a>
-                                </li>
-                            ))}
+                            <NavItems phone />
                         </ul>
                     </nav>
                 )}
