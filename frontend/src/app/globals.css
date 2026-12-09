@@ -9,7 +9,6 @@
 @theme {
     --color-accent: #8f2d24;
     --color-accent-hover: #7a2520;
-    --color-accent-border: #e6a290;
     /* The brand guide's bright red: large text only on cream (4.37:1). */
     --color-accent-bright: #c24532;
     --color-secondary: #204045;
@@ -27,8 +26,6 @@
     --color-muted: #586069;
     --color-section-alt: #ede8e1;
     --color-tag-purple-bg: #f3e9f0;
-    --color-tag-olive-bg: #ebf3f3;
-    --color-tag-olive-text: #204045;
 }
 
 /* Inline, so the font variable resolves where it's used (next/font sets it on body). */
@@ -165,13 +162,6 @@
         background-color: transparent;
         color: var(--color-tertiary);
         border-color: var(--color-tertiary-border);
-    }
-
-    /* Light teal fill — "accent" action */
-    .btn-accent {
-        background-color: var(--color-highlight-alt);
-        color: var(--color-secondary);
-        border-color: var(--color-highlight-alt);
     }
 
     /* Nav link — shared style for header navigation links */

@@ -2,17 +2,13 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Icon } from './Icon';
-
-export interface NavSubmenuItem {
-    label: string;
-    href: string;
-}
+import type { SiteLink } from '@/site.config';
 
 interface NavSubmenuProps {
     /** The button label shown in the nav bar. */
     label: string;
     /** Links shown in the dropdown. */
-    items: NavSubmenuItem[];
+    items: SiteLink[];
 }
 
 /**
