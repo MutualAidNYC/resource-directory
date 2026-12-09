@@ -57,7 +57,7 @@ export default function Home() {
                 <div className={`${PAGE} text-center`}>
                     <div className={`${BAR} mx-auto mb-5`} />
                     <h1>{site.name}</h1>
-                    <p className="mx-auto mt-5 max-w-[46rem] font-header text-lg md:text-[22px] font-bold tracking-[-0.04em] text-accent text-balance">
+                    <p className="mx-auto mt-5 max-w-[46rem] text-lg md:text-[22px] font-semibold tracking-[-0.04em] text-accent text-balance">
                         {site.tagline}
                     </p>
                     <p className="mt-7 mb-3 text-lg">
@@ -65,7 +65,7 @@ export default function Home() {
                         {stats.groups.toLocaleString()} groups
                     </p>
                     <div className="flex justify-center">
-                        <SearchBar placeholder="Search resources" />
+                        <SearchBar />
                     </div>
                     {(site.submitUrl || site.suggestUrl) && (
                         <div className="flex flex-wrap justify-center gap-4 mt-8">

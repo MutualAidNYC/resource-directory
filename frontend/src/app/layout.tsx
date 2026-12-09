@@ -43,7 +43,9 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en">
+        // Smooth scrolling (globals.css) for in-page links only: Next turns it off during
+        // page changes when it sees this attribute.
+        <html lang="en" data-scroll-behavior="smooth">
             <body
                 className={`${karla.variable} ${poppins.variable} ${francoisOne.variable} antialiased min-h-screen flex flex-col`}
             >

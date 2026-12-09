@@ -9,7 +9,6 @@
 @theme {
     --color-accent: #8f2d24;
     --color-accent-hover: #7a2520;
-    --color-accent-border: #e6a290;
     /* The brand guide's bright red: large text only on cream (4.37:1). */
     --color-accent-bright: #c24532;
     --color-secondary: #204045;
@@ -27,14 +26,14 @@
     --color-muted: #586069;
     --color-section-alt: #ede8e1;
     --color-tag-purple-bg: #f3e9f0;
-    --color-tag-olive-bg: #ebf3f3;
-    --color-tag-olive-text: #204045;
 }
 
 /* Inline, so the font variable resolves where it's used (next/font sets it on body). */
 @theme inline {
     /* Francois One: short labels above headings and beside values (brand guide). */
     --font-label: var(--font-francois), sans-serif;
+    /* Poppins: headings, buttons and other short emphasis. */
+    --font-header: var(--font-poppins), sans-serif;
 }
 
 :root {
@@ -45,7 +44,6 @@
     /* Baseline font variables — next/font overrides these on body via CSS class */
     --font-karla: Karla, sans-serif;
     --font-poppins: Poppins, sans-serif;
-    --font-header: var(--font-poppins), sans-serif;
     --font-body: var(--font-karla), sans-serif;
 }
 
@@ -166,13 +164,6 @@
         border-color: var(--color-tertiary-border);
     }
 
-    /* Light teal fill — "accent" action */
-    .btn-accent {
-        background-color: var(--color-highlight-alt);
-        color: var(--color-secondary);
-        border-color: var(--color-highlight-alt);
-    }
-
     /* Nav link — shared style for header navigation links */
     .nav-link {
         font-size: 18px;
@@ -184,6 +175,11 @@
     .nav-link:hover {
         text-decoration: underline;
     }
+}
+
+/* Every map has a set height, so popups can size against it (cqh). */
+.maplibregl-map {
+    container-type: size;
 }
 
 .maplibregl-popup-close-button {
@@ -208,6 +204,11 @@
     letter-spacing: -0.5px;
     padding: 2px 28px 0 0;
     max-width: 260px;
+    /* A pin shared by several resources lists them all: scroll rather than run past the
+       map's edge. Fits on either side of a pin in the middle of the map (half the map, less
+       the popup's padding, tip and offset). */
+    max-height: calc(50cqh - 60px);
+    overflow-y: auto;
 }
 
 .popup-title {
@@ -221,4 +222,11 @@
 
 .popup-org {
     color: var(--color-secondary);
+}
+
+/* Several resources at one address. role="list" keeps the list for Safari's VoiceOver. */
+.popup-list > li + li {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-card-border);
 }

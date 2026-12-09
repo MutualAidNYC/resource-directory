@@ -15,7 +15,7 @@ export function TagLink({ href, children, kind }: TagLinkProps) {
     const colorClasses =
         kind === 'need'
             ? 'bg-tag-purple-bg text-tertiary border-tertiary'
-            : 'bg-tag-olive-bg text-tag-olive-text border-tag-olive-text';
+            : 'bg-highlight-alt-border text-secondary border-secondary';
 
     return (
         <Link

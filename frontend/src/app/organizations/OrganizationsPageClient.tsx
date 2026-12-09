@@ -18,10 +18,9 @@ type State = Record<(typeof KEYS)[number], string>;
 const fromParams = (params: URLSearchParams) =>
     Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])) as State;
 
-/** The query goes in trimmed. */
 const urlFor = (state: State) => {
     const params = new URLSearchParams();
-    for (const k of KEYS) if (state[k].trim()) params.set(k, state[k].trim());
+    for (const k of KEYS) if (state[k]) params.set(k, state[k]);
     const qs = params.toString();
     return qs ? `/organizations?${qs}` : '/organizations';
 };
@@ -44,14 +43,11 @@ export default function OrganizationsPageClient({ organizations }: Organizations
     const [state, setState] = useState(() => fromParams(searchParams));
 
     // A link to the list (the sub-nav's "Groups") clears the search. Done while rendering,
-    // not in an effect, so the page never renders with a stale query. Typing also changes
-    // the URL, with the query trimmed: keep what's typed then, or a space would vanish.
+    // not in an effect, so the page never renders with a stale query.
     const [prevSearchParams, setPrevSearchParams] = useState(searchParams);
     if (searchParams !== prevSearchParams) {
         setPrevSearchParams(searchParams);
-        const next = fromParams(searchParams);
-        if (next.q === state.q.trim()) next.q = state.q;
-        setState(next);
+        setState(fromParams(searchParams));
     }
 
     const matches = useMemo(
@@ -98,7 +94,6 @@ export default function OrganizationsPageClient({ organizations }: Organizations
     return (
         <OrganizationGrid
             organizations={shown}
-            searched={searched}
             count={count}
             // The note above the results isn't announced, so its gist is.
             status={someWords ? `No groups match every word. ${count}` : count}
@@ -199,8 +194,6 @@ export default function OrganizationsPageClient({ organizations }: Organizations
 interface OrganizationGridProps {
     /** The cards to show: this page of the results. */
     organizations: OrganizationListItem[];
-    /** The trimmed search query, if any. */
-    searched?: string;
     /** The count line; defaults to the number of cards. */
     count?: string;
     /** What screen readers hear for the count; defaults to `count`. */
@@ -215,12 +208,16 @@ interface OrganizationGridProps {
     /** Below the cards: the page links. Left out while the page loads, so it shows all. */
     pagination?: React.ReactNode;
     onClickCapture?: MouseEventHandler;
+    /**
+     * The loading fallback (page.tsx): the list goes in <noscript>, so without JavaScript
+     * the full list shows, and with it only the heading, until the page takes over.
+     */
+    noscript?: boolean;
 }
 
 /** Page header, optional search box and the grid of group cards. */
 export function OrganizationGrid({
     organizations,
-    searched = '',
     count = groups(organizations.length),
     status,
     note,
@@ -229,21 +226,17 @@ export function OrganizationGrid({
     perPage,
     pagination,
     onClickCapture,
+    noscript = false,
 }: OrganizationGridProps) {
     const total = organizations.length;
 
-    return (
-        <div className={`${PAGE} pt-10 pb-16`} onClickCapture={onClickCapture}>
-            <div className={`${BAR} mb-4`} />
-            <h1 className="mb-6">Groups</h1>
-
-            {searchBox && <div className="mb-6">{searchBox}</div>}
-
+    const list = (
+        <>
             {/* So the cards' h3s don't follow the h1 directly. */}
             <h2 className="sr-only">All groups</h2>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                 <CountLine ref={countRef} text={count} status={status || count} />
-                {perPage}
+                {perPage && <div className="ml-auto">{perPage}</div>}
             </div>
 
             {note}
@@ -259,20 +252,25 @@ export function OrganizationGrid({
                     {pagination}
                 </>
             ) : (
-                // The note above says what matched nothing; this is for when there's no note.
+                // A search that finds nothing has the note above; this is for no groups at all.
                 !note && (
                     <div className="text-center py-16">
-                        <h3 className="mb-2">
-                            {searched ? `No results for "${searched}"` : 'No groups found'}
-                        </h3>
-                        <p>
-                            {searched
-                                ? 'Try a different search term.'
-                                : 'No groups are currently available.'}
-                        </p>
+                        <h3 className="mb-2">No groups found</h3>
+                        <p>No groups are currently available.</p>
                     </div>
                 )
             )}
+        </>
+    );
+
+    return (
+        <div className={`${PAGE} pt-10 pb-16`} onClickCapture={onClickCapture}>
+            <div className={`${BAR} mb-4`} />
+            <h1 className="mb-6">Groups</h1>
+
+            {searchBox && <div className="mb-6">{searchBox}</div>}
+
+            {noscript ? <noscript>{list}</noscript> : list}
         </div>
     );
 }

@@ -35,7 +35,10 @@ interface MapViewProps {
      * browser and isn't tracked as the visitor moves.
      */
     showLocateButton?: boolean;
-    /** Without WebGL, shows a "Use the list" button that calls this (the /services map). */
+    /**
+     * Without WebGL, or when the basemap fails, shows a "Use the list" button that calls this
+     * (the /services map).
+     */
     onUseList?: () => void;
 }
 
@@ -86,13 +89,22 @@ function toGeoJSON(locations: MapLocation[]): GeoJSON.FeatureCollection {
                 coordinates: [loc.longitude, loc.latitude],
             },
             properties: {
-                id: loc.id,
                 name: loc.name,
                 orgName: loc.orgName ?? '',
                 href: loc.href ?? '',
             },
         })),
     };
+}
+
+/** One resource in a popup: its title (a link when there's an href) and its group. */
+function popupEntry(props: { name: string; orgName: string; href: string }): string {
+    const name = escapeHtml(props.name);
+    const title = props.href
+        ? `<a href="${escapeHtml(props.href)}" class="popup-title ${TITLE_LINK}">${name}</a>`
+        : `<p class="popup-title text-tertiary">${name}</p>`;
+    const org = props.orgName ? `<p class="popup-org">${escapeHtml(props.orgName)}</p>` : '';
+    return title + org;
 }
 
 /** Zoom the map to show every location. */
@@ -152,6 +164,9 @@ export default function MapView({
     const locationsRef = useRef(locations);
     const highlightedIdRef = useRef(highlightedId);
     const [canRender] = useState(supportsWebGL2);
+    // The basemap's style didn't load (OpenFreeMap down or blocked): 'load' never fires, so
+    // there would be no pins, only an empty frame.
+    const [styleFailed, setStyleFailed] = useState(false);
 
     // Initialize map once; pin changes go through setData below, not a new map.
     useEffect(() => {
@@ -169,6 +184,16 @@ export default function MapView({
         // Defaults: one position per press, no tracking, accuracy circle on.
         if (showLocateButton) map.addControl(new maplibregl.GeolocateControl({}), 'top-right');
         mapRef.current = map;
+
+        // An error before the style is parsed means the style itself failed. Tile and sprite
+        // errors come after, and the map still works without them.
+        let styleParsed = false;
+        map.once('styledata', () => {
+            styleParsed = true;
+        });
+        map.on('error', () => {
+            if (!styleParsed) setStyleFailed(true);
+        });
 
         map.on('load', () => {
             map.addSource('pins', {
@@ -243,33 +268,33 @@ export default function MapView({
                 });
             });
 
-            // Click handler — show popup
+            // Several resources can share an address, so one pin may hide others: the popup
+            // lists every pin under the click. A GeoJSON source can return a pin twice (once
+            // per tile), so drop repeats.
             map.on('click', 'pins-layer', (e) => {
-                if (!e.features || e.features.length === 0) return;
-                const feature = e.features[0];
+                const feature = e.features?.[0];
+                if (!feature) return;
                 const coords = (feature.geometry as GeoJSON.Point).coordinates.slice() as [
                     number,
                     number,
                 ];
-                const props = feature.properties;
+                const entries = [
+                    ...new Set(
+                        e.features!.map((f) =>
+                            popupEntry(f.properties as Parameters<typeof popupEntry>[0]),
+                        ),
+                    ),
+                ];
+                const html =
+                    entries.length === 1
+                        ? entries[0]
+                        : `<ul role="list" class="popup-list">${entries.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 
-                // Remove existing popup
                 popupRef.current?.remove();
-
-                // The title links only when there's an href.
-                const name = escapeHtml(props.name);
-                const title = props.href
-                    ? `<a href="${escapeHtml(props.href)}" class="popup-title ${TITLE_LINK}">${name}</a>`
-                    : `<p class="popup-title text-tertiary">${name}</p>`;
-                const org = props.orgName
-                    ? `<p class="popup-org">${escapeHtml(props.orgName)}</p>`
-                    : '';
-                const popup = new maplibregl.Popup({ offset: 10 })
+                popupRef.current = new maplibregl.Popup({ offset: 10 })
                     .setLngLat(coords)
-                    .setHTML(`<div class="popup-content">${title}${org}</div>`)
+                    .setHTML(`<div class="popup-content">${html}</div>`)
                     .addTo(map);
-
-                popupRef.current = popup;
             });
 
             for (const layer of ['pins-layer', 'clusters']) {
@@ -302,6 +327,8 @@ export default function MapView({
         const pins = map?.getSource('pins') as maplibregl.GeoJSONSource | undefined;
         if (!map || !pins) return; // not loaded yet: the load handler reads locationsRef
         pins.setData(toGeoJSON(locations));
+        // Its resource may be filtered out now.
+        popupRef.current?.remove();
         // Zoom once typing pauses, so the map doesn't jump and reload tiles on every letter.
         const timer = setTimeout(() => {
             if (!showHighlight(map, highlightedIdRef.current, locations)) {
@@ -321,10 +348,17 @@ export default function MapView({
         }
     }, [highlightedId]);
 
-    if (!canRender) {
+    // Keyed, so React replaces the map's div (and the canvas MapLibre put in it) instead of
+    // reusing it for this one.
+    if (!canRender || styleFailed) {
         return (
-            <div className="w-full h-full bg-section-alt flex flex-col items-center justify-center p-4 text-center">
-                <p className="text-muted">This browser can&apos;t show the map.</p>
+            <div
+                key="fallback"
+                className="w-full h-full bg-section-alt flex flex-col items-center justify-center p-4 text-center"
+            >
+                <p className="text-muted">
+                    {canRender ? 'The map didn’t load.' : 'This browser can’t show the map.'}
+                </p>
                 {onUseList && (
                     <button type="button" onClick={onUseList} className="btn btn-secondary mt-4">
                         Use the list
@@ -334,5 +368,5 @@ export default function MapView({
         );
     }
 
-    return <div ref={mapContainer} className="w-full h-full" />;
+    return <div key="map" ref={mapContainer} className="w-full h-full" />;
 }
