@@ -13,17 +13,20 @@ const SHOWN = 3;
 const noSubscribe = () => () => {};
 
 /**
- * Category tags, 3 shown; past that a "+N more" button opens the rest in place and
- * becomes "Show fewer". Before JavaScript runs (or without it) "+N more" is plain text,
- * not a button that does nothing.
+ * Category tags. On cards, 3 shown; past that a "+N more" button opens the rest in place
+ * and becomes "Show fewer". Before JavaScript runs (or without it) "+N more" is plain
+ * text, not a button that does nothing. With `all` (detail pages), every tag, no button.
  */
 export function TagList({
     tags,
     name,
+    all = false,
 }: {
     tags: Tag[];
     /** The resource, for the button's name. */
     name: string;
+    /** Show every tag (detail pages); only cards cap at 3. */
+    all?: boolean;
 }) {
     const id = useId();
     const [open, setOpen] = useState(false);
@@ -32,11 +35,11 @@ export function TagList({
         () => true,
         () => false,
     );
-    const extra = tags.length - SHOWN;
+    const extra = all ? 0 : tags.length - SHOWN;
 
     return (
         <div id={id} className="flex flex-wrap items-center gap-1.5">
-            {(open ? tags : tags.slice(0, SHOWN)).map(({ kind, name: tag }) => (
+            {(open || all ? tags : tags.slice(0, SHOWN)).map(({ kind, name: tag }) => (
                 <TagLink
                     key={`${kind}-${tag}`}
                     kind={kind}
