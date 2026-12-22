@@ -123,7 +123,7 @@ export function ServiceCard({
 
             {description && <p className="mt-3 line-clamp-2">{description}</p>}
 
-            <div className="mt-auto pt-4 flex flex-col gap-4">
+            <div className="mt-auto pt-4 flex flex-col gap-5">
                 {needFocus.length + communityFocus.length > 0 && (
                     <TagList
                         name={name}

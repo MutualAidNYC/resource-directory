@@ -17,6 +17,7 @@
     --color-tertiary-border: #a17193;
     --color-highlight: #f7cf56;
     --color-highlight-alt: #a4cacb;
+    --color-highlight-alt-light: #bcd8d8;
     --color-highlight-alt-border: #ebf3f3;
 
     --color-background: #f5efe0;
@@ -157,11 +158,19 @@
         border-color: var(--color-secondary);
     }
 
-    /* Outline purple — "secondary" action (the theme's outline style) */
+    /* Filled light teal with a thin gray outline, lighter text than primary — "secondary" action */
     .btn-secondary {
-        background-color: transparent;
-        color: var(--color-tertiary);
-        border-color: var(--color-tertiary-border);
+        background-color: var(--color-highlight-alt-light);
+        color: var(--color-secondary);
+        border: 1px solid var(--color-muted);
+        font-weight: 500;
+        transition: background-color 0.2s ease;
+    }
+
+    /* Darker, not faded: at 70% opacity the text falls below 4.5:1. */
+    .btn-secondary:hover {
+        background-color: var(--color-highlight-alt);
+        opacity: 1;
     }
 
     /* Nav link — shared style for header navigation links */
