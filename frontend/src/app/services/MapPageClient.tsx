@@ -148,6 +148,8 @@ export default function MapPageClient({
         const keepPage = 'page' in changes || 'view' in changes;
         const next = { ...state, page: keepPage ? state.page : '', ...changes };
         setState(next);
+        // New results: the map zooms to fit them, not the pin "View on map" opened.
+        if (!keepPage) setHighlightedId(null);
         window.history.replaceState(null, '', urlFor(next));
     };
 

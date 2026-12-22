@@ -121,13 +121,14 @@
 
 /*
  * Unlayered on purpose, so it beats utility classes: the focus ring must always show.
- * Works on any background, and replaces the browser outline so it isn't doubled.
+ * Works on any background, and replaces the browser outline so it isn't doubled. The
+ * outline is transparent, not none: high-contrast mode drops shadows but shows outlines.
  */
 *:focus-visible {
     box-shadow:
         0 0 0 2px white,
         0 0 0 4px var(--color-accent);
-    outline: none;
+    outline: 2px solid transparent;
 }
 
 @layer components {
