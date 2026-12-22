@@ -48,7 +48,7 @@ export const DATA: WorkerData = {
         [ID.pantry]: [ID.food, ID.seniors],
     },
     service_search: [
-        // In the map's order, not the list's, as the build writes it.
+        // Not in the list's order, on purpose: search ties must still come out in list order.
         {
             id: ID.pantry,
             name: 'Pantry',

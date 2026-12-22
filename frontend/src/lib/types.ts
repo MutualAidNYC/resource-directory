@@ -67,12 +67,6 @@ export interface Service {
     attributes?: Attribute[];
 }
 
-/** A service in a list: what the API's services list carries. */
-export type ServiceSummary = Pick<
-    Service,
-    'id' | 'organization_id' | 'name' | 'status' | 'description' | 'url' | 'email'
->;
-
 export interface Organization {
     id: string;
     name: string;
@@ -132,6 +126,8 @@ export interface MapService {
     organization_name?: string;
     /** Who the resource is for, not where it is. */
     service_areas: string[];
+    /** When the details were last confirmed. Not in map.json: data.ts adds it from download.json. */
+    assured_date?: string;
 }
 
 export interface Category {
