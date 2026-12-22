@@ -37,7 +37,7 @@ def test_builds_from_one_pull(
     assert (out / "api" / "download.json").exists()
     assert not stale.exists()  # nothing outlives its record
     site = json.loads((out / "site-data" / "map.json").read_text(encoding="utf-8"))
-    assert site["services"][0]["needFocus"] == ["Food"]  # the site's data: matched names
+    assert site["services"][0]["organization_name"] == "org A"  # the site's own data
     assert not (out / "api" / "map.json").exists()  # site-only, never in the API
     worker = json.loads((out / "worker-data" / "data.json").read_text(encoding="utf-8"))
     assert [s["name"] for s in worker["services"]] == ["Fridge", "Hotline", "Orphan"]

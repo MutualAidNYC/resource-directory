@@ -42,7 +42,6 @@ interface Operation {
 }
 
 interface OpenApi {
-    info: { title: string };
     servers?: { url: string }[];
     paths: Record<string, { parameters?: ParameterOrRef[]; get?: Operation }>;
     components: { schemas: Record<string, Schema>; parameters: Record<string, Parameter> };
@@ -83,7 +82,6 @@ export interface Endpoint {
 }
 
 export interface ApiDocs {
-    title: string;
     endpoints: Endpoint[];
     /** The fields of every list page (`#/components/schemas/Page`). */
     pageFields: Field[];
@@ -120,7 +118,6 @@ export function apiDocs(): ApiDocs {
     });
 
     return {
-        title: spec.info.title,
         endpoints,
         pageFields: toFields(spec.components.schemas.Page),
     };

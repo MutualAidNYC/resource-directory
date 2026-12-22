@@ -39,8 +39,8 @@ function breakAfterSlashes(name: string) {
 export default function Home() {
     const published = counts();
     const stats = { resources: published.services, groups: published.organizations };
-    // Category names come from matched taxonomy terms, so "-Not Listed" is never one.
-    const categories = getMapData().needCategories;
+    const [tiles] = site.categories;
+    const categories = tiles ? getMapData().categories[tiles.param] : [];
 
     // Which icons exist on disk, so a category without one falls back to the
     // placeholder dot instead of rendering a broken image.
@@ -113,14 +113,14 @@ export default function Home() {
                             {categories.map((category) => {
                                 return (
                                     <Link
-                                        key={category.name}
-                                        href={`/services?category=${encodeURIComponent(category.name)}`}
+                                        key={category}
+                                        href={`/services?${tiles.param}=${encodeURIComponent(category)}`}
                                         className={`flex items-center gap-2.5 md:gap-3.5 p-3 md:p-4 bg-card-bg ${FRAME} text-foreground no-underline hover:bg-highlight-alt-border`}
                                     >
                                         <span className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 flex items-center justify-center">
-                                            {iconFiles.has(`${iconSlug(category.name)}.png`) ? (
+                                            {iconFiles.has(`${iconSlug(category)}.png`) ? (
                                                 <Image
-                                                    src={`/${ICON_DIR}/${iconSlug(category.name)}.png`}
+                                                    src={`/${ICON_DIR}/${iconSlug(category)}.png`}
                                                     alt=""
                                                     width={60}
                                                     height={60}
@@ -131,7 +131,7 @@ export default function Home() {
                                             )}
                                         </span>
                                         <span className="min-w-0 [overflow-wrap:break-word] text-[15px] md:text-base font-semibold">
-                                            {breakAfterSlashes(category.name)}
+                                            {breakAfterSlashes(category)}
                                         </span>
                                     </Link>
                                 );

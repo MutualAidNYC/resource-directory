@@ -20,13 +20,12 @@ pytestmark = pytest.mark.unit
 
 
 def report_for(raw: Pull, schema_problems: list[SchemaProblem] | None = None) -> Report:
-    dataset, published, terms, files = build(raw)
+    dataset, published, files = build(raw)
     return build_report(
         pull_seconds=1.0,
         tables=raw,
         dataset=dataset,
         published=published,
-        terms=terms,
         files=files,
         schema_problems=schema_problems or [],
     )
@@ -45,7 +44,6 @@ def test_report_lists_what_needs_fixing():
     }
     assert report.without_organization == [ORPHAN]
     assert report.without_service_area == [HOTLINE, ORPHAN]  # the fridge has two
-    assert report.unmatched_categories == {HOTLINE: ["Mystery"]}
     assert report.partial_locations == []
     assert report.service_names == {HOTLINE: "Hotline", ORPHAN: "Orphan"}
 
@@ -79,7 +77,7 @@ def test_rendered_report_names_records_but_no_contact_details():
     text = render(report_for(pull()))
 
     assert f"{ORPHAN} (Orphan)" in text
-    assert f"{HOTLINE} (Hotline): Mystery" in text
+    assert f"{HOTLINE} (Hotline)" in text
     for contact_detail in ("fridge@example.org", "555-0100", "555-0200", "1 Main St"):
         assert contact_detail not in text
 

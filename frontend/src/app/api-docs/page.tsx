@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { apiDocs, type Endpoint, type Field } from '@/lib/openapi';
 import { CARD } from '@/lib/styles';
+import { site } from '@/site.config';
 
 export const metadata: Metadata = {
     title: 'API',
@@ -23,7 +24,7 @@ export default function ApiDocsPage() {
     return (
         <div className="mx-auto max-w-3xl px-4 py-8 space-y-10">
             <div className="space-y-4">
-                <h1>{docs.title}</h1>
+                <h1>{site.owner.name} Resource Directory API</h1>
                 <p>
                     The resources and groups in this directory, as a read-only API in the{' '}
                     <a href="https://docs.openreferral.org/" className={LINK}>

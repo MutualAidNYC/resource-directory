@@ -10,8 +10,8 @@ Writes three things into the output folder (dist/ unless --out is given):
 - api/: the HSDS files the API serves (static_build/files.py). Deleted and
   rewritten every build.
 - site-data/map.json: what the site needs besides the HSDS download: each
-  service's map pin, category names, organization name and service areas, and the
-  filter lists (application_layer/map.py). The site reads it when it builds.
+  service's map pin, organization name and service areas, and the area filter's
+  list (application_layer/map.py). The site reads it when it builds.
 - worker-data/data.json: the lists, filters and search fields the API's list
   routes serve (worker/; static_build/worker_data.py). Built into their code.
 
@@ -46,6 +46,7 @@ from config import get_settings
 from data_layer.airtable_config import REPO_ROOT, load_config
 from data_layer.dataset import Dataset
 from data_layer.loader import AirtableLoadError, load_tables
+from static_build.api_config import load_api_config
 from static_build.digest import digest, post
 from static_build.files import ApiFile, api_files
 from static_build.records import Records
@@ -63,9 +64,10 @@ def main(argv: list[str] | None = None) -> int:
     args = _parse(argv)
     started = time.monotonic()
     try:
+        api_config = load_api_config()
         tables = pull_from_airtable()
-    # ValueError covers missing settings and a bad airtable.toml (AirtableConfigError);
-    # OSError, an airtable.toml that can't be read.
+    # ValueError covers missing settings and a bad airtable.toml (AirtableConfigError) or
+    # api.toml; OSError, a file that can't be read.
     except (AirtableLoadError, OSError, ValueError) as e:
         print(f"Build failed: {e}", file=sys.stderr)
         return 1
@@ -84,11 +86,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     terms = Terms.from_dataset(dataset)
     records = Records.build(dataset, published, terms)
-    files = api_files(records, built_at=datetime.now(UTC).isoformat())
+    files = api_files(records, built_at=datetime.now(UTC).isoformat(), api_config=api_config)
     write(files, args.out)
-    site = map_data(dataset, published, terms)
+    site = map_data(dataset, published)
     write_site_data(site, args.out)
-    write_worker_data(worker_data(records, published, terms, site), args.out)
+    write_worker_data(worker_data(records, published, terms, site, api_config), args.out)
 
     problems: list[SchemaProblem] = []
     note = None
@@ -102,7 +104,6 @@ def main(argv: list[str] | None = None) -> int:
         tables=tables,
         dataset=dataset,
         published=published,
-        terms=terms,
         files=files,
         schema_problems=problems,
         schema_note=note,

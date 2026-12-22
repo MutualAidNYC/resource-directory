@@ -1,4 +1,4 @@
-"""The build report: what the build left out, couldn't match or found incomplete.
+"""The build report: what the build left out or found incomplete.
 
 Printed in the build log, for whoever keeps the data in Airtable, and posted
 once a day as the digest (static_build/digest.py). It never fails the build. It
@@ -15,7 +15,6 @@ from typing import Any, get_args
 
 from application_layer import records
 from application_layer.publish import Published
-from application_layer.taxonomies import Terms, unmatched_categories
 from data_layer.dataset import Dataset
 from data_layer.ids import Table, hsds_id
 from models.hsds import HSDS_VERSION
@@ -44,7 +43,6 @@ class Report:
     skipped: dict[str, list[tuple[str, str]]]  # table → (record id, reason)
     without_organization: list[str]  # service record ids
     without_service_area: list[str]  # service record ids; every published service needs one
-    unmatched_categories: dict[str, list[str]]  # service record id → category names
     partial_locations: list[PartialLocation]
     schema_problems: list[SchemaProblem]
     schema_note: str | None = None  # why the schema check didn't run
@@ -59,15 +57,13 @@ def build_report(
     tables: Mapping[str, list[Any]],
     dataset: Dataset,
     published: Published,
-    terms: Terms,
     files: list[ApiFile],
     schema_problems: list[SchemaProblem],
     schema_note: str | None = None,
 ) -> Report:
     no_area = [s.id for s in published.services if not s.service_areas]
-    unmatched = unmatched_categories(published, terms)
     partial = partial_locations(dataset, published)
-    named = {*published.without_organization, *no_area, *unmatched, *(p.service for p in partial)}
+    named = {*published.without_organization, *no_area, *(p.service for p in partial)}
     return Report(
         pull_seconds=pull_seconds,
         pulled={name: len(rows) for name, rows in tables.items()},
@@ -75,7 +71,6 @@ def build_report(
         skipped=dataset.skipped(),
         without_organization=published.without_organization,
         without_service_area=no_area,
-        unmatched_categories=unmatched,
         partial_locations=partial,
         schema_problems=schema_problems,
         schema_note=schema_note,
@@ -134,8 +129,8 @@ def problems(report: Report) -> list[tuple[str, list[Item]]]:
     the check didn't run."""
     name = report.service_names
 
-    def service(i: str, more: str = "") -> Item:
-        return ("services", i, f"{i} ({name.get(i, '?')}){more}")
+    def service(i: str) -> Item:
+        return ("services", i, f"{i} ({name.get(i, '?')})")
 
     sections = [
         (
@@ -149,10 +144,6 @@ def problems(report: Report) -> list[tuple[str, list[Item]]]:
         (
             "Published services with no service area",
             [service(i) for i in report.without_service_area],
-        ),
-        (
-            "Category names that match no taxonomy term",
-            [service(i, f": {', '.join(n)}") for i, n in report.unmatched_categories.items()],
         ),
         (
             "Published services' locations missing coordinates or an address",

@@ -23,7 +23,7 @@ def test_digest_links_each_record_to_fix():
     assert "Published services with no published organization: 1" in text
     assert f"• {ORPHAN} (Orphan) https://airtable.com/appTest/tblServices/{ORPHAN}" in text
     link = f"https://airtable.com/appTest/tblServices/{HOTLINE}"
-    assert f"• {HOTLINE} (Hotline): Mystery {link}" in text
+    assert f"• {HOTLINE} (Hotline) {link}" in text
     assert "fridge@example.org" not in text
 
 
@@ -33,7 +33,6 @@ def test_digest_is_none_when_nothing_needs_fixing():
         skipped={},
         without_organization=[],
         without_service_area=[],
-        unmatched_categories={},
         partial_locations=[],
     )
     assert digest(clean, "appTest", {}) is None

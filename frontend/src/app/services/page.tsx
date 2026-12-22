@@ -20,7 +20,7 @@ export const metadata: Metadata = {
  * flash of a different layout).
  */
 export default function ServicesPage() {
-    const { services, needCategories, communityCategories, serviceAreas } = getMapData();
+    const { services, categories, serviceAreas } = getMapData();
 
     return (
         <Suspense
@@ -40,8 +40,7 @@ export default function ServicesPage() {
         >
             <MapPageClient
                 services={services}
-                needCategories={needCategories}
-                communityCategories={communityCategories}
+                categories={categories}
                 serviceAreas={serviceAreas}
             />
         </Suspense>

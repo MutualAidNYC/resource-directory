@@ -12,8 +12,9 @@ import { Pagination, PerPage, paginate } from '@/components/ui/Pagination';
 import { resources } from '@/lib/format';
 import { rememberOnDetailClick } from '@/lib/listUrl';
 import { noMatchHelp, search, SERVICE_FIELDS } from '@/lib/search';
-import type { Category, MapService } from '@/lib/types';
+import type { CategoryParam, MapData, MapService } from '@/lib/types';
 import { BAR, FRAME, PAGE, TEXT_BUTTON } from '@/lib/styles';
+import { site } from '@/site.config';
 
 // The filter labels and fields: square, like the theme's fields. 16px, so phones don't zoom.
 const LABEL = 'block text-[15px] font-semibold mb-1.5';
@@ -57,20 +58,25 @@ const fromParams = (params: URLSearchParams) => {
             MULTI.map((k) => [k, [...new Set(params.getAll(k))].filter(Boolean)]),
         ),
     } as State;
-    // Anything else would hide every resource behind a chip the dropdown can't show.
+    // Anything else would hide every resource behind a filter the page can't show.
     if (![HAS_ADDRESS, NO_ADDRESS].includes(state.address)) state.address = '';
+    for (const param of ['category', 'community'] as const)
+        if (!site.categories.some((c) => c.param === param)) state[param] = [];
     return state;
 };
 
-/** The filters, with their labels (also the chips' names). */
-const FILTERS = [
-    { key: 'category', label: 'Type of aid' },
-    { key: 'community', label: 'Community focus' },
-    // The panel spells out what "area" means; chips keep it short.
-    { key: 'area', label: 'Area', field: 'Who it’s for (area)' },
-    { key: 'address', label: 'Address' },
-] as const;
-const [CATEGORY, COMMUNITY, AREA, ADDRESS] = FILTERS;
+/** A filter: its label (also the chips' name), and the panel's if that's different. */
+interface Filter<K extends keyof State> {
+    key: K;
+    label: string;
+    field?: string;
+}
+type MultiFilter = Filter<(typeof MULTI)[number]>;
+const CATEGORIES = site.categories.map(({ param, ...c }) => ({ ...c, key: param }));
+// The panel spells out what "area" means; chips keep it short.
+const AREA: MultiFilter = { key: 'area', label: 'Area', field: 'Who it’s for (area)' };
+const ADDRESS: Filter<'address'> = { key: 'address', label: 'Address' };
+const FILTERS: (MultiFilter | typeof ADDRESS)[] = [...CATEGORIES, AREA, ADDRESS];
 
 /** Every filter cleared: "Clear all" and "Remove filters" both use it. */
 const EMPTY = fromParams(new URLSearchParams());
@@ -79,12 +85,9 @@ const NO_FILTERS = Object.fromEntries(FILTERS.map((f) => [f.key, EMPTY[f.key]]))
 /** A filter's values as a list: none, one (a dropdown) or several (the category filters). */
 const values = (value: string | string[]) => (Array.isArray(value) ? value : value ? [value] : []);
 
-interface MapPageClientProps {
-    services: MapService[];
-    needCategories: Category[];
-    communityCategories: Category[];
-    serviceAreas: string[];
-}
+/** Has one of the categories picked in a filter, or none is picked. */
+const inCategory = (s: MapService, param: CategoryParam, picked: string[]) =>
+    !picked.length || s.tags.some((t) => t.param === param && picked.includes(t.name));
 
 /**
  * The resources list with search and filters, or the same results on a map (the Map
@@ -92,12 +95,7 @@ interface MapPageClientProps {
  * the list's ?sort=, ?page= and ?per=), so a filtered list or map can be shared, and a back link
  * returns to the same page of results.
  */
-export default function MapPageClient({
-    services,
-    needCategories,
-    communityCategories,
-    serviceAreas,
-}: MapPageClientProps) {
+export default function MapPageClient({ services, categories, serviceAreas }: MapData) {
     const searchParams = useSearchParams();
     const countRef = useRef<HTMLParagraphElement>(null);
     const chipsRef = useRef<HTMLDivElement>(null);
@@ -186,10 +184,8 @@ export default function MapPageClient({
         () =>
             services.filter(
                 (service) =>
-                    (!state.category.length ||
-                        service.needFocus.some((c) => state.category.includes(c))) &&
-                    (!state.community.length ||
-                        service.communityFocus.some((c) => state.community.includes(c))) &&
+                    inCategory(service, 'category', state.category) &&
+                    inCategory(service, 'community', state.community) &&
                     (!state.area.length ||
                         service.service_areas.some((a) => state.area.includes(a))) &&
                     (!state.address ||
@@ -315,17 +311,12 @@ export default function MapPageClient({
      * A category or area filter: a box that opens into checkboxes, so several can be picked. A
      * native disclosure (<details>), so keyboards and screen readers get it for free.
      */
-    const multi = (
-        filter: typeof CATEGORY | typeof COMMUNITY | typeof AREA,
-        all: string,
-        options: string[],
-        help?: string,
-    ) => {
+    const multi = (filter: MultiFilter, all: string, options: string[], help?: string) => {
         const picked = state[filter.key];
-        const name = 'field' in filter ? filter.field : filter.label;
+        const name = filter.field ?? filter.label;
         const helpId = `filter-${filter.key}-help`;
         return (
-            <div className="mb-6">
+            <div key={filter.key} className="mb-6">
                 {/* The summary says it too, so the name a screen reader hears includes it. */}
                 <span className={LABEL} aria-hidden="true">
                     {name}
@@ -462,15 +453,8 @@ export default function MapPageClient({
                         </label>
                         {searchInput('search-resources', FIELD)}
                     </form>
-                    {multi(
-                        CATEGORY,
-                        'All types',
-                        needCategories.map((c) => c.name),
-                    )}
-                    {multi(
-                        COMMUNITY,
-                        'All communities',
-                        communityCategories.map((c) => c.name),
+                    {CATEGORIES.map(
+                        (c) => categories[c.key].length > 0 && multi(c, c.all, categories[c.key]),
                     )}
                     {serviceAreas.length > 0 &&
                         multi(
@@ -682,8 +666,7 @@ export function ResourceGrid({ services, onViewOnMap }: ResourceGridProps) {
                     url={service.url}
                     address={service.address}
                     organizationName={service.organization_name}
-                    needFocus={service.needFocus}
-                    communityFocus={service.communityFocus}
+                    tags={service.tags}
                     assuredDate={service.assured_date}
                     onViewOnMap={
                         onViewOnMap && hasPin(service) ? () => onViewOnMap(service.id) : undefined

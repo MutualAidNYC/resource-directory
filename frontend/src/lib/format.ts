@@ -90,3 +90,10 @@ export function websiteLabel(href: string): { text: string; detail: string } {
 /** "1 resource", "1,234 resources". */
 export const resources = (n: number) =>
     `${n.toLocaleString()} ${n === 1 ? 'resource' : 'resources'}`;
+
+/** Like the build's `sorted(key=name.lower())`, so the site and the API list agree. */
+export function compareNames(a: string, b: string): number {
+    const x = a.toLowerCase();
+    const y = b.toLowerCase();
+    return x < y ? -1 : x > y ? 1 : 0;
+}
