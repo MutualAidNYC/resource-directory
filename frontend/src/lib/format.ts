@@ -15,16 +15,27 @@ export function formatAddress(address: Address): string {
 }
 
 const LONG_DATE = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const MONTH = new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+});
 
 /**
  * A YYYY-MM-DD date from Airtable as "August 17, 2025", or undefined if it isn't one.
  * Read as UTC so the day doesn't shift with the build machine's time zone.
  */
-export function formatDate(date: string | undefined | null): string | undefined {
+export function formatDate(
+    date: string | undefined | null,
+    format = LONG_DATE,
+): string | undefined {
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined;
     const parsed = new Date(`${date}T00:00:00Z`);
-    return Number.isNaN(parsed.getTime()) ? undefined : LONG_DATE.format(parsed);
+    return Number.isNaN(parsed.getTime()) ? undefined : format.format(parsed);
 }
+
+/** The same, as "August 2025". */
+export const formatMonth = (date: string | undefined | null) => formatDate(date, MONTH);
 
 // Letters, digits, + and - before a colon. Dots aren't allowed, so "example.org:8080"
 // is read as a host with a port, not a scheme.

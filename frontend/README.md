@@ -38,7 +38,7 @@ Leave `submitUrl`, `suggestUrl` or `newsletterUrl` out of the config to hide tha
 
 | File | What the site uses it for |
 |------|---------------------------|
-| `api/download.json` | Every published service and organization: detail pages, organization addresses, the organizations list |
+| `api/download.json` | Every published service and organization: detail pages, organization addresses, the organizations list, last-checked dates |
 | `site-data/map.json` | Map pins, category names, search fields, filter values (site-only, not HSDS) |
 
 From `../dist` by default (`SITE_DATA_DIR` to change it). Missing files fail the build.

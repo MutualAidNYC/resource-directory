@@ -58,10 +58,12 @@ function siteData(): SiteData {
         const files = dataFiles();
         const download = readJson<Download>(files.download);
         const map = readJson<MapData>(files.map);
+        const servicesById = new Map(download.services.map((s) => [s.id, s]));
+        for (const s of map.services) s.assured_date = servicesById.get(s.id)?.assured_date;
         cached = {
             download,
             map,
-            servicesById: new Map(download.services.map((s) => [s.id, s])),
+            servicesById,
             organizationsById: new Map(download.organizations.map((o) => [o.id, o])),
             mapById: new Map(map.services.map((s) => [s.id, s])),
         };

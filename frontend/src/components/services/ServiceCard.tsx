@@ -2,7 +2,7 @@ import { DetailsLink } from '@/components/ui/DetailsLink';
 import { Icon } from '@/components/ui/Icon';
 import { TagList } from '@/components/ui/TagList';
 import { WebsiteLink } from '@/components/ui/ExternalLink';
-import { externalHref } from '@/lib/format';
+import { externalHref, formatMonth } from '@/lib/format';
 import { CARD } from '@/lib/styles';
 
 interface ServiceCardProps {
@@ -17,6 +17,8 @@ interface ServiceCardProps {
     phones?: string[];
     needFocus?: string[];
     communityFocus?: string[];
+    /** When the details were last confirmed (YYYY-MM-DD), shown as "Checked October 2026". */
+    assuredDate?: string;
     /** Shows "View on map" (services list, services with a pin). */
     onViewOnMap?: () => void;
 }
@@ -35,9 +37,11 @@ export function ServiceCard({
     phones = [],
     needFocus = [],
     communityFocus = [],
+    assuredDate,
     onViewOnMap,
 }: ServiceCardProps) {
     const website = externalHref(url);
+    const checked = formatMonth(assuredDate);
 
     return (
         <article className={`${CARD} @container flex flex-col p-5`}>
@@ -106,6 +110,15 @@ export function ServiceCard({
                         </p>
                     ))}
                 </div>
+            )}
+
+            {checked && (
+                <p className="mt-3 flex items-start gap-2 text-secondary">
+                    <Icon name="calendar-check" className="w-[18px] h-[18px] mt-0.5 shrink-0" />
+                    <span>
+                        Checked <time dateTime={assuredDate}>{checked}</time>
+                    </span>
+                </p>
             )}
 
             {description && <p className="mt-3 line-clamp-2">{description}</p>}
