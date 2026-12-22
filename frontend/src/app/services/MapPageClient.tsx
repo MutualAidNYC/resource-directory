@@ -410,7 +410,7 @@ export default function MapPageClient({
     return (
         <div
             className={`${PAGE} pt-10 pb-16`}
-            // So "Back to all resources" on a resource opened from here returns to this
+            // So the back link on a resource opened from here returns to this
             // search and these filters (the cards and the map's popups).
             onClickCapture={rememberOnDetailClick('/services')}
         >

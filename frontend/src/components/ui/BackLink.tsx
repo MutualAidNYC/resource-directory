@@ -9,7 +9,7 @@ interface BackLinkProps {
     children: React.ReactNode;
 }
 
-/** "Back to all resources": returns to the list with the search and filters it had. */
+/** A detail page's back link: returns to the list with the search and filters it had. */
 export function BackLink({ list, children }: BackLinkProps) {
     const href = useListUrl(list);
     return (

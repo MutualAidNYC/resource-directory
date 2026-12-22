@@ -168,7 +168,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                         </section>
                     )}
 
-                    <BackLink list="/services">Back to all resources</BackLink>
+                    <BackLink list="/services">Back to resources</BackLink>
                 </div>
 
                 {pins.length > 0 && <MapAside locations={pins} />}

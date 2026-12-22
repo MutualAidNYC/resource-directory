@@ -128,7 +128,7 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                     }}
                 />
             }
-            // So "Back to groups" on a group opened from here returns to this search.
+            // So the back link on a group opened from here returns to this search.
             onClickCapture={rememberOnDetailClick('/organizations')}
             searchBox={
                 // The list filters as you type, so submitting (Enter, or the phone keyboard's
