@@ -58,10 +58,14 @@ function siteData(): SiteData {
         const files = dataFiles();
         const download = readJson<Download>(files.download);
         const map = readJson<MapData>(files.map);
+        const servicesById = new Map(download.services.map((s) => [s.id, s]));
+        for (const s of map.services) s.assured_date = servicesById.get(s.id)?.assured_date;
+        // The list and its sort rely on name order, which an older build's data may not have.
+        map.services.sort((a, b) => compareNames(a.name, b.name));
         cached = {
             download,
             map,
-            servicesById: new Map(download.services.map((s) => [s.id, s])),
+            servicesById,
             organizationsById: new Map(download.organizations.map((o) => [o.id, o])),
             mapById: new Map(map.services.map((s) => [s.id, s])),
         };
@@ -108,9 +112,11 @@ export function listOrganizations(): OrganizationListItem[] {
         .sort((a, b) => compareNames(a.name, b.name));
 }
 
-/** An organization's published services, in the build's order. */
+/** An organization's published services, sorted by name ignoring case. */
 export function servicesOf(organizationId: string): Service[] {
-    return siteData().download.services.filter((s) => s.organization_id === organizationId);
+    return siteData()
+        .download.services.filter((s) => s.organization_id === organizationId)
+        .sort((a, b) => compareNames(a.name, b.name));
 }
 
 /** How many resources and groups are published. */

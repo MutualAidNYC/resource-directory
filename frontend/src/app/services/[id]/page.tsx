@@ -105,7 +105,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
             />
 
             {checked && (
-                <p className="mt-4 text-lg flex items-start gap-2 text-muted">
+                <p className="mt-4 text-lg flex items-start gap-2 text-secondary">
                     <Icon name="calendar-check" className="w-5 h-5 mt-1 shrink-0" />
                     <span>
                         Details last checked: <time dateTime={service.assured_date}>{checked}</time>
@@ -168,7 +168,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                         </section>
                     )}
 
-                    <BackLink list="/services">Back to all resources</BackLink>
+                    <BackLink list="/services">Back to resources</BackLink>
                 </div>
 
                 {pins.length > 0 && <MapAside locations={pins} />}

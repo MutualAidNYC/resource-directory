@@ -118,6 +118,7 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
                                         url={service.url}
                                         address={firstAddress(service)}
                                         phones={service.phones?.map((phone) => phone.number)}
+                                        assuredDate={service.assured_date}
                                     />
                                 ))}
                             </div>

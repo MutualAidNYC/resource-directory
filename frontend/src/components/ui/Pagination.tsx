@@ -1,18 +1,19 @@
 'use client';
 
-import { useId, type MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
+import { InlineSelect } from '@/components/ui/InlineSelect';
 
 /** The page sizes people can pick, besides "All". */
-const SIZES = [24, 48, 96];
-const DEFAULT_SIZE = 48;
+const SIZES = [24, 48];
+const DEFAULT_SIZE = 24;
 
 /**
- * This page's slice of a list, from the URL's `page` and `per` (`24`, `48`, `96` or
- * `all`). Anything else falls back to page 1 and 48 a page, and a page past the end shows
+ * This page's slice of a list, from the URL's `page` and `per` (`24`, `48` or
+ * `all`). Anything else falls back to page 1 and 24 a page, and a page past the end shows
  * the last one, so an old link never shows an empty list.
  */
 export function paginate<T>(items: T[], page: string, per: string) {
-    // The default (48) and anything unknown are '', so they stay out of the URL, like page 1.
+    // The default (24) and anything unknown are '', so they stay out of the URL, like page 1.
     const perPage =
         per === 'all' || (per !== String(DEFAULT_SIZE) && SIZES.map(String).includes(per))
             ? per
@@ -26,9 +27,9 @@ export function paginate<T>(items: T[], page: string, per: string) {
         shown: items.slice(start, start + size),
         page: current,
         pageCount,
-        /** `per` cleaned up for the URL and the Per page dropdown: '24', '96', 'all' or '' (48). */
+        /** `per` cleaned up for the URL and the Per page dropdown: '48', 'all' or '' (24). */
         perPage,
-        /** For "Showing 49–96 of …", or "Showing 337 of …" when it's one. */
+        /** For "Showing 25–48 of …", or "Showing 337 of …" when it's one. */
         range: last === start + 1 ? `${last}` : `${start + 1}–${last}`,
     };
 }
@@ -56,27 +57,16 @@ interface PerPageProps {
  * list grows or shrinks, and focus stays on it.
  */
 export function PerPage({ total, per, onPer }: PerPageProps) {
-    const selectId = useId();
     if (total <= SIZES[0]) return null;
     return (
-        <div className="flex items-center gap-2">
-            <label htmlFor={selectId} className="font-semibold">
-                Per page
-            </label>
-            <select
-                id={selectId}
-                value={per}
-                onChange={(e) => onPer(e.target.value)}
-                className="border border-muted bg-card-bg px-3 py-2 text-base"
-            >
-                {SIZES.map((size) => (
-                    <option key={size} value={size === DEFAULT_SIZE ? '' : size}>
-                        {size}
-                    </option>
-                ))}
-                <option value="all">All</option>
-            </select>
-        </div>
+        <InlineSelect label="Per page" value={per} onChange={onPer}>
+            {SIZES.map((size) => (
+                <option key={size} value={size === DEFAULT_SIZE ? '' : size}>
+                    {size}
+                </option>
+            ))}
+            <option value="all">All</option>
+        </InlineSelect>
     );
 }
 

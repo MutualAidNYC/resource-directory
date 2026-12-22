@@ -110,7 +110,7 @@ export function Header() {
                     {/* Desktop nav — always visible at xl+. No wrapping: below xl the links
                         would split onto two lines, so the menu button takes over there. */}
                     <nav className="hidden xl:flex" aria-label="Main navigation">
-                        <ul className="flex items-center gap-[19.2px] list-none m-0 p-0 whitespace-nowrap">
+                        <ul className="flex items-center list-none m-0 p-0 whitespace-nowrap divide-x divide-white/40 *:px-3 *:last:pr-0">
                             <NavItems />
                         </ul>
                     </nav>

@@ -15,7 +15,7 @@ const karla = Karla({
 const poppins = Poppins({
     variable: '--font-poppins',
     subsets: ['latin'],
-    weight: ['600', '700', '900'],
+    weight: ['500', '600', '700', '900'],
 });
 
 // Short labels above headings and beside values (brand guide).

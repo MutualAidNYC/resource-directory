@@ -10,7 +10,7 @@ export function DetailsLink({
     name: string;
 }) {
     return (
-        <Link href={href} className="btn btn-secondary self-start border-2 px-5 py-2">
+        <Link href={href} className="btn btn-secondary self-start px-4.5 py-1.75">
             See full details<span className="sr-only"> for {name}</span>
         </Link>
     );
