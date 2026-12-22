@@ -39,7 +39,7 @@ def list_services(published: Published) -> list[ServiceSummary]:
 def service_detail(
     service: ServiceResponse, dataset: Dataset, published: Published, terms: Terms
 ) -> Service:
-    """One service with its phones, languages, locations and categories."""
+    """One service with its phones, languages, service areas, locations and categories."""
     return Service(
         id=hsds_id("services", service.id),
         organization_id=_organization_id(service, published),
@@ -51,6 +51,7 @@ def service_detail(
         assured_date=service.assured_date,
         phones=records.phones(dataset, service.phones),
         languages=records.languages(dataset, service.languages),
+        service_areas=records.service_areas(dataset, service.service_areas),
         service_at_locations=_service_at_locations(service, dataset),
         attributes=service_attributes(service, terms),
     )

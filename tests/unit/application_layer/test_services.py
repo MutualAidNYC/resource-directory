@@ -1,6 +1,6 @@
 import pytest
 
-from application_layer.publish import Published
+from application_layer.publish import Published, select
 from application_layer.services import list_services, service_detail
 from application_layer.taxonomies import Terms
 from data_layer.dataset import Dataset
@@ -8,6 +8,8 @@ from data_layer.ids import hsds_id
 from models.hsds import Service
 from tests.unit.application_layer.sample_pull import (
     ADDRESS,
+    BROOKLYN,
+    CITYWIDE,
     FRIDGE,
     HALL,
     HOTLINE,
@@ -16,6 +18,8 @@ from tests.unit.application_layer.sample_pull import (
     PHONE_FRIDGE,
     SAL_FRIDGE,
     SPANISH,
+    edit,
+    pull,
     record_ids_in,
 )
 
@@ -59,6 +63,27 @@ def test_detail(dataset: Dataset, published: Published, terms: Terms):
         (hsds_id("languages", SPANISH), "es")
     ]
     assert fridge.attributes is not None and len(fridge.attributes) == 2
+
+
+def test_detail_service_areas_in_link_order(dataset: Dataset, published: Published, terms: Terms):
+    fridge = detail(FRIDGE, dataset, published, terms)
+
+    assert fridge.service_areas is not None
+    assert [(a.id, a.name) for a in fridge.service_areas] == [
+        (hsds_id("service_areas", BROOKLYN), "Brooklyn"),
+        (hsds_id("service_areas", CITYWIDE), "New York City (all boroughs)"),
+    ]
+
+
+def test_service_area_without_a_name_is_skipped():
+    raw = pull()
+    edit(raw, BROOKLYN, name=None)
+    dataset = Dataset.from_pull(raw)
+
+    fridge = detail(FRIDGE, dataset, select(dataset), Terms.from_dataset(dataset))
+
+    assert fridge.service_areas is not None
+    assert [a.name for a in fridge.service_areas] == ["New York City (all boroughs)"]
 
 
 def test_detail_skips_deleted_links(dataset: Dataset, published: Published, terms: Terms):
