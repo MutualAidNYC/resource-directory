@@ -49,7 +49,7 @@ def attribute_id(service_record_id: str, term_record_id: str) -> str:
     """Return the id of the attribute linking a service to a taxonomy term.
 
     Attributes have no Airtable record; they're built from a service's
-    category fields, so the id comes from the pair.
+    links to its terms, so the id comes from the pair.
     """
     if not service_record_id or not term_record_id:
         raise ValueError("service_record_id and term_record_id are required")

@@ -1,19 +1,20 @@
 import Link from 'next/link';
+import type { CategoryParam } from '@/lib/types';
 
 interface TagLinkProps {
     href: string;
     children: React.ReactNode;
-    /** Need tags are purple, community tags teal. */
-    kind: 'need' | 'community';
+    /** `category` tags are purple, `community` tags teal. */
+    param: CategoryParam;
 }
 
 /**
  * A pill-shaped category link. The 1px border in the text color is what makes it read as
  * a link: the tint fills are barely different from white or cream.
  */
-export function TagLink({ href, children, kind }: TagLinkProps) {
+export function TagLink({ href, children, param }: TagLinkProps) {
     const colorClasses =
-        kind === 'need'
+        param === 'category'
             ? 'bg-tag-purple-bg text-tertiary border-tertiary'
             : 'bg-highlight-alt-border text-secondary border-secondary';
 

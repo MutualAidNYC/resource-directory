@@ -3,11 +3,7 @@
 import { useId, useState, useSyncExternalStore } from 'react';
 import { TagLink } from '@/components/ui/TagLink';
 import { TEXT_BUTTON } from '@/lib/styles';
-
-export interface Tag {
-    kind: 'need' | 'community';
-    name: string;
-}
+import type { Tag } from '@/lib/types';
 
 const SHOWN = 3;
 const noSubscribe = () => () => {};
@@ -39,11 +35,11 @@ export function TagList({
 
     return (
         <div id={id} className="flex flex-wrap items-center gap-1.5">
-            {(open || all ? tags : tags.slice(0, SHOWN)).map(({ kind, name: tag }) => (
+            {(open || all ? tags : tags.slice(0, SHOWN)).map(({ param, name: tag }) => (
                 <TagLink
-                    key={`${kind}-${tag}`}
-                    kind={kind}
-                    href={`/services?${kind === 'need' ? 'category' : 'community'}=${encodeURIComponent(tag)}`}
+                    key={`${param}-${tag}`}
+                    param={param}
+                    href={`/services?${param}=${encodeURIComponent(tag)}`}
                 >
                     {tag}
                 </TagLink>

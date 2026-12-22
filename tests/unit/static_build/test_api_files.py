@@ -54,7 +54,7 @@ def test_service_without_organization_has_no_organization_id():
     assert files[f"api/services/{fridge}"].data["organization_id"] == hsds_id("organizations", ORG)
 
 
-SITE_ONLY = {"group_name", "need_focus", "community_focus", "service_count"}
+SITE_ONLY = {"group_name", "categories", "tags", "service_count"}
 
 
 def test_api_models_have_no_site_only_fields():

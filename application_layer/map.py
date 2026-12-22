@@ -1,11 +1,10 @@
-"""The site's own data: every published service for the map and search, plus filter values.
+"""The site's own data: every published service for the map and search, plus the areas.
 
 Site-only, not HSDS and not part of the API: the build writes it to
-site-data/map.json (build_dataset.py). Categories are plain name lists, made from
-the matched taxonomy terms (Terms.names), so they always agree with the API's
-`attributes`. Coordinates come only from locations linked through
-service_at_location; a service with none gets no pin (never its organization's
-address).
+site-data/map.json (build_dataset.py). Categories aren't here: the site reads them from
+the services' `attributes` in the full download. Coordinates come only from locations
+linked through service_at_location; a service with none gets no pin (never its
+organization's address).
 """
 
 from __future__ import annotations
@@ -17,7 +16,6 @@ from pydantic import BaseModel
 
 from application_layer import records
 from application_layer.publish import Published
-from application_layer.taxonomies import Terms
 from data_layer.dataset import Dataset
 from data_layer.ids import hsds_id
 from models.airtable import LocationResponse, ServiceAreaResponse, ServiceResponse
@@ -33,32 +31,22 @@ class MapService(BaseModel):
     address: str | None = None
     phone: str | None = None
     url: str | None = None
-    needFocus: list[str] = []
-    communityFocus: list[str] = []
     latitude: float | None = None
     longitude: float | None = None
     organization_name: str | None = None
     service_areas: list[str] = []
 
 
-class Category(BaseModel):
-    """A filter value. Icons are looked up by name in the frontend."""
-
-    name: str
-
-
 class MapData(BaseModel):
     services: list[MapService]
-    needCategories: list[Category]
-    communityCategories: list[Category]
     serviceAreas: list[str]
 
 
 AreaOrder = Callable[[str], tuple[int, float, str]]
 
 
-def map_data(dataset: Dataset, published: Published, terms: Terms) -> MapData:
-    """Published services by name, and the values the map filters on.
+def map_data(dataset: Dataset, published: Published) -> MapData:
+    """Published services by name, and the service areas the site filters on.
 
     Name order, ignoring case, like the API's lists (`list_services`), so search ties come
     out the same on the site and in the API.
@@ -72,16 +60,12 @@ def map_data(dataset: Dataset, published: Published, terms: Terms) -> MapData:
         return (0, order, name) if order is not None else (1, 0.0, name)
 
     services = [
-        _map_service(s, dataset, published, terms, areas, area_order)
+        _map_service(s, dataset, published, areas, area_order)
         for s in sorted(published.services, key=lambda s: s.name.lower())
     ]
-    needs = {n for s in services for n in s.needFocus}
-    communities = {c for s in services for c in s.communityFocus}
     area_names = {a for s in services for a in s.service_areas}
     return MapData(
         services=services,
-        needCategories=[Category(name=n) for n in sorted(needs, key=str.casefold)],
-        communityCategories=[Category(name=c) for c in sorted(communities, key=str.casefold)],
         serviceAreas=sorted(area_names, key=area_order),
     )
 
@@ -90,7 +74,6 @@ def _map_service(
     service: ServiceResponse,
     dataset: Dataset,
     published: Published,
-    terms: Terms,
     areas: dict[str, ServiceAreaResponse],
     area_order: AreaOrder,
 ) -> MapService:
@@ -99,7 +82,6 @@ def _map_service(
     phone = next((p.number for p in dataset.phones.get_bulk(service.phones or [])), None)
     organization = published.organization_for(service)
     names = [str(areas[a].name) for a in service.service_areas or [] if a in areas]
-    categories = terms.names(service)
     return MapService(
         id=hsds_id("services", service.id),
         name=service.name,
@@ -107,8 +89,6 @@ def _map_service(
         address=_address(dataset, pin) if pin else None,
         phone=phone,
         url=service.url,
-        needFocus=categories["need_focus"],
-        communityFocus=categories["community_focus"],
         latitude=pin.latitude if pin else None,
         longitude=pin.longitude if pin else None,
         organization_name=organization.name if organization else None,

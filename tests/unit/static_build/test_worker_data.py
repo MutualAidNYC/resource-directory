@@ -75,7 +75,8 @@ def test_service_search_has_the_sites_search_fields():
     data = worker_data_for(pull())
     fridge = next(s for s in data["service_search"] if s["id"] == hsds_id("services", FRIDGE))
 
-    assert fridge["needFocus"] == ["Food"]  # matched names: no "-Not Listed"
+    assert fridge["categories"] == ["Food", "Seniors"]  # not "-Not Listed": in no taxonomy
+    assert fridge.keys() <= SEARCH_FIELDS
     assert "latitude" not in fridge and "phone" not in fridge
 
 
@@ -92,4 +93,5 @@ def test_info():
     info = worker_data_for(pull())["info"]
 
     assert info["version"] == HSDS_VERSION
-    assert info["publisher"] == {"name": "Mutual Aid NYC", "website": "https://mutualaid.nyc"}
+    assert info["description"] == "A sample directory."
+    assert info["publisher"] == {"name": "Sample Org", "website": "https://sample.example.org"}

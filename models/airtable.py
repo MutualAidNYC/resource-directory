@@ -38,8 +38,6 @@ class OrganizationResponse(BaseModel):
 class ServiceResponse(BaseModel):
     """A service record as read from Airtable."""
 
-    model_config = BY_NAME
-
     id: str
     name: str
     organizations: list[str] | None = None
@@ -53,14 +51,7 @@ class ServiceResponse(BaseModel):
     service_areas: list[str] | None = None
     service_at_locations: list[str] | None = None
     languages: list[str] | None = None
-
-    # Custom extension fields (non-HSDS standard)
-    need_focus: list[str] | None = Field(  # Need categories
-        default=None, validation_alias="needFocus"
-    )
-    community_focus: list[str] | None = Field(  # Target communities
-        default=None, validation_alias="communityFocus"
-    )
+    taxonomy_terms: list[str] | None = None
 
 
 class ServiceAtLocationResponse(BaseModel):

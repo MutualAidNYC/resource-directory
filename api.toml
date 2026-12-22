@@ -1,0 +1,18 @@
+# What the API says about this deployment, in `/api` and `/api/openapi.json`.
+# (The site's own names and links are in frontend/src/site.config.ts, including the name
+# in the API docs page's heading.)
+
+# In openapi.json only.
+title = "Mutual Aid NYC Resource Directory API"
+# In `/api` only: openapi.json has its own, about using the API (static_build/openapi.json).
+description = "Mutual Aid NYC's resource directory as an HSDS API."
+
+# Who publishes the data. Also the API's contact.
+[publisher]
+name = "Mutual Aid NYC"
+website = "https://mutualaid.nyc"
+
+# Optional: the data's license (the code has its own).
+# [license]
+# name = "CC BY 4.0"
+# url = "https://creativecommons.org/licenses/by/4.0/"

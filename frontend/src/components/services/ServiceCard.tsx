@@ -4,6 +4,7 @@ import { TagList } from '@/components/ui/TagList';
 import { WebsiteLink } from '@/components/ui/ExternalLink';
 import { externalHref, formatMonth } from '@/lib/format';
 import { CARD } from '@/lib/styles';
+import type { Tag } from '@/lib/types';
 
 interface ServiceCardProps {
     id: string;
@@ -15,8 +16,7 @@ interface ServiceCardProps {
     organizationName?: string;
     /** Phone numbers: organization pages only (the services list leaves them for the detail page). */
     phones?: string[];
-    needFocus?: string[];
-    communityFocus?: string[];
+    tags?: Tag[];
     /** When the details were last confirmed (YYYY-MM-DD), shown as "Checked October 2026". */
     assuredDate?: string;
     /** Shows "View on map" (services list, services with a pin). */
@@ -35,8 +35,7 @@ export function ServiceCard({
     address,
     organizationName,
     phones = [],
-    needFocus = [],
-    communityFocus = [],
+    tags = [],
     assuredDate,
     onViewOnMap,
 }: ServiceCardProps) {
@@ -124,18 +123,7 @@ export function ServiceCard({
             {description && <p className="mt-3 line-clamp-2">{description}</p>}
 
             <div className="mt-auto pt-4 flex flex-col gap-5">
-                {needFocus.length + communityFocus.length > 0 && (
-                    <TagList
-                        name={name}
-                        tags={[
-                            ...needFocus.map((tag) => ({ kind: 'need' as const, name: tag })),
-                            ...communityFocus.map((tag) => ({
-                                kind: 'community' as const,
-                                name: tag,
-                            })),
-                        ]}
-                    />
-                )}
+                {tags.length > 0 && <TagList name={name} tags={tags} />}
                 <DetailsLink href={`/services/${id}`} name={name} />
             </div>
         </article>

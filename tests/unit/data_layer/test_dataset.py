@@ -5,7 +5,7 @@ import pytest
 
 from data_layer.airtable_config import DEFAULT_PATH, load_config
 from data_layer.dataset import Dataset
-from models.airtable import ServiceResponse
+from models.airtable import ServiceAreaResponse
 
 pytestmark = pytest.mark.unit
 
@@ -40,7 +40,7 @@ def test_reads_airtable_shapes():
             "services": [
                 {
                     "id": "recService0000001",
-                    "fields": {"name": "S", "needFocus": ["Food"], "communityFocus": ["Youth"]},
+                    "fields": {"name": "S", "taxonomy_terms": ["recTerm0000000001"]},
                 }
             ],
             "service_at_location": [
@@ -62,7 +62,7 @@ def test_reads_airtable_shapes():
 
     service = dataset.services.get("recService0000001")
     assert service is not None
-    assert (service.need_focus, service.community_focus) == (["Food"], ["Youth"])
+    assert service.taxonomy_terms == ["recTerm0000000001"]
     sal = dataset.service_at_location.get("recSal00000000001")
     assert sal is not None and sal.location_id == "recLocation000001"
     location = dataset.locations.get("recLocation000001")
@@ -77,8 +77,8 @@ def test_reads_airtable_shapes():
 
 
 def test_models_also_take_app_names():
-    service = ServiceResponse(id="rec1", name="S", need_focus=["Food"])
-    assert service.need_focus == ["Food"]
+    area = ServiceAreaResponse(id="rec1", name="Bronx", order=2)
+    assert area.order == 2
 
 
 def test_skipped_records_by_table():

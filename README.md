@@ -152,7 +152,7 @@ GitHub Actions runs these checks on every pull request and on pushes to `main` (
 `python build_dataset.py` writes:
 
 - `dist/api/`: the API's static files (one per record, the full download, the OpenAPI description).
-- `dist/site-data/map.json`: the site's own data read when the site builds: map pins, category names, search fields, filter values.
+- `dist/site-data/map.json`: the site's own data read when the site builds: map pins, search fields, service areas.
 - `dist/worker-data/data.json`: the lists, filters and search fields the API's code serves. Built into that code.
 
 The deploy also publishes all three as `/build-data.tar.gz`, for previews and [step 4](#4-get-the-data).
@@ -172,17 +172,18 @@ To add a new field, also add it to its models in `models/airtable.py` and `model
 The base needs:
 
 - **Publishing.** The `services` filter in `airtable.toml` decides which services are published (Mutual Aid NYC's: `{status} = 'Published'`). Without a filter, every service is published. An organization is shown only if it has a published service. The `organizations` filter can exclude more (Mutual Aid NYC's excludes "Do Not Publish").
-- **Categories.** Services' category fields are matched by name to `taxonomy_terms` in two taxonomies. The fields (`needFocus`, `communityFocus`) are read in `models/airtable.py`, and the taxonomy names ("MANYC Need", "MANYC Community Focus") are set in `application_layer/taxonomies.py`.
+- **Categories.** Services link to `taxonomy_terms`, and each term to its taxonomy in `taxonomies`. Every linked term that belongs to a taxonomy is published. `frontend/src/site.config.ts` sets which taxonomies are filters and tags on the site.
 - **Locations.** Services link to locations only through `service_at_location`. Coordinates are on `locations` (`latitude`, `longitude`). This app doesn't geocode: add coordinates in Airtable.
 - **Service areas** are the areas a service is for, not its location (specified in the `service_areas` field). The API publishes each area's name on the service; `x-order` sets the site's filter order.
 - **Ids.** Public ids (UUIDs) are made from Airtable record ids, so no id field is needed. Moving records to another base or table changes their ids.
 
 ### Connecting your own base
 
-1. Copy `airtable.toml`. For each table, set `id` to its Airtable table id (`tbl…`, under **Help → API documentation**), or leave `id` out if the Airtable table has the same name as the section (for example `services`). List the fields to read and set the filters. If your category fields or taxonomies have other names, see **Categories** above.
+1. Copy `airtable.toml`. For each table, set `id` to its Airtable table id (`tbl…`, under **Help → API documentation**), or leave `id` out if the Airtable table has the same name as the section (for example `services`). List the fields to read and set the filters.
 2. In `.env`, set `AIRTABLE_BASE_ID`, and `AIRTABLE_CONFIG` to your copy's path.
 3. Run `python build_dataset.py` and fix what the build report lists.
-4. For the site's name, links, logo, icons and colors, see "Your own site" in the [frontend README](frontend/README.md#your-own-site).
+4. Set the API's title and publisher in `api.toml`.
+5. For the site's name, links, category filters, logo, icons and colors, see "Your own site" in the [frontend README](frontend/README.md#your-own-site).
 
 ## API
 
@@ -208,7 +209,8 @@ Each list's parameters and limits are in `static_build/openapi.json`, shown on t
 |------|---------|-----------|
 | `.env` (repo root) | `build_dataset.py` | No: it holds your Airtable token |
 | `airtable.toml` | `build_dataset.py` | Yes |
-| `frontend/src/site.config.ts` | The site's build: names, copy, links, the map's starting view | Yes |
+| `api.toml` | `build_dataset.py`: the API's title, description, publisher and license | Yes |
+| `frontend/src/site.config.ts` | The site's build: names, copy, links, category filters, the map's starting view | Yes |
 | `frontend/.env.local` | `npm run dev` and `npm run build` in `frontend/`. Optional; copy `frontend/.env.example` | No |
 | `worker/wrangler.jsonc` | wrangler: `npm run dev` in `worker/`, and deploys | Yes |
 

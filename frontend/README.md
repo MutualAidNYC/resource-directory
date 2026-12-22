@@ -18,15 +18,17 @@ What belongs to Mutual Aid NYC is in these places. Change them to run the direct
 
 | What | Where |
 |------|-------|
-| Names, copy, header, footer and social links, submit and suggest links, the map's starting view | `src/site.config.ts` |
+| Names, copy, header, footer and social links, submit and suggest links, category filters, the map's starting view | `src/site.config.ts` |
 | Logo | `public/logo.png` (square) |
 | Category icons | `public/icons/need_categories/` (below) |
 | Search synonyms | `src/search-synonyms.json` (below) |
 | Colors | `@theme` in `src/app/globals.css`. Check new colors meet WCAG 2.2 AA contrast |
 | Fonts | `src/app/layout.tsx` (`next/font` needs the font names in code) |
-| The API's title and publisher | `../static_build/openapi.json`, `../static_build/worker_data.py` |
+| The API's title, publisher and license | `../api.toml` (the API docs page's heading uses `owner.name` in `src/site.config.ts`) |
 
 Leave `submitUrl`, `suggestUrl` or `newsletterUrl` out of the config to hide that link.
+
+**Category filters.** `categories` in the config lists the taxonomies the site shows, each with its filter's label and URL param (`category` or `community`; the param also sets the tags' color). The names must match `taxonomies` in the data; one that doesn't fails the site build. If you rename a taxonomy in Airtable, change it here too; until then the last deployed site stays up. The home page's category tiles come from the first taxonomy in the list (for MANYC, "MANYC Need": Food, Housing and so on). A taxonomy you leave out of `categories` gets no filter or tags, but people can still search by its category names.
 
 **Category icons.** The home page's category tiles show `<slug>.png` from `public/icons/need_categories/`. The slug is the category name in lowercase with each run of other characters replaced by `-` ("Delivery/Transport" → `delivery-transport.png`). Square PNG, at least 60×60, shown at 32–40px, with empty alt text because the name is beside it. A category without an icon shows a plain circle. Renaming a category in Airtable means renaming its icon.
 
@@ -38,12 +40,16 @@ Leave `submitUrl`, `suggestUrl` or `newsletterUrl` out of the config to hide tha
 
 | File | What the site uses it for |
 |------|---------------------------|
-| `api/download.json` | Every published service and organization: detail pages, organization addresses, the organizations list, last-checked dates |
-| `site-data/map.json` | Map pins, category names, search fields, filter values (site-only, not HSDS) |
+| `api/download.json` | Every published service and organization: detail pages, organization addresses, the organizations list, categories, last-checked dates |
+| `site-data/map.json` | Map pins, search fields, service areas (site-only, not HSDS) |
 
 From `../dist` by default (`SITE_DATA_DIR` to change it). Missing files fail the build.
 
 The API docs page (`/api-docs`) is built from `../static_build/openapi.json` by `src/lib/openapi.ts`, not from `dist/`, so a branch's preview shows that branch's description. A response or parameter the page can't show fails the build.
+
+## Categories
+
+`src/lib/categories.ts` groups each resource's categories by filter. Its tests are in `worker/` (`test/categories.test.ts`): run `npm test` there after changing it.
 
 ## Search
 

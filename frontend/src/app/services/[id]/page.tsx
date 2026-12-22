@@ -10,6 +10,7 @@ import { TagList } from '@/components/ui/TagList';
 import { Icon } from '@/components/ui/Icon';
 import { BackLink } from '@/components/ui/BackLink';
 import { BRAND_LABEL, PAGE } from '@/lib/styles';
+import { site } from '@/site.config';
 
 interface ServiceDetailPageProps {
     params: Promise<{ id: string }>;
@@ -47,10 +48,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
     const service = getService(id);
     if (!service) notFound();
 
-    const categories = getMapService(id);
-    const needFocus = categories?.needFocus ?? [];
-    const communityFocus = categories?.communityFocus ?? [];
-    const areas = categories?.service_areas ?? [];
+    const { tags = [], service_areas: areas = [] } = getMapService(id) ?? {};
+    const categories = site.categories
+        .map((c) => ({ ...c, tags: tags.filter((t) => t.param === c.param) }))
+        .filter((c) => c.tags.length > 0);
     // When someone last confirmed the details (HSDS assured_date), not when the record changed.
     const checked = formatDate(service.assured_date);
     const organization = service.organization_id
@@ -126,38 +127,16 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                         </section>
                     )}
 
-                    {needFocus.length + communityFocus.length + areas.length > 0 && (
+                    {categories.length + areas.length > 0 && (
                         <section>
                             <h2 className="mb-4">Who it&apos;s for</h2>
                             <div className="space-y-6">
-                                {needFocus.length > 0 && (
-                                    <div>
-                                        <p className={`${BRAND_LABEL} text-sm mb-2`}>Type of aid</p>
-                                        <TagList
-                                            all
-                                            name={service.name}
-                                            tags={needFocus.map((tag) => ({
-                                                kind: 'need',
-                                                name: tag,
-                                            }))}
-                                        />
+                                {categories.map(({ param, label, tags }) => (
+                                    <div key={param}>
+                                        <p className={`${BRAND_LABEL} text-sm mb-2`}>{label}</p>
+                                        <TagList all name={service.name} tags={tags} />
                                     </div>
-                                )}
-                                {communityFocus.length > 0 && (
-                                    <div>
-                                        <p className={`${BRAND_LABEL} text-sm mb-2`}>
-                                            Community focus
-                                        </p>
-                                        <TagList
-                                            all
-                                            name={service.name}
-                                            tags={communityFocus.map((tag) => ({
-                                                kind: 'community',
-                                                name: tag,
-                                            }))}
-                                        />
-                                    </div>
-                                )}
+                                ))}
                                 {areas.length > 0 && (
                                     <div>
                                         <p className={`${BRAND_LABEL} text-sm mb-2`}>Area</p>

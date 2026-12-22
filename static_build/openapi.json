@@ -1,13 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Mutual Aid NYC Resource Directory API",
+    "title": "Resource Directory API",
     "version": "1.0.0",
-    "description": "A read-only HSDS API. Everything in one file: /api/download.json. Lists return 50 items per page by default and at most 1000. Other HSDS query parameters return an error.\n\nAdapted from Open Referral's HSDS OpenAPI description, © Open Referral, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). This description is shared under the same license.",
-    "contact": {
-      "name": "Mutual Aid NYC",
-      "url": "https://mutualaid.nyc"
-    }
+    "description": "A read-only HSDS API. Everything in one file: /api/download.json. Lists return 50 items per page by default and at most 1000. Other HSDS query parameters return an error.\n\nAdapted from Open Referral's HSDS OpenAPI description, © Open Referral, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). This description is shared under the same license."
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "tags": [

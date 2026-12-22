@@ -28,7 +28,8 @@ COMMUNITY = "recTaxCommunity01"
 FOOD = "recTermFood000001"
 SENIORS = "recTermSeniors001"
 LEGAL = "recTermLegal00001"  # used by no published service
-NOT_LISTED = "recTermNotListed1"
+NOT_LISTED = "recTermNotListed1"  # a placeholder: in no taxonomy
+DELETED_TERM = "recTermDeleted001"
 
 RECORD_ID = re.compile(r"rec[A-Za-z0-9]{14}")  # Airtable's record id format
 
@@ -47,8 +48,7 @@ def pull() -> dict[str, list[dict[str, Any]]]:
                 url="https://fridge.example.org",
                 email="fridge@example.org",
                 assured_date="2026-01-02",
-                needFocus=["Food", "-Not Listed"],
-                communityFocus=["Seniors"],
+                taxonomy_terms=[FOOD, NOT_LISTED, SENIORS],
                 organizations=[ORG],
                 phones=[PHONE_FRIDGE, DELETED_PHONE],
                 languages=[SPANISH],
@@ -58,7 +58,7 @@ def pull() -> dict[str, list[dict[str, Any]]]:
             rec(
                 HOTLINE,
                 name="Hotline",
-                needFocus=["Mystery"],
+                taxonomy_terms=[DELETED_TERM],
                 organizations=[ORG],
                 service_at_locations=[SAL_HOTLINE],
             ),

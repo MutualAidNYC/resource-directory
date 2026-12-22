@@ -1,12 +1,11 @@
 import pytest
 
-from application_layer.publish import Published
+from application_layer.publish import Published, select
 from application_layer.taxonomies import (
     Terms,
     list_taxonomies,
     list_taxonomy_terms,
     service_attributes,
-    unmatched_categories,
 )
 from data_layer.dataset import Dataset
 from data_layer.ids import attribute_id, hsds_id
@@ -16,14 +15,20 @@ from tests.unit.application_layer.sample_pull import (
     FRIDGE,
     HOTLINE,
     NEED,
+    NOT_LISTED,
     SENIORS,
+    edit,
     pull,
+    rec,
 )
 
 pytestmark = pytest.mark.unit
 
+ACCESS = "recTaxAccess00001"
+RAMP = "recTermRamp000001"
 
-def test_attributes_match_category_names_to_terms(dataset: Dataset, terms: Terms):
+
+def test_attributes_are_the_linked_terms(dataset: Dataset, terms: Terms):
     fridge = dataset.services.get(FRIDGE)
     assert fridge is not None
 
@@ -38,49 +43,29 @@ def test_attributes_match_category_names_to_terms(dataset: Dataset, terms: Terms
     assert {a.link_entity for a in attributes} == {"service"}
 
 
-def test_not_listed_is_not_a_category(dataset: Dataset, terms: Terms):
+def test_term_in_no_taxonomy_is_not_a_category(dataset: Dataset, terms: Terms):
     fridge = dataset.services.get(FRIDGE)
-    assert fridge is not None
-    assert "-Not Listed" not in [t.name for t in terms.of(fridge)]
+    assert fridge is not None and NOT_LISTED in (fridge.taxonomy_terms or [])
+    assert NOT_LISTED not in [t.id for t in terms.of(fridge)]
 
 
-def test_names_are_the_matched_terms_by_field(dataset: Dataset, terms: Terms):
-    fridge = dataset.services.get(FRIDGE)
+def test_deleted_term_is_skipped(dataset: Dataset, terms: Terms):
     hotline = dataset.services.get(HOTLINE)
-    assert fridge is not None and hotline is not None
-
-    assert terms.names(fridge) == {"need_focus": ["Food"], "community_focus": ["Seniors"]}
-    # "Mystery" matches no term: left out, like "-Not Listed".
-    assert terms.names(hotline) == {"need_focus": [], "community_focus": []}
+    assert hotline is not None and hotline.taxonomy_terms
+    assert terms.of(hotline) == []
 
 
-def test_names_are_sorted_a_to_z():
+def test_any_taxonomys_terms_are_published():
+    # No taxonomy is named in the code: a new one in Airtable needs no change here.
     raw = pull()
-    for service in raw["services"]:
-        if service["id"] == FRIDGE:
-            service["fields"].update(needFocus=["Legal", "Food", "Legal"])
+    raw["taxonomies"].append(rec(ACCESS, name="Access"))
+    raw["taxonomy_terms"].append(rec(RAMP, name="Ramp", taxonomy=[ACCESS]))
+    edit(raw, HOTLINE, taxonomy_terms=[RAMP])
     dataset = Dataset.from_pull(raw)
+    published, terms = select(dataset), Terms.from_dataset(dataset)
 
-    fridge = dataset.services.get(FRIDGE)
-    assert fridge is not None
-    assert Terms.from_dataset(dataset).names(fridge)["need_focus"] == ["Food", "Legal"]
-
-
-def test_unknown_category_names_are_reported(published: Published, terms: Terms):
-    assert unmatched_categories(published, terms) == {HOTLINE: ["Mystery"]}
-
-
-def test_term_must_be_in_the_fields_taxonomy():
-    # "Food" as a community focus doesn't match the Need term.
-    raw = pull()
-    for service in raw["services"]:
-        if service["id"] == FRIDGE:
-            service["fields"].update(needFocus=[], communityFocus=["Food"])
-    dataset = Dataset.from_pull(raw)
-
-    fridge = dataset.services.get(FRIDGE)
-    assert fridge is not None
-    assert Terms.from_dataset(dataset).of(fridge) == []
+    assert "Ramp" in [t.name for t in list_taxonomy_terms(published, terms)]
+    assert "Access" in [t.name for t in list_taxonomies(published, terms)]
 
 
 def test_only_used_terms_are_published(published: Published, terms: Terms):

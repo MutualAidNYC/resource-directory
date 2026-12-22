@@ -4,8 +4,9 @@
   service_at_locations, taxonomies and taxonomy_terms (fully nested, as HSDS
   returns them from `/<table>/{id}`).
 - The full download: `api/download.json`, every published record in one file.
-- The OpenAPI description: `api/openapi.json`, a copy of static_build/openapi.json
-  (adapted from HSDS's; edit it by hand when the API's routes or parameters change).
+- The OpenAPI description: `api/openapi.json`, static_build/openapi.json (adapted from
+  HSDS's; edit it by hand when the API's routes or parameters change) with this
+  deployment's title, contact and license (api.toml).
 
 The lists are served by the API's list routes (worker/), from worker-data/data.json
 (static_build/worker_data.py).
@@ -26,6 +27,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from models.hsds import HSDS_VERSION
+from static_build.api_config import ApiConfig
 from static_build.records import Records
 
 OPENAPI = Path(__file__).with_name("openapi.json")
@@ -40,7 +42,7 @@ class ApiFile:
     schema: str | None = None
 
 
-def api_files(records: Records, built_at: str) -> list[ApiFile]:
+def api_files(records: Records, built_at: str, api_config: ApiConfig) -> list[ApiFile]:
     """Every file under api/. `built_at` (ISO 8601) goes in the full download."""
     r = records
     download = {
@@ -51,6 +53,8 @@ def api_files(records: Records, built_at: str) -> list[ApiFile]:
         "taxonomies": dump_all(r.taxonomies),
         "taxonomy_terms": dump_all(r.taxonomy_terms),
     }
+    openapi = json.loads(OPENAPI.read_text(encoding="utf-8"))
+    openapi["info"].update(api_config.openapi_info())
     return [
         *_one_per_record("services", r.services, "compiled/service.json"),
         *_one_per_record("organizations", r.organizations, "compiled/organization.json"),
@@ -60,7 +64,7 @@ def api_files(records: Records, built_at: str) -> list[ApiFile]:
         *_one_per_record("taxonomies", r.taxonomies, "taxonomy.json"),
         *_one_per_record("taxonomy_terms", r.taxonomy_terms, "taxonomy_term.json"),
         ApiFile("api/download.json", download),
-        ApiFile("api/openapi.json", json.loads(OPENAPI.read_text(encoding="utf-8"))),
+        ApiFile("api/openapi.json", openapi),
     ]
 
 

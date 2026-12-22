@@ -1,4 +1,5 @@
 import type { BrandIcon } from '@/components/ui/Icon';
+import type { CategoryParam } from '@/lib/types';
 
 /**
  * This deployment's names, copy, links and map start. The rest of what a deployment
@@ -12,6 +13,16 @@ export interface SiteLink {
 
 /** A header nav entry: a link, or a submenu of links. */
 export type NavEntry = SiteLink | { label: string; items: SiteLink[] };
+
+/** A category filter: one HSDS taxonomy, whose terms are the filter's values and tags. */
+export interface CategoryFilter {
+    /** The taxonomy's name in the data. */
+    taxonomy: string;
+    param: CategoryParam;
+    label: string;
+    /** What the filter says when nothing is picked. */
+    all: string;
+}
 
 export interface SiteConfig {
     /** The directory's name: home page heading, nav links and page titles. */
@@ -27,6 +38,8 @@ export interface SiteConfig {
     /** Where people submit a new service or a change. Leave out to hide its links. */
     submitUrl?: string;
     suggestUrl?: string;
+    /** In the order the site shows them. The home page's category tiles come from the first. */
+    categories: CategoryFilter[];
     /** Header links after the directory's own home link. */
     nav: NavEntry[];
     /** Footer links after the directory's own lists. */
@@ -56,6 +69,20 @@ export const site: SiteConfig = {
     servicesDescription: 'Search community resources in New York, as a list or on a map.',
     submitUrl: 'https://mutualaid.nyc/submit-a-resource/',
     suggestUrl: 'https://mutualaid.nyc/suggest-a-change/',
+    categories: [
+        {
+            taxonomy: 'MANYC Need',
+            param: 'category',
+            label: 'Type of aid',
+            all: 'All types',
+        },
+        {
+            taxonomy: 'MANYC Community Focus',
+            param: 'community',
+            label: 'Community focus',
+            all: 'All communities',
+        },
+    ],
     nav: [
         ...SITE_LINKS,
         {

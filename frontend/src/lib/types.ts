@@ -106,9 +106,19 @@ export interface Download {
     taxonomy_terms: TaxonomyTerm[];
 }
 
+/** A category filter's URL param. Also sets its tags' color (TagLink). */
+export type CategoryParam = 'category' | 'community';
+
+/** A category with a filter: a tag that links to the list filtered by it. */
+export interface Tag {
+    param: CategoryParam;
+    name: string;
+}
+
 /**
  * The site's own data (site-data/map.json, application_layer/map.py), not HSDS:
- * one entry per published service for the map, search and category chips.
+ * one entry per published service for the map, search and category tags. The fields
+ * marked + aren't in map.json: data.ts and categories.ts add them from download.json.
  */
 export interface MapService {
     id: string;
@@ -118,25 +128,22 @@ export interface MapService {
     address?: string;
     phone?: string;
     url?: string;
-    /** Category names, from the matched taxonomy terms. */
-    needFocus: string[];
-    communityFocus: string[];
+    /** + Its taxonomy terms' names, whatever their taxonomy: what search looks in. */
+    categories: string[];
+    /** + The ones with a filter, in the filters' order, then A to Z. */
+    tags: Tag[];
     latitude?: number;
     longitude?: number;
     organization_name?: string;
     /** Who the resource is for, not where it is. */
     service_areas: string[];
-    /** When the details were last confirmed. Not in map.json: data.ts adds it from download.json. */
+    /** + When the details were last confirmed. */
     assured_date?: string;
-}
-
-export interface Category {
-    name: string;
 }
 
 export interface MapData {
     services: MapService[];
-    needCategories: Category[];
-    communityCategories: Category[];
+    /** + Each category filter's values, A to Z. Empty for a param with no filter. */
+    categories: Record<CategoryParam, string[]>;
     serviceAreas: string[];
 }

@@ -16,8 +16,8 @@ id = "tblUV34ri18xDgs64"
 filter = "{status} = 'Published'"
 fields = [
   "name", "description", "url", "email", "assured_date",
-  "needFocus", "communityFocus",
   "organizations", "phones", "languages", "service_areas", "service_at_locations",
+  "taxonomy_terms",
 ]
 
 [tables.organizations]

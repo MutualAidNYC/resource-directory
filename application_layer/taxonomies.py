@@ -1,17 +1,15 @@
 """Categories as HSDS taxonomy terms and attributes.
 
-Services hold their categories as plain names (`needFocus`, `communityFocus`
-in Airtable). Each name is matched exactly to a term in the taxonomy that
-CATEGORY_TAXONOMIES names for its field and published as an HSDS attribute.
-The taxonomy names are Mutual Aid NYC's; for another base, change CATEGORY_TAXONOMIES.
-The site shows the same matched terms as plain names (`Terms.names`, used by map.py).
+Services link to their terms, and each term to its taxonomy. Every linked term that
+belongs to a taxonomy is published as an HSDS attribute. A term in no taxonomy isn't a
+category (e.g. a "not listed" placeholder), so it's never published.
 
-Only terms used by published services are published.
+Only terms used by published services are published. The site groups them by taxonomy
+(frontend/src/site.config.ts).
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 from dataclasses import dataclass
 
 from application_layer.publish import Published
@@ -20,65 +18,28 @@ from data_layer.ids import attribute_id, hsds_id
 from models.airtable import ServiceResponse, TaxonomyResponse, TaxonomyTermResponse
 from models.hsds import Attribute, Taxonomy, TaxonomyTerm
 
-# Service field → taxonomy whose terms its values name.
-CATEGORY_TAXONOMIES = {
-    "need_focus": "MANYC Need",
-    "community_focus": "MANYC Community Focus",
-}
-NOT_LISTED = "-Not Listed"  # placeholder choice, not a category
-
 
 @dataclass(frozen=True)
 class Terms:
-    """Taxonomy terms by (taxonomy name, term name)."""
+    """The taxonomy terms that belong to a taxonomy, in pull order."""
 
-    by_name: dict[tuple[str, str], TaxonomyTermResponse]
+    by_id: dict[str, TaxonomyTermResponse]  # record id → term
     taxonomies: dict[str, TaxonomyResponse]  # record id → taxonomy
 
     @classmethod
     def from_dataset(cls, dataset: Dataset) -> Terms:
         taxonomies = {t.id: t for t in dataset.taxonomies.all()}
-        by_name: dict[tuple[str, str], TaxonomyTermResponse] = {}
-        for term in dataset.taxonomy_terms.all():
-            taxonomy = taxonomies.get(term.taxonomy_id or "")
-            if taxonomy:
-                by_name[(taxonomy.name, term.name)] = term
-        return cls(by_name, taxonomies)
+        by_id = {t.id: t for t in dataset.taxonomy_terms.all() if t.taxonomy_id in taxonomies}
+        return cls(by_id, taxonomies)
 
     def of(self, service: ServiceResponse) -> list[TaxonomyTermResponse]:
-        """The service's category terms, in field then value order, each term once."""
-        found: dict[str, TaxonomyTermResponse] = {}
-        for _, _, term in self._match(service):
-            if term is not None:
-                found.setdefault(term.id, term)
-        return list(found.values())
-
-    def names(self, service: ServiceResponse) -> dict[str, list[str]]:
-        """The service's category names by field (`need_focus`, `community_focus`), for the
-        site. Only names that match a term, each once, A to Z: "-Not Listed" and
-        unmatched names are left out, so the site and the API's attributes always agree."""
-        found: dict[str, set[str]] = {field: set() for field in CATEGORY_TAXONOMIES}
-        for field, _, term in self._match(service):
-            if term is not None:
-                found[field].add(term.name)
-        return {field: sorted(names, key=str.casefold) for field, names in found.items()}
-
-    def unmatched(self, service: ServiceResponse) -> list[str]:
-        """The service's category names that match no term (build report)."""
-        return [name for _, name, term in self._match(service) if term is None]
-
-    def _match(
-        self, service: ServiceResponse
-    ) -> Iterator[tuple[str, str, TaxonomyTermResponse | None]]:
-        """Each category name on the service with its field and term (None if none matches)."""
-        for field, taxonomy in CATEGORY_TAXONOMIES.items():
-            for name in getattr(service, field) or []:
-                if name != NOT_LISTED:
-                    yield field, name, self.by_name.get((taxonomy, name))
+        """The service's terms, in link order, each once."""
+        linked = dict.fromkeys(service.taxonomy_terms or [])
+        return [self.by_id[i] for i in linked if i in self.by_id]
 
 
 def service_attributes(service: ServiceResponse, terms: Terms) -> list[Attribute]:
-    """HSDS attributes linking the service to its category terms."""
+    """HSDS attributes linking the service to its terms."""
     return [
         Attribute(
             id=attribute_id(service.id, term.id),
@@ -90,21 +51,11 @@ def service_attributes(service: ServiceResponse, terms: Terms) -> list[Attribute
     ]
 
 
-def unmatched_categories(published: Published, terms: Terms) -> dict[str, list[str]]:
-    """Category names with no matching term, by service record id (build report)."""
-    report: dict[str, list[str]] = {}
-    for service in published.services:
-        unmatched = terms.unmatched(service)
-        if unmatched:
-            report[service.id] = unmatched
-    return report
-
-
 def list_taxonomy_terms(published: Published, terms: Terms) -> list[TaxonomyTerm]:
     """Terms used by at least one published service, in pull order."""
     used = {t.id for s in published.services for t in terms.of(s)}
     out: list[TaxonomyTerm] = []
-    for (taxonomy_name, _), term in terms.by_name.items():
+    for term in terms.by_id.values():
         if term.id not in used:
             continue
         taxonomy = terms.taxonomies[term.taxonomy_id or ""]
@@ -113,7 +64,7 @@ def list_taxonomy_terms(published: Published, terms: Terms) -> list[TaxonomyTerm
                 id=hsds_id("taxonomy_terms", term.id),
                 name=term.name,
                 description=term.description,
-                taxonomy=taxonomy_name,
+                taxonomy=taxonomy.name,
                 taxonomy_id=hsds_id("taxonomies", taxonomy.id),
                 taxonomy_detail=_taxonomy(taxonomy),
             )
