@@ -6,6 +6,7 @@ import { MapContainer } from '@/components/map/MapContainer';
 import { ServiceCard } from '@/components/services/ServiceCard';
 import { CountLine } from '@/components/ui/CountLine';
 import { Icon } from '@/components/ui/Icon';
+import { InlineSelect } from '@/components/ui/InlineSelect';
 import { NoMatchNote } from '@/components/ui/NoMatchNote';
 import { Pagination, PerPage, paginate } from '@/components/ui/Pagination';
 import { resources } from '@/lib/format';
@@ -22,13 +23,21 @@ const FIELD = 'w-full border border-muted bg-card-bg px-3 py-2 text-base';
  * The URL's params, which are also the page's state: `/services?category=Food&view=map`.
  * The category and area filters take several values (`?category=Food&category=Housing`).
  */
-const KEYS = ['q', 'address', 'view', 'page', 'per'] as const;
+const KEYS = ['q', 'address', 'sort', 'view', 'page', 'per'] as const;
 const MULTI = ['category', 'community', 'area'] as const;
 type State = Record<(typeof KEYS)[number], string> & Record<(typeof MULTI)[number], string[]>;
 
 // The Address filter's options. "Has an address" means a pin, the same test as the map.
 const HAS_ADDRESS = 'Has an address';
 const NO_ADDRESS = 'No address listed';
+
+/** The list's orders. "Relevance" (lib/search.ts) is only for a search; without one, the default is by name. */
+const SORTS = {
+    relevance: 'Relevance',
+    name: 'Name (A–Z)',
+    checked: 'Recently checked',
+};
+type Sort = keyof typeof SORTS;
 
 /** Has a pin on the map. The Address filter, the map and "View on map" all use this. */
 const hasPin = (s: MapService) => s.latitude != null && s.longitude != null;
@@ -80,7 +89,7 @@ interface MapPageClientProps {
 /**
  * The resources list with search and filters, or the same results on a map (the Map
  * tab). Everything is in the URL (?q=, ?category=, ?community=, ?area=, ?address=, ?view=map, and
- * the list's ?page= and ?per=), so a filtered list or map can be shared, and a back link
+ * the list's ?sort=, ?page= and ?per=), so a filtered list or map can be shared, and a back link
  * returns to the same page of results.
  */
 export default function MapPageClient({
@@ -133,7 +142,7 @@ export default function MapPageClient({
      * Change the state and put it in the URL, so filtered views are bookmarkable and
      * sharable. history.replaceState, not router.replace: the router would download the
      * page's data again on every change; Next still updates useSearchParams. A new search,
-     * filter or page size starts at page 1; switching List/Map keeps the page.
+     * filter, order or page size starts at page 1; switching List/Map keeps the page.
      */
     const update = (changes: Partial<State>) => {
         const keepPage = 'page' in changes || 'view' in changes;
@@ -209,6 +218,23 @@ export default function MapPageClient({
     const someWords = help !== undefined && help.someWords.length > 0;
     const filteredServices = someWords ? help.someWords : matches;
 
+    // The list's order. "Recently checked" needs dates, which another data set may not have.
+    const defaultSort: Sort = searched ? 'relevance' : 'name';
+    const sorts: Sort[] = [
+        ...(searched ? (['relevance'] as const) : []),
+        'name',
+        ...(services.some((s) => s.assured_date) ? (['checked'] as const) : []),
+    ];
+    const sort = sorts.find((s) => s === state.sort) ?? defaultSort;
+    const sortedServices = useMemo(() => {
+        if (sort === 'relevance') return filteredServices;
+        // `services` is by name already, so dates that tie stay by name. No date goes last.
+        const found = new Set(filteredServices);
+        const byName = services.filter((s) => found.has(s));
+        if (sort === 'name') return byName;
+        return byName.sort((a, b) => (b.assured_date ?? '').localeCompare(a.assured_date ?? ''));
+    }, [services, filteredServices, sort]);
+
     // Pins for the map. Resources at one address share a pin; its popup lists them all.
     const mapLocations = useMemo(
         () =>
@@ -228,7 +254,7 @@ export default function MapPageClient({
     const unmapped = total - mapLocations.length;
     // The list is paged; the map shows every result.
     const { shown, page, pageCount, range, perPage } = paginate(
-        filteredServices,
+        sortedServices,
         state.page,
         state.per,
     );
@@ -243,7 +269,8 @@ export default function MapPageClient({
         countText +
         (applied.length
             ? `, filtered by ${applied.map((f) => `${f.label}: ${f.value}`).join(', ')}`
-            : '');
+            : '') +
+        (!isMap && sort !== defaultSort ? `, sorted by ${SORTS[sort]}` : '');
 
     /** Search for the suggested spelling; its button goes, so focus moves to the count. */
     const searchFor = (q: string) => {
@@ -260,6 +287,26 @@ export default function MapPageClient({
             placeholder="Search resources"
             className={className}
         />
+    );
+
+    /** List or Map: beside the Filters button on phones, above the results otherwise. */
+    const viewToggle = (className: string) => (
+        <div
+            role="group"
+            aria-label="Show results as"
+            className={`${className} border border-muted bg-card-bg`}
+        >
+            {(['', 'map'] as const).map((view) => (
+                <button
+                    key={view}
+                    onClick={() => showView(view)}
+                    aria-pressed={isMap === (view === 'map')}
+                    className={`px-4.5 py-2 font-semibold ${isMap === (view === 'map') ? 'bg-secondary text-white' : 'text-secondary'}`}
+                >
+                    {view ? 'Map' : 'List'}
+                </button>
+            ))}
+        </div>
     );
 
     /**
@@ -370,7 +417,7 @@ export default function MapPageClient({
             <div className={`${BAR} mb-4`} />
             <h1 className="mb-6">Resources</h1>
 
-            {/* Phones: search on its own, then the Filters button for the filters. */}
+            {/* Phones: search on its own, then the Filters button for the filters, and List/Map. */}
             <div className="md:hidden mb-4 bg-section-alt p-3">
                 <form role="search" onSubmit={handleSearchSubmit}>
                     <label htmlFor="search-resources-phone" className="sr-only">
@@ -381,17 +428,20 @@ export default function MapPageClient({
                         'w-full rounded-full border border-muted bg-card-bg px-4 py-2.5 text-base',
                     )}
                 </form>
-                <button
-                    onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                    aria-expanded={isFiltersOpen}
-                    aria-controls="filters-panel"
-                    className="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 border border-muted bg-card-bg"
-                >
-                    <Icon name="filter" className="w-4 h-4 shrink-0" />
-                    {isFiltersOpen ? 'Hide filters' : 'Filters'}
-                    {/* As text, so it doesn't rely on color. */}
-                    {applied.length > 0 && ` (${applied.length})`}
-                </button>
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <button
+                        onClick={() => setIsFiltersOpen(!isFiltersOpen)}
+                        aria-expanded={isFiltersOpen}
+                        aria-controls="filters-panel"
+                        className="inline-flex items-center gap-2 px-3.5 py-2 border border-muted bg-card-bg"
+                    >
+                        <Icon name="filter" className="w-4 h-4 shrink-0" />
+                        {isFiltersOpen ? 'Hide filters' : 'Filters'}
+                        {/* As text, so it doesn't rely on color. */}
+                        {applied.length > 0 && ` (${applied.length})`}
+                    </button>
+                    {viewToggle('flex')}
+                </div>
             </div>
 
             <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:gap-8 md:items-start">
@@ -439,34 +489,37 @@ export default function MapPageClient({
                     <h2 id="results-heading" className="sr-only">
                         Results
                     </h2>
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                        <CountLine ref={countRef} text={countText} status={countStatus} />
-                        <div className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-3">
-                            {/* The map shows every result, so no page size there. */}
-                            {!isMap && (
+                    <div className="mb-4">
+                        <div className="flex items-center justify-between gap-6">
+                            <CountLine ref={countRef} text={countText} status={countStatus} />
+                            {viewToggle('hidden md:flex')}
+                        </div>
+                        {/* The map shows every result, in no order. */}
+                        {!isMap && (
+                            <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 empty:hidden">
+                                {total > 1 && sorts.length > 1 && (
+                                    <InlineSelect
+                                        label="Sort by"
+                                        value={sort}
+                                        // The default stays out of the URL, like page 1.
+                                        onChange={(to) =>
+                                            update({ sort: to === defaultSort ? '' : to })
+                                        }
+                                    >
+                                        {sorts.map((s) => (
+                                            <option key={s} value={s}>
+                                                {SORTS[s]}
+                                            </option>
+                                        ))}
+                                    </InlineSelect>
+                                )}
                                 <PerPage
                                     total={total}
                                     per={perPage}
                                     onPer={(per) => update({ per })}
                                 />
-                            )}
-                            <div
-                                role="group"
-                                aria-label="Show results as"
-                                className="flex border border-muted bg-card-bg"
-                            >
-                                {(['', 'map'] as const).map((view) => (
-                                    <button
-                                        key={view}
-                                        onClick={() => showView(view)}
-                                        aria-pressed={isMap === (view === 'map')}
-                                        className={`px-4.5 py-2 font-semibold ${isMap === (view === 'map') ? 'bg-secondary text-white' : 'text-secondary'}`}
-                                    >
-                                        {view ? 'Map' : 'List'}
-                                    </button>
-                                ))}
                             </div>
-                        </div>
+                        )}
                     </div>
 
                     {(applied.length > 0 || searched) && (
@@ -629,6 +682,7 @@ export function ResourceGrid({ services, onViewOnMap }: ResourceGridProps) {
                     organizationName={service.organization_name}
                     needFocus={service.needFocus}
                     communityFocus={service.communityFocus}
+                    assuredDate={service.assured_date}
                     onViewOnMap={
                         onViewOnMap && hasPin(service) ? () => onViewOnMap(service.id) : undefined
                     }
