@@ -57,8 +57,13 @@ export default function Home() {
                 <div className={`${PAGE} text-center`}>
                     <div className={`${BAR} mx-auto mb-5`} />
                     <h1>{site.name}</h1>
-                    <p className="mx-auto mt-5 max-w-[46rem] text-lg md:text-[22px] font-semibold tracking-[-0.04em] text-accent text-balance">
-                        {site.tagline}
+                    <p className="mx-auto mt-5 max-w-[46rem] text-lg md:text-[22px] font-semibold tracking-[-0.04em] text-accent">
+                        {/* A block per line, so text-balance evens out each one's wrapping. */}
+                        {site.tagline.split('\n').map((line) => (
+                            <span key={line} className="block text-balance">
+                                {line}
+                            </span>
+                        ))}
                     </p>
                     <p className="mt-7 mb-3 text-lg">
                         Search {stats.resources.toLocaleString()} resources from{' '}

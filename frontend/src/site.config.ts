@@ -19,7 +19,7 @@ export interface SiteConfig {
     /** The group running the directory. `name` starts the home page title and is the logo's alt
      * text; the logo (`public/logo.png`) links to `url`. */
     owner: { name: string; url: string };
-    /** Under the home page heading. */
+    /** Under the home page heading. `\n` starts a new line. */
     tagline: string;
     /** Search-result descriptions: the home page's, and the services list's. */
     description: string;
@@ -49,9 +49,10 @@ const SITE_LINKS: SiteLink[] = [
 export const site: SiteConfig = {
     name: 'Community Resources Library',
     owner: { name: 'Mutual Aid NYC', url: 'https://mutualaid.nyc' },
-    tagline: 'Resources for New Yorkers, shared by the community and organized by volunteers.',
+    tagline:
+        'Find what you need. Share what you know.\nResources for New Yorkers, gathered by community members and maintained by volunteers.',
     description:
-        'Find food, housing, legal help, social services, and other community resources for New Yorkers. Free and low-cost, community-sourced and volunteer-curated.',
+        'Find food, housing, legal help, social services, and other community resources for New Yorkers. Free and low-cost, gathered by community members and maintained by volunteers.',
     servicesDescription: 'Search community resources in New York, as a list or on a map.',
     submitUrl: 'https://mutualaid.nyc/submit-a-resource/',
     suggestUrl: 'https://mutualaid.nyc/suggest-a-change/',
