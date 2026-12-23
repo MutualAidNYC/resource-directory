@@ -45,6 +45,9 @@ export interface SiteConfig {
     /** Footer links after the directory's own lists. */
     footerLinks: SiteLink[];
     newsletterUrl?: string;
+    /** The data's license, in the footer and the API docs. The API's own copy is in `api.toml`:
+     * change both. Leave out to hide it. */
+    dataLicense?: { name: string; url: string };
     social: { icon: BrandIcon; label: string; href: string }[];
     /** Where the map starts before pins load: [longitude, latitude] and zoom. */
     map: { center: [number, number]; zoom: number };
@@ -95,6 +98,7 @@ export const site: SiteConfig = {
     ],
     footerLinks: [...SITE_LINKS, { label: 'About', href: ABOUT }],
     newsletterUrl: 'https://mutualaidnyc.substack.com',
+    dataLicense: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
     social: [
         { icon: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/mutualaidnyc/' },
         { icon: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/MutualAidNY' },

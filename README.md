@@ -210,7 +210,7 @@ Each list's parameters and limits are in `static_build/openapi.json`, shown on t
 | `.env` (repo root) | `build_dataset.py` | No: it holds your Airtable token |
 | `airtable.toml` | `build_dataset.py` | Yes |
 | `api.toml` | `build_dataset.py`: the API's title, description, publisher and license | Yes |
-| `frontend/src/site.config.ts` | The site's build: names, copy, links, category filters, the map's starting view | Yes |
+| `frontend/src/site.config.ts` | The site's build: names, copy, links, the data license it shows, category filters, the map's starting view | Yes |
 | `frontend/.env.local` | `npm run dev` and `npm run build` in `frontend/`. Optional; copy `frontend/.env.example` | No |
 | `worker/wrangler.jsonc` | wrangler: `npm run dev` in `worker/`, and deploys | Yes |
 
@@ -275,4 +275,6 @@ Adapted from code developed by [Sarapis](https://sarapis.org/), this repo is mai
 
 ## License
 
-[MIT](LICENSE), except the vendored HSDS schemas in `schemas/hsds/` and `static_build/openapi.json` (adapted from HSDS's OpenAPI description): © Open Referral, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+**Code:** [MIT](LICENSE), except the vendored HSDS schemas in `schemas/hsds/` and `static_build/openapi.json` (adapted from HSDS's OpenAPI description): © Open Referral, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+**Data:** the resource and group data on the site and in the API is from Mutual Aid NYC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Set it in both `api.toml` and `frontend/src/site.config.ts`.

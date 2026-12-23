@@ -36,6 +36,15 @@ export default function ApiDocsPage() {
                     In the API, a resource is a <code className={CODE}>service</code> and a group is
                     an <code className={CODE}>organization</code>, as HSDS names them.
                 </p>
+                {site.dataLicense && (
+                    <p>
+                        The data is licensed under{' '}
+                        <a href={site.dataLicense.url} className={LINK}>
+                            {site.dataLicense.name}
+                        </a>
+                        . When you use it, credit {site.owner.name}.
+                    </p>
+                )}
                 <ul className="list-disc pl-6 space-y-1">
                     <li>
                         Every record in one file:{' '}
@@ -134,7 +143,7 @@ export default function ApiDocsPage() {
             </section>
 
             {/* Required by the license of static_build/openapi.json, which this page adapts. */}
-            <p className="text-sm text-muted">
+            <p>
                 Adapted from Open Referral&apos;s HSDS OpenAPI description, © Open Referral,{' '}
                 <a href="https://creativecommons.org/licenses/by-sa/4.0/" className={LINK}>
                     CC BY-SA 4.0
@@ -161,16 +170,14 @@ function EndpointSection({ endpoint: e }: { endpoint: Endpoint }) {
                             <div key={p.name}>
                                 <dt>
                                     <code className={CODE}>{p.name}</code>{' '}
-                                    <span className="text-sm text-muted">
-                                        {[
-                                            p.in,
-                                            p.type,
-                                            p.required ? 'required' : '',
-                                            p.default ? `default ${p.default}` : '',
-                                        ]
-                                            .filter(Boolean)
-                                            .join(', ')}
-                                    </span>
+                                    {[
+                                        p.in,
+                                        p.type,
+                                        p.required ? 'required' : '',
+                                        p.default ? `default ${p.default}` : '',
+                                    ]
+                                        .filter(Boolean)
+                                        .join(', ')}
                                 </dt>
                                 {p.description && <dd className="pl-4">{p.description}</dd>}
                             </div>
@@ -212,8 +219,7 @@ function Fields({ fields }: { fields: Field[] }) {
             {fields.map((f) => (
                 <div key={f.name}>
                     <dt>
-                        <code className={CODE}>{f.name}</code>{' '}
-                        <span className="text-sm text-muted">{f.type}</span>
+                        <code className={CODE}>{f.name}</code> {f.type}
                     </dt>
                     {f.description && <dd className="pl-4">{f.description}</dd>}
                     {f.fields && (
