@@ -36,6 +36,15 @@ export default function ApiDocsPage() {
                     In the API, a resource is a <code className={CODE}>service</code> and a group is
                     an <code className={CODE}>organization</code>, as HSDS names them.
                 </p>
+                {site.dataLicense && (
+                    <p>
+                        The data is licensed under{' '}
+                        <a href={site.dataLicense.url} className={LINK}>
+                            {site.dataLicense.name}
+                        </a>
+                        . When you use it, credit {site.owner.name}.
+                    </p>
+                )}
                 <ul className="list-disc pl-6 space-y-1">
                     <li>
                         Every record in one file:{' '}

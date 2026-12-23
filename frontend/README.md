@@ -18,7 +18,7 @@ What belongs to Mutual Aid NYC is in these places. Change them to run the direct
 
 | What | Where |
 |------|-------|
-| Names, copy, header, footer and social links, submit and suggest links, category filters, the map's starting view | `src/site.config.ts` |
+| Names, copy, header, footer and social links, submit and suggest links, the data license, category filters, the map's starting view | `src/site.config.ts` |
 | Logo | `public/logo.png` (square) |
 | Category icons | `public/icons/need_categories/` (below) |
 | Search synonyms | `src/search-synonyms.json` (below) |
@@ -26,7 +26,7 @@ What belongs to Mutual Aid NYC is in these places. Change them to run the direct
 | Fonts | `src/app/layout.tsx` (`next/font` needs the font names in code) |
 | The API's title, publisher and license | `../api.toml` (the API docs page's heading uses `owner.name` in `src/site.config.ts`) |
 
-Leave `submitUrl`, `suggestUrl` or `newsletterUrl` out of the config to hide that link.
+Leave `submitUrl`, `suggestUrl`, `newsletterUrl` or `dataLicense` out of the config to hide it. If you change `dataLicense`, change `[license]` in `../api.toml` too.
 
 **Category filters.** `categories` in the config lists the taxonomies the site shows, each with its filter's label and URL param (`category` or `community`; the param also sets the tags' color). The names must match `taxonomies` in the data; one that doesn't fails the site build. If you rename a taxonomy in Airtable, change it here too; until then the last deployed site stays up. The home page's category tiles come from the first taxonomy in the list (for MANYC, "MANYC Need": Food, Housing and so on). A taxonomy you leave out of `categories` gets no filter or tags, but people can still search by its category names.
 

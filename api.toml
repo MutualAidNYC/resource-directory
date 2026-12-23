@@ -12,7 +12,8 @@ description = "Mutual Aid NYC's resource directory as an HSDS API."
 name = "Mutual Aid NYC"
 website = "https://mutualaid.nyc"
 
-# Optional: the data's license (the code has its own).
-# [license]
-# name = "CC BY 4.0"
-# url = "https://creativecommons.org/licenses/by/4.0/"
+# Optional: the data's license (the code has its own). In openapi.json only; the site shows
+# `dataLicense` in frontend/src/site.config.ts, so change both.
+[license]
+name = "CC BY 4.0"
+url = "https://creativecommons.org/licenses/by/4.0/"

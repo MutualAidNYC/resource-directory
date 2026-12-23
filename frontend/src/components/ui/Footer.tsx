@@ -6,7 +6,7 @@ import { site } from '@/site.config';
 const LINK =
     'font-header text-[15px] min-[980px]:text-lg min-[980px]:font-semibold text-foreground no-underline hover:underline';
 
-/** Site footer: the site's links, the newsletter and social links. */
+/** Site footer: the site's links, the newsletter, the data's license and social links. */
 export function Footer() {
     return (
         <footer className="bg-card-bg">
@@ -33,6 +33,15 @@ export function Footer() {
                             <a href={site.newsletterUrl} className="underline hover:no-underline">
                                 Subscribe to our newsletter
                             </a>
+                        </p>
+                    )}
+                    {site.dataLicense && (
+                        <p className="mt-5">
+                            Resource and group data from {site.owner.name} is licensed under{' '}
+                            <a href={site.dataLicense.url} className="underline hover:no-underline">
+                                {site.dataLicense.name}
+                            </a>
+                            .
                         </p>
                     )}
                 </div>
