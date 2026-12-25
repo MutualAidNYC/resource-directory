@@ -44,6 +44,8 @@ class Report:
     without_organization: list[str]  # service record ids
     without_service_area: list[str]  # service record ids; every published service needs one
     partial_locations: list[PartialLocation]
+    # service_at_location record id → the published services linking it, when more than one does.
+    shared_service_at_locations: dict[str, list[str]]
     schema_problems: list[SchemaProblem]
     schema_note: str | None = None  # why the schema check didn't run
     service_names: dict[str, str] = field(default_factory=dict)  # for services named above
@@ -63,7 +65,13 @@ def build_report(
 ) -> Report:
     no_area = [s.id for s in published.services if not s.service_areas]
     partial = partial_locations(dataset, published)
-    named = {*published.without_organization, *no_area, *(p.service for p in partial)}
+    shared = shared_service_at_locations(dataset, published)
+    named = {
+        *published.without_organization,
+        *no_area,
+        *(p.service for p in partial),
+        *(service for services in shared.values() for service in services),
+    }
     return Report(
         pull_seconds=pull_seconds,
         pulled={name: len(rows) for name, rows in tables.items()},
@@ -72,6 +80,7 @@ def build_report(
         without_organization=published.without_organization,
         without_service_area=no_area,
         partial_locations=partial,
+        shared_service_at_locations=shared,
         schema_problems=schema_problems,
         schema_note=schema_note,
         service_names={s.id: s.name for s in published.services if s.id in named},
@@ -117,6 +126,19 @@ def partial_locations(dataset: Dataset, published: Published) -> list[PartialLoc
     return found
 
 
+def shared_service_at_locations(dataset: Dataset, published: Published) -> dict[str, list[str]]:
+    """service_at_locations linked from more than one published service, with those services.
+
+    Each should belong to one service. The API's record names only the first (records.py
+    in this folder).
+    """
+    services_of: dict[str, list[str]] = {}
+    for service in published.services:
+        for sal, _ in records.service_places(dataset, service):
+            services_of.setdefault(sal.id, []).append(service.id)
+    return {sal: services for sal, services in services_of.items() if len(services) > 1}
+
+
 SCHEMA_TITLE = f"Problems to fix in Airtable (HSDS {HSDS_VERSION} rules, not fatal)"
 
 # (table, Airtable record id, line): the record to fix, for a link, and how the report lists it.
@@ -155,6 +177,19 @@ def problems(report: Report) -> list[tuple[str, list[Item]]]:
                     f"{name.get(p.service, '?')})",
                 )
                 for p in report.partial_locations
+            ],
+        ),
+        (
+            "service_at_locations linked from more than one published service",
+            [
+                (
+                    "service_at_location",
+                    sal,
+                    f"service_at_location {sal} (services "
+                    + ", ".join(f"{i}, {name.get(i, '?')}" for i in services)
+                    + ")",
+                )
+                for sal, services in report.shared_service_at_locations.items()
             ],
         ),
     ]

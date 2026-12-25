@@ -28,12 +28,18 @@ class Records:
     @classmethod
     def build(cls, dataset: Dataset, published: Published, terms: Terms) -> Records:
         services = [service_detail(s, dataset, published, terms) for s in published.services]
+        # One record per id. If two services link the same one, the first service's is kept
+        # (each service still nests it); the build report lists it.
+        sals: dict[str, ServiceAtLocation] = {}
+        for service in services:
+            for sal in service.service_at_locations or []:
+                sals.setdefault(sal.id, sal)
         return cls(
             services=services,
             organizations=[
                 organization_detail(o, dataset) for o in published.organizations.values()
             ],
-            service_at_locations=[sal for s in services for sal in s.service_at_locations or []],
+            service_at_locations=list(sals.values()),
             taxonomies=list_taxonomies(published, terms),
             taxonomy_terms=list_taxonomy_terms(published, terms),
         )

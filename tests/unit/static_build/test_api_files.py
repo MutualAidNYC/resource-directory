@@ -19,6 +19,7 @@ from tests.unit.application_layer.sample_pull import (
     ORPHAN,
     SAL_FRIDGE,
     SAL_HOTLINE,
+    edit,
     pull,
     record_ids_in,
 )
@@ -87,6 +88,20 @@ def test_service_at_location_detail_nests_its_location_and_names_it():
     detail = files[f"api/service_at_locations/{fridge_sal}"].data
 
     assert detail["location_id"] == detail["location"]["id"] == hsds_id("locations", HALL)
+
+
+def test_service_at_location_shared_by_services_keeps_the_first():
+    raw = pull()
+    edit(raw, HOTLINE, service_at_locations=[SAL_FRIDGE])
+    shared = hsds_id("service_at_location", SAL_FRIDGE)
+    files = files_for(raw)
+
+    record = files[f"api/service_at_locations/{shared}"].data
+    assert record["service_id"] == hsds_id("services", FRIDGE)
+    assert [sal["id"] for sal in worker_data_for(raw)["service_at_locations"]] == [shared]
+    # The other service still shows where it is.
+    hotline = files[f"api/services/{hsds_id('services', HOTLINE)}"].data
+    assert [sal["id"] for sal in hotline["service_at_locations"]] == [shared]
 
 
 def test_service_at_location_without_a_location_is_never_published():

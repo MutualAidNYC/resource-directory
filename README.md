@@ -199,7 +199,7 @@ A read-only [HSDS](https://docs.openreferral.org/en/latest/hsds/api_reference.ht
 
 `/api/organizations/{id}` includes the organization's locations and phones but not its services. For those, use `/api/services?organization_id={id}`.
 
-Each list's parameters and limits are in `static_build/openapi.json`, shown on the site's `/api-docs` page (a change there shows at the next build). Bad requests, including HSDS parameters this API doesn't support, get a 400 with `{"error": "…"}`. Only GET and HEAD are allowed.
+Each list's parameters and limits are in `static_build/openapi.json`, shown on the site's `/api-docs` page (a change there shows at the next build). Bad requests, including HSDS parameters this API doesn't support, get a 400 with `{"error": "…"}`. Only GET and HEAD are allowed, plus OPTIONS for CORS preflights.
 
 ## Configuration
 

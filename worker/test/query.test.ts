@@ -70,6 +70,9 @@ describe('parseQuery', () => {
 
     it('rejects a parameter given twice', () => {
         expect(error('services', 'page=1&page=2')).toMatch(/^page is given more than once/);
+        expect(error('services', 'format=json&format=json')).toMatch(
+            /^format is given more than once/,
+        );
     });
 
     it('treats an empty search as no search', () => {

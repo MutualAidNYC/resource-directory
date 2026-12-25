@@ -34,6 +34,7 @@ def test_digest_is_none_when_nothing_needs_fixing():
         without_organization=[],
         without_service_area=[],
         partial_locations=[],
+        shared_service_at_locations={},
     )
     assert digest(clean, "appTest", {}) is None
 

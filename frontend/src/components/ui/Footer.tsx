@@ -37,11 +37,11 @@ export function Footer() {
                     )}
                     {site.dataLicense && (
                         <p className="mt-5">
-                            Resource and group data from {site.owner.name} is licensed under{' '}
+                            Resource and group information from {site.owner.name} is shared under a{' '}
                             <a href={site.dataLicense.url} className="underline hover:no-underline">
                                 {site.dataLicense.name}
-                            </a>
-                            .
+                            </a>{' '}
+                            license.
                         </p>
                     )}
                 </div>

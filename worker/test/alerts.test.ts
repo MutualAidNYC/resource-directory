@@ -42,7 +42,7 @@ describe('wrangler.jsonc', () => {
     const config = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''));
 
     it('has a Cron Trigger for each job, and none on the preview Worker', () => {
-        expect(config.triggers.crons).toEqual([DAILY_REBUILD, HOURLY_CHECK]);
+        expect(config.triggers.crons).toEqual([HOURLY_CHECK, DAILY_REBUILD]);
         expect(config.env.preview.triggers.crons).toEqual([]);
     });
 
