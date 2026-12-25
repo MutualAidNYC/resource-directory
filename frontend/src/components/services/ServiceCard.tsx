@@ -1,5 +1,6 @@
 import { DetailsLink } from '@/components/ui/DetailsLink';
 import { Icon } from '@/components/ui/Icon';
+import { PhoneLink } from '@/components/ui/PhoneLink';
 import { TagList } from '@/components/ui/TagList';
 import { WebsiteLink } from '@/components/ui/ExternalLink';
 import { externalHref, formatMonth } from '@/lib/format';
@@ -103,9 +104,7 @@ export function ServiceCard({
                                 label="phone"
                                 className="w-[18px] h-[18px] shrink-0"
                             />
-                            <a href={`tel:${phone}`} className="underline hover:no-underline">
-                                {phone}
-                            </a>
+                            <PhoneLink number={phone} />
                         </p>
                     ))}
                 </div>
