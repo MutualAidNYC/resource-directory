@@ -95,7 +95,7 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* Resource Categories  */}
+            {/* Service Categories  */}
             {categories.length > 0 && (
                 <section className="pt-12 pb-16 bg-section-alt">
                     <div className={PAGE}>

@@ -5,7 +5,7 @@ import { BRAND_LABEL } from '@/lib/styles';
 import type { Location } from '@/lib/types';
 
 interface ContactListProps {
-    /** The resource or group, for the website link's name. */
+    /** The service or organization, for the website link's name. */
     name: string;
     /** A safe link from `externalHref`. */
     website?: string;

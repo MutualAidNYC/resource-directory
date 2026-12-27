@@ -4,7 +4,7 @@
  * to client components.
  *
  * Two files, both written by `python build_dataset.py` (repo root):
- * - api/download.json: every published HSDS record (groups, resources, categories…)
+ * - api/download.json: every published HSDS record (organizations, services, categories…)
  * - site-data/map.json: the site's own data (map pins, search fields, areas)
  *
  * They're read from the build's output folder, `SITE_DATA_DIR` (default `../dist`).
@@ -77,12 +77,12 @@ function siteData(): SiteData {
     return cached;
 }
 
-/** Every published resource for the map and search, plus the filter values. */
+/** Every published service for the map and search, plus the filter values. */
 export function getMapData(): MapData {
     return siteData().map;
 }
 
-/** One resource's map entry: its categories, pin and search fields. */
+/** One service's map entry: its categories, pin and search fields. */
 export function getMapService(id: string): MapService | undefined {
     return siteData().mapById.get(id);
 }
@@ -103,7 +103,7 @@ export function getOrganization(id: string): Organization | undefined {
     return siteData().organizationsById.get(id);
 }
 
-/** Every published group with its number of resources, sorted by name ignoring case. */
+/** Every published organization with its number of services, sorted by name ignoring case. */
 export function listOrganizations(): OrganizationListItem[] {
     const { download } = siteData();
     const counts = new Map<string, number>();
@@ -123,7 +123,7 @@ export function servicesOf(organizationId: string): Service[] {
         .sort((a, b) => compareNames(a.name, b.name));
 }
 
-/** How many resources and groups are published. */
+/** How many services and organizations are published. */
 export function counts(): { services: number; organizations: number } {
     const { download } = siteData();
     return { services: download.services.length, organizations: download.organizations.length };

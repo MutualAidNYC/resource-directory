@@ -25,7 +25,7 @@ export function ExternalLink({ href, className, context, children }: ExternalLin
 interface WebsiteLinkProps {
     /** A safe link from `externalHref`. */
     href: string;
-    /** The resource or group the website belongs to. */
+    /** The service or organization the website belongs to. */
     name: string;
     className?: string;
     /** Leave out the domain or handle (cards). */

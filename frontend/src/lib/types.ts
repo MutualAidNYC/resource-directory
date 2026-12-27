@@ -53,7 +53,7 @@ export interface Attribute {
 
 export interface Service {
     id: string;
-    /** Left out when the service's group isn't published. */
+    /** Left out when the service's organization isn't published. */
     organization_id?: string;
     name: string;
     status: string;
@@ -77,7 +77,8 @@ export interface Organization {
     locations?: Location[];
 }
 
-/** A group in the groups list, with its number of published resources (counted by the site). */
+/** An organization in the organizations list, with its number of published services (counted
+ * by the site). */
 export interface OrganizationListItem extends Organization {
     service_count: number;
 }
@@ -135,7 +136,7 @@ export interface MapService {
     latitude?: number;
     longitude?: number;
     organization_name?: string;
-    /** Who the resource is for, not where it is. */
+    /** Who the service is for, not where it is. */
     service_areas: string[];
     /** + When the details were last confirmed. */
     assured_date?: string;

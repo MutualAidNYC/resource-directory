@@ -28,7 +28,7 @@ To add or upgrade a Python package, edit `requirements.in` or `requirements-dev.
 - **Privacy.** Never commit `.env` files or tokens.
 - **Publish only what's published.** Build every output from `Published` (`application_layer/publish.py`), never from a whole table.
 - **One pull.** Fetch each Airtable table once, in bulk; never per record. Airtable's rate limit is shared with other tools.
-- **Terms.** Code, the API and backend docs use HSDS's terms, **service** and **organization**. Site text uses **resource** and **group**.
+- **Terms.** Code (including comments and tests), the API and all docs use HSDS's terms, **service** and **organization**, in the frontend too. Only text visitors see uses **resource** and **group**.
 - **Python.** Follow [PEP 8](https://peps.python.org/pep-0008/), with type hints where practical, and give new functions a docstring. Run `ruff format .` before committing.
 - **TypeScript.** In `frontend/`, follow the ESLint configuration. In `frontend/` and `worker/`, run `npm run format` (Prettier; one shared `.prettierrc.json` at the repo root) before committing.
 - **Commits.** Use [conventional commit](https://www.conventionalcommits.org/) prefixes, such as `feat:`, `fix:` and `docs:`.

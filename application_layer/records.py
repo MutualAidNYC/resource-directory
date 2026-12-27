@@ -19,7 +19,7 @@ def service_places(
 
     Find where a service is offered. A service_at_location without a location (none
     linked, or not in the pull) says nothing about where, so it's skipped and never
-    published. A service with no location (hotlines, online resources) gets an empty list.
+    published. A service with no location (hotlines, online services) gets an empty list.
     """
     sals = dataset.service_at_location.get_bulk(service.service_at_locations or [])
     found = [(sal, dataset.locations.get(sal.location_id or "")) for sal in sals]

@@ -19,7 +19,7 @@ export function TagList({
     all = false,
 }: {
     tags: Tag[];
-    /** The resource, for the button's name. */
+    /** The service, for the button's name. */
     name: string;
     /** Show every tag (detail pages); only cards cap at 3. */
     all?: boolean;

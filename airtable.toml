@@ -23,7 +23,7 @@ fields = [
 [tables.organizations]
 id = "tblSAotCxT28qpz5C"
 # Skips organizations marked "Do Not Publish" or with no Publish Status.
-# The build still shows a group only if it has a published service.
+# The build still shows an organization only if it has a published service.
 filter = "AND({Publish Status} != '', {Publish Status} != 'Do Not Publish')"
 fields = ["name", "description", "email", "website", "phones", "locations"]
 

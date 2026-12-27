@@ -213,7 +213,7 @@
     letter-spacing: -0.5px;
     padding: 2px 28px 0 0;
     max-width: 260px;
-    /* A pin shared by several resources lists them all: scroll rather than run past the
+    /* A pin shared by several services lists them all: scroll rather than run past the
        map's edge. Fits on either side of a pin in the middle of the map (half the map, less
        the popup's padding, tip and offset). */
     max-height: calc(50cqh - 60px);
@@ -233,7 +233,7 @@
     color: var(--color-secondary);
 }
 
-/* Several resources at one address. role="list" keeps the list for Safari's VoiceOver. */
+/* Several services at one address. role="list" keeps the list for Safari's VoiceOver. */
 .popup-list > li + li {
     margin-top: 8px;
     padding-top: 8px;
