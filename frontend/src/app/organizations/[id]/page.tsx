@@ -7,13 +7,14 @@ import { MapAside } from '@/components/map/MapAside';
 import type { MapLocation } from '@/components/map/MapView';
 import { ContactList } from '@/components/ui/ContactList';
 import { BackLink } from '@/components/ui/BackLink';
+import { SuggestChange } from '@/components/ui/SuggestChange';
 import { BRAND_LABEL, PAGE } from '@/lib/styles';
 
 interface OrganizationDetailPageProps {
     params: Promise<{ id: string }>;
 }
 
-/** One page per published group; any other id is a 404. */
+/** One page per published organization; any other id is a 404. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -21,7 +22,7 @@ export function generateStaticParams() {
 }
 
 /**
- * Generate dynamic metadata for group detail page.
+ * Generate dynamic metadata for organization detail page.
  */
 export async function generateMetadata({ params }: OrganizationDetailPageProps): Promise<Metadata> {
     const { id } = await params;
@@ -42,8 +43,9 @@ function firstAddress(service: ReturnType<typeof servicesOf>[number]): string | 
 }
 
 /**
- * Group detail page: a full-width head (name, contact information with the group's own
- * address), then "About this group" and its resources beside a map of them.
+ * Organization detail page: a full-width head (name, contact information with the
+ * organization's own address, a form to suggest a change), then "About this group" and its
+ * services beside a map of them.
  */
 export default async function OrganizationDetailPage({ params }: OrganizationDetailPageProps) {
     const { id } = await params;
@@ -53,7 +55,7 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
 
     const relatedServices = servicesOf(id);
 
-    // Pins: the group's resources that have one on the main map.
+    // Pins: the organization's services that have one on the main map.
     const serviceIds = new Set(relatedServices.map((s) => s.id));
     let mapLocations: MapLocation[] = getMapData()
         .services.filter((s) => serviceIds.has(s.id) && s.latitude && s.longitude)
@@ -65,7 +67,7 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
             href: `/services/${s.id}`,
         }));
 
-    // Fallback: if none of its resources has a pin, pin the group's own locations.
+    // Fallback: if none of its services has a pin, pin the organization's own locations.
     if (mapLocations.length === 0 && organization.locations?.length) {
         mapLocations = organization.locations
             .filter((loc) => loc.latitude && loc.longitude)
@@ -87,9 +89,11 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
                 website={externalHref(organization.website)}
                 phones={(organization.phones ?? []).map((phone) => phone.number)}
                 email={organization.email}
-                // The group's own addresses only; never one borrowed from its resources.
+                // The organization's own addresses only; never one borrowed from its services.
                 locations={organization.locations ?? []}
             />
+
+            <SuggestChange organization={organization.name} />
 
             <div
                 className={`mt-10 grid gap-10 ${mapLocations.length > 0 ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-12' : ''}`}
