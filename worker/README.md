@@ -40,7 +40,7 @@ A second Cron Trigger runs `src/alerts.ts` every hour. It posts to Slack when ru
 
 | Setting | Value |
 |---------|-------|
-| Branch | `main`; Enable Preview Builds off (other branches must not build with the Airtable token) |
+| Branch | `main`; Builds for Preview branches off (other branches must not build with the Airtable token) |
 | Root directory | `worker` |
 | Build command | `cd .. && bash worker/scripts/build.sh` |
 | Deploy command | `npx wrangler deploy --env=""` (the top-level settings, not `env.preview`) |
@@ -59,7 +59,7 @@ Its settings differ from production's in:
 
 | Setting | Value |
 |---------|-------|
-| Branch | `main`; Enable Preview Builds on |
+| Branch | `main`; Builds for Preview branches on |
 | Build command | `cd .. && bash worker/scripts/build.sh preview` |
 | Deploy command | `npx wrangler deploy --env preview` |
 | Preview command | `npx wrangler preview --env preview` |
