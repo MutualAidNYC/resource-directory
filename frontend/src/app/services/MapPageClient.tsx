@@ -656,23 +656,29 @@ interface ResourceGridProps {
 /** The cards: two equal columns only when each card gets at least 20rem, otherwise one. */
 export function ResourceGrid({ services, onViewOnMap }: ResourceGridProps) {
     return (
-        <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]">
+        <ul
+            role="list"
+            className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]"
+        >
             {services.map((service) => (
-                <ServiceCard
-                    key={service.id}
-                    id={service.id}
-                    name={service.name}
-                    description={service.description}
-                    url={service.url}
-                    address={service.address}
-                    organizationName={service.organization_name}
-                    tags={service.tags}
-                    assuredDate={service.assured_date}
-                    onViewOnMap={
-                        onViewOnMap && hasPin(service) ? () => onViewOnMap(service.id) : undefined
-                    }
-                />
+                <li key={service.id}>
+                    <ServiceCard
+                        id={service.id}
+                        name={service.name}
+                        description={service.description}
+                        url={service.url}
+                        address={service.address}
+                        organizationName={service.organization_name}
+                        tags={service.tags}
+                        assuredDate={service.assured_date}
+                        onViewOnMap={
+                            onViewOnMap && hasPin(service)
+                                ? () => onViewOnMap(service.id)
+                                : undefined
+                        }
+                    />
+                </li>
             ))}
-        </div>
+        </ul>
     );
 }

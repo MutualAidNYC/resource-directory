@@ -44,7 +44,7 @@ export function ServiceCard({
     const checked = formatMonth(assuredDate);
 
     return (
-        <article className={`${CARD} @container flex flex-col p-5`}>
+        <article className={`${CARD} @container flex flex-col h-full p-5`}>
             {/* The title wraps beside "View on map", which reads "Map" on narrow cards. */}
             <div className="flex items-start justify-between gap-3">
                 <h3 className="min-w-0">{name}</h3>

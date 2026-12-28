@@ -112,20 +112,21 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
                         <h2 className="mb-4">Resources ({relatedServices.length})</h2>
 
                         {relatedServices.length > 0 ? (
-                            <div className="flex flex-col gap-4">
+                            <ul role="list" className="flex flex-col gap-4">
                                 {relatedServices.map((service) => (
-                                    <ServiceCard
-                                        key={service.id}
-                                        id={service.id}
-                                        name={service.name}
-                                        description={service.description}
-                                        url={service.url}
-                                        address={firstAddress(service)}
-                                        phones={service.phones?.map((phone) => phone.number)}
-                                        assuredDate={service.assured_date}
-                                    />
+                                    <li key={service.id}>
+                                        <ServiceCard
+                                            id={service.id}
+                                            name={service.name}
+                                            description={service.description}
+                                            url={service.url}
+                                            address={firstAddress(service)}
+                                            phones={service.phones?.map((phone) => phone.number)}
+                                            assuredDate={service.assured_date}
+                                        />
+                                    </li>
                                 ))}
-                            </div>
+                            </ul>
                         ) : (
                             <div className="text-center py-12 bg-section-alt">
                                 <p className="text-muted">

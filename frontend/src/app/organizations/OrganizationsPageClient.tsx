@@ -244,11 +244,16 @@ export function OrganizationGrid({
             {/* Organizations Grid: equal columns, equal heights per row */}
             {total > 0 ? (
                 <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <ul
+                        role="list"
+                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+                    >
                         {organizations.map((org) => (
-                            <OrganizationCard key={org.id} organization={org} />
+                            <li key={org.id}>
+                                <OrganizationCard organization={org} />
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                     {pagination}
                 </>
             ) : (
