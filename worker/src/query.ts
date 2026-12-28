@@ -73,14 +73,14 @@ export function parseQuery(route: ListRoute, params: URLSearchParams): Parsed {
     const query: Query = { page: 1, perPage: PER_PAGE_DEFAULT, topOnly: false };
     const seen = new Set<string>();
     for (const [name, value] of params) {
-        if (UNSUPPORTED[route].includes(name)) {
-            if (name === 'format' && value === 'json') continue;
+        const defaultFormat = name === 'format' && value === 'json';
+        if (UNSUPPORTED[route].includes(name) && !defaultFormat) {
             return fail(
                 `${name}${name === 'format' ? `=${value}` : ''} is not supported. ` +
                     'Supported parameters: /api/openapi.json. Everything at once: /api/download.json.',
             );
         }
-        if (!SUPPORTED[route].includes(name)) continue;
+        if (!SUPPORTED[route].includes(name) && !defaultFormat) continue;
         if (seen.has(name)) return fail(`${name} is given more than once.`);
         seen.add(name);
 

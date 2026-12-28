@@ -1,5 +1,6 @@
 import { DetailsLink } from '@/components/ui/DetailsLink';
 import { Icon } from '@/components/ui/Icon';
+import { PhoneLink } from '@/components/ui/PhoneLink';
 import { TagList } from '@/components/ui/TagList';
 import { WebsiteLink } from '@/components/ui/ExternalLink';
 import { externalHref, formatMonth } from '@/lib/format';
@@ -43,7 +44,7 @@ export function ServiceCard({
     const checked = formatMonth(assuredDate);
 
     return (
-        <article className={`${CARD} @container flex flex-col p-5`}>
+        <article className={`${CARD} @container flex flex-col h-full p-5`}>
             {/* The title wraps beside "View on map", which reads "Map" on narrow cards. */}
             <div className="flex items-start justify-between gap-3">
                 <h3 className="min-w-0">{name}</h3>
@@ -103,9 +104,7 @@ export function ServiceCard({
                                 label="phone"
                                 className="w-[18px] h-[18px] shrink-0"
                             />
-                            <a href={`tel:${phone}`} className="underline hover:no-underline">
-                                {phone}
-                            </a>
+                            <PhoneLink number={phone} />
                         </p>
                     ))}
                 </div>

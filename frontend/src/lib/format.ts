@@ -87,6 +87,23 @@ export function websiteLabel(href: string): { text: string; detail: string } {
     return { text: platform, detail: handle };
 }
 
+// Nothing but a number, and maybe an extension: "ext. 100", "EXT 100", "x100".
+const PHONE = /^(\+?[\d\s().-]+?)\s*(?:(?:ext\.?|x)\s*(\d+))?$/i;
+
+/**
+ * A phone number from Airtable: its text, with any extension written "ext. 100", and the
+ * link that dials it (the comma pauses before the extension). No link when the text is
+ * more than a number ("Text HOME to 741741"), or a number of 4 to 6 digits, for texting.
+ */
+export function phoneLink(number: string): { text: string; href?: string } {
+    const text = number.trim();
+    const [, main, extension] = PHONE.exec(text) ?? [];
+    const digits = main?.replace(/[^\d+]/g, '') ?? '';
+    if (!/^(\d{3}|\+?\d{7,15})$/.test(digits)) return { text };
+    if (!extension) return { text, href: `tel:${digits}` };
+    return { text: `${main} ext. ${extension}`, href: `tel:${digits},${extension}` };
+}
+
 /** "1 resource", "1,234 resources". */
 export const resources = (n: number) =>
     `${n.toLocaleString()} ${n === 1 ? 'resource' : 'resources'}`;

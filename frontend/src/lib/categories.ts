@@ -2,7 +2,7 @@ import { compareNames } from './format';
 import type { CategoryParam, Download, MapData } from './types';
 
 /**
- * Adds each resource's categories to the map data, from its HSDS attributes (attribute →
+ * Adds each service's categories to the map data, from its HSDS attributes (attribute →
  * term → taxonomy), and the category filters' values. `filters` is site.config.ts's
  * `categories`: which taxonomies have a filter. One that isn't in the data fails the site
  * build, so a taxonomy renamed in Airtable never publishes a site without its filter.

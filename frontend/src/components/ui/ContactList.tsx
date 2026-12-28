@@ -1,10 +1,11 @@
 import { ExternalLink, WebsiteLink } from '@/components/ui/ExternalLink';
+import { PhoneLink } from '@/components/ui/PhoneLink';
 import { formatAddress } from '@/lib/format';
 import { BRAND_LABEL } from '@/lib/styles';
 import type { Location } from '@/lib/types';
 
 interface ContactListProps {
-    /** The resource or group, for the website link's name. */
+    /** The service or organization, for the website link's name. */
     name: string;
     /** A safe link from `externalHref`. */
     website?: string;
@@ -40,13 +41,9 @@ export function ContactList({ name, website, phones, email, locations }: Contact
             {phones.length > 0 && (
                 <Entry label="Phone">
                     {phones.map((phone) => (
-                        <a
-                            key={phone}
-                            href={`tel:${phone}`}
-                            className="block underline hover:no-underline"
-                        >
-                            {phone}
-                        </a>
+                        <div key={phone}>
+                            <PhoneLink number={phone} />
+                        </div>
                     ))}
                 </Entry>
             )}

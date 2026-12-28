@@ -199,7 +199,7 @@ A read-only [HSDS](https://docs.openreferral.org/en/latest/hsds/api_reference.ht
 
 `/api/organizations/{id}` includes the organization's locations and phones but not its services. For those, use `/api/services?organization_id={id}`.
 
-Each list's parameters and limits are in `static_build/openapi.json`, shown on the site's `/api-docs` page (a change there shows at the next build). Bad requests, including HSDS parameters this API doesn't support, get a 400 with `{"error": "…"}`. Only GET and HEAD are allowed.
+Each list's parameters and limits are in `static_build/openapi.json`, shown on the site's `/api-docs` page (a change there shows at the next build). Bad requests, including HSDS parameters this API doesn't support, get a 400 with `{"error": "…"}`. Only GET and HEAD are allowed, plus OPTIONS for CORS preflights.
 
 ## Configuration
 
@@ -277,4 +277,4 @@ Adapted from code developed by [Sarapis](https://sarapis.org/), this repo is mai
 
 **Code:** [MIT](LICENSE), except the vendored HSDS schemas in `schemas/hsds/` and `static_build/openapi.json` (adapted from HSDS's OpenAPI description): © Open Referral, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-**Data:** the resource and group data on the site and in the API is from Mutual Aid NYC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Set it in both `api.toml` and `frontend/src/site.config.ts`.
+**Data:** the service and organization data on the site and in the API is from Mutual Aid NYC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Set it in both `api.toml` and `frontend/src/site.config.ts`.

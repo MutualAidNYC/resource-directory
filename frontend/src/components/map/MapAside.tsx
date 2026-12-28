@@ -4,7 +4,7 @@ import { FRAME } from '@/lib/styles';
 
 /**
  * A detail page's map column: an h2 ("Location", or "Locations (N)" counting places,
- * not pins: several resources can share one address) over the framed map. Sticky beside
+ * not pins: several services can share one address) over the framed map. Sticky beside
  * the content on wide screens; after it on phones.
  */
 export function MapAside({ locations }: { locations: MapLocation[] }) {

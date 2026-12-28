@@ -1,5 +1,5 @@
 /**
- * Search, shared by the resources page, the groups page and the API Worker's lists.
+ * Search, shared by the services page, the organizations page and the API Worker's lists.
  * On the site it runs in the browser. `noMatchHelp` (a spelling fix, and what matches
  * some of the words) is the site's only: the API's `search` means every word.
  *
@@ -30,7 +30,7 @@ export interface SearchField<T> {
 }
 
 /**
- * The fields that resources are searched on. The build sends the API's
+ * The fields that services are searched on. The build sends the API's
  * search only these (SEARCH_FIELDS in static_build/worker_data.py; a test checks),
  * so SERVICE_FIELDS can't read a field without it being listed here.
  */
@@ -46,7 +46,8 @@ export const SERVICE_SEARCH_KEYS = [
 
 export type ServiceSearchRecord = Pick<MapService, (typeof SERVICE_SEARCH_KEYS)[number]>;
 
-/** Resources (the map data): name, then categories and group, then places, then description. */
+/** Services (the map data): name, then categories and organization, then places, then
+ * description. */
 export const SERVICE_FIELDS: readonly SearchField<ServiceSearchRecord>[] = [
     { get: (s) => s.name, weight: 4 },
     { get: (s) => s.categories, weight: 3 },
@@ -56,7 +57,7 @@ export const SERVICE_FIELDS: readonly SearchField<ServiceSearchRecord>[] = [
     { get: (s) => s.description, weight: 1 },
 ];
 
-/** Groups: name, then description. */
+/** Organizations: name, then description. */
 export const ORGANIZATION_FIELDS: readonly SearchField<Organization>[] = [
     { get: (o) => o.name, weight: 4 },
     { get: (o) => o.description, weight: 1 },
@@ -95,8 +96,8 @@ export function normalize(text: string): string {
 }
 
 /**
- * Irregular plurals. Not "people" → "person": most resources that say "person" mean
- * "in-person", so "person" would find every resource for people.
+ * Irregular plurals. Not "people" → "person": most services that say "person" mean
+ * "in-person", so "person" would find every service for people.
  */
 const IRREGULAR_PLURALS: Readonly<Record<string, string>> = {
     children: 'child',

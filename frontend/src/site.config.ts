@@ -27,8 +27,8 @@ export interface CategoryFilter {
 export interface SiteConfig {
     /** The directory's name: home page heading, nav links and page titles. */
     name: string;
-    /** The group running the directory. `name` starts the home page title and is the logo's alt
-     * text; the logo (`public/logo.png`) links to `url`. */
+    /** The organization running the directory. `name` starts the home page title and is the
+     * logo's alt text; the logo (`public/logo.png`) links to `url`. */
     owner: { name: string; url: string };
     /** Under the home page heading. `\n` starts a new line. */
     tagline: string;
@@ -38,6 +38,9 @@ export interface SiteConfig {
     /** Where people submit a new service or a change. Leave out to hide its links. */
     submitUrl?: string;
     suggestUrl?: string;
+    /** The change form, filled in for the service or organization whose page it's embedded on.
+     * Leave out to link to `suggestUrl` there instead. */
+    suggestFormUrl?: (organization?: string, service?: string) => string;
     /** In the order the site shows them. The home page's category tiles come from the first. */
     categories: CategoryFilter[];
     /** Header links after the directory's own home link. */
@@ -72,6 +75,11 @@ export const site: SiteConfig = {
     servicesDescription: 'Search community resources in New York, as a list or on a map.',
     submitUrl: 'https://mutualaid.nyc/submit-a-resource/',
     suggestUrl: 'https://mutualaid.nyc/suggest-a-change/',
+    // The suggest form. The names after `prefill_` are the form's questions.
+    suggestFormUrl: (organization = '', service) =>
+        'https://airtable.com/embed/appf8AVgep0UHZGBw/shrIYPvMhnJwcTZoT' +
+        `?prefill_Group%20name=${encodeURIComponent(organization)}` +
+        (service ? `&prefill_Suggestion=${encodeURIComponent(`Resource: ${service}\n\n`)}` : ''),
     categories: [
         {
             taxonomy: 'MANYC Need',

@@ -6,6 +6,7 @@ import { externalHref, formatDate } from '@/lib/format';
 import { MapAside } from '@/components/map/MapAside';
 import type { MapLocation } from '@/components/map/MapView';
 import { ContactList } from '@/components/ui/ContactList';
+import { SuggestChange } from '@/components/ui/SuggestChange';
 import { TagList } from '@/components/ui/TagList';
 import { Icon } from '@/components/ui/Icon';
 import { BackLink } from '@/components/ui/BackLink';
@@ -16,7 +17,7 @@ interface ServiceDetailPageProps {
     params: Promise<{ id: string }>;
 }
 
-/** One page per published resource; any other id is a 404. */
+/** One page per published service; any other id is a 404. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: ServiceDetailPageProps): Prom
 
 /**
  * Service detail page: a full-width head (name, organization, contact information, when
- * the details were last checked), then
+ * the details were last checked, a form to suggest a change), then
  * "About this resource" and "Who it's for" beside a map of its locations. Services with
  * no location (hotlines, online, citywide) get no map and one column.
  */
@@ -81,7 +82,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
             <p className={`${BRAND_LABEL} text-[15px] mb-2`}>Resource</p>
             <h1>{service.name}</h1>
 
-            {/* Group, linked to its page */}
+            {/* Organization, linked to its page */}
             {organization && (
                 <p className="mt-4 text-lg flex items-start gap-2">
                     <Icon name="group" className="w-5 h-5 mt-1 shrink-0" />
@@ -114,6 +115,8 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                 </p>
             )}
 
+            <SuggestChange organization={organization?.name} service={service.name} />
+
             <div
                 className={`mt-10 grid gap-10 ${pins.length > 0 ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-12' : ''}`}
             >
@@ -121,7 +124,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                     {service.description && (
                         <section>
                             <h2 className="mb-4">About this resource</h2>
-                            <p className="max-w-prose text-lg whitespace-pre-wrap">
+                            <p className="max-w-prose text-lg whitespace-pre-wrap wrap-anywhere">
                                 {service.description}
                             </p>
                         </section>

@@ -58,7 +58,7 @@ const fromParams = (params: URLSearchParams) => {
             MULTI.map((k) => [k, [...new Set(params.getAll(k))].filter(Boolean)]),
         ),
     } as State;
-    // Anything else would hide every resource behind a filter the page can't show.
+    // Anything else would hide every service behind a filter the page can't show.
     if (![HAS_ADDRESS, NO_ADDRESS].includes(state.address)) state.address = '';
     for (const param of ['category', 'community'] as const)
         if (!site.categories.some((c) => c.param === param)) state[param] = [];
@@ -90,7 +90,7 @@ const inCategory = (s: MapService, param: CategoryParam, picked: string[]) =>
     !picked.length || s.tags.some((t) => t.param === param && picked.includes(t.name));
 
 /**
- * The resources list with search and filters, or the same results on a map (the Map
+ * The services list with search and filters, or the same results on a map (the Map
  * tab). Everything is in the URL (?q=, ?category=, ?community=, ?area=, ?address=, ?view=map, and
  * the list's ?sort=, ?page= and ?per=), so a filtered list or map can be shared, and a back link
  * returns to the same page of results.
@@ -199,7 +199,7 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
     /** Each value picked, with its filter: one chip each. */
     const applied = FILTERS.flatMap((f) => values(state[f.key]).map((value) => ({ ...f, value })));
 
-    // Nothing matches every word: a spelling fix, the resources matching some of the
+    // Nothing matches every word: a spelling fix, the services matching some of the
     // words (shown instead), and how many match with no filters.
     const help = useMemo(() => {
         if (matches.length > 0 || !searched) return undefined;
@@ -233,7 +233,7 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
         return byName.sort((a, b) => (b.assured_date ?? '').localeCompare(a.assured_date ?? ''));
     }, [services, filteredServices, sort]);
 
-    // Pins for the map. Resources at one address share a pin; its popup lists them all.
+    // Pins for the map. Services at one address share a pin; its popup lists them all.
     const mapLocations = useMemo(
         () =>
             filteredServices.filter(hasPin).map((s) => ({
@@ -403,7 +403,7 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
     return (
         <div
             className={`${PAGE} pt-10 pb-16`}
-            // So the back link on a resource opened from here returns to this
+            // So the back link on a service opened from here returns to this
             // search and these filters (the cards and the map's popups).
             onClickCapture={rememberOnDetailClick('/services')}
         >
@@ -656,23 +656,29 @@ interface ResourceGridProps {
 /** The cards: two equal columns only when each card gets at least 20rem, otherwise one. */
 export function ResourceGrid({ services, onViewOnMap }: ResourceGridProps) {
     return (
-        <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]">
+        <ul
+            role="list"
+            className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]"
+        >
             {services.map((service) => (
-                <ServiceCard
-                    key={service.id}
-                    id={service.id}
-                    name={service.name}
-                    description={service.description}
-                    url={service.url}
-                    address={service.address}
-                    organizationName={service.organization_name}
-                    tags={service.tags}
-                    assuredDate={service.assured_date}
-                    onViewOnMap={
-                        onViewOnMap && hasPin(service) ? () => onViewOnMap(service.id) : undefined
-                    }
-                />
+                <li key={service.id}>
+                    <ServiceCard
+                        id={service.id}
+                        name={service.name}
+                        description={service.description}
+                        url={service.url}
+                        address={service.address}
+                        organizationName={service.organization_name}
+                        tags={service.tags}
+                        assuredDate={service.assured_date}
+                        onViewOnMap={
+                            onViewOnMap && hasPin(service)
+                                ? () => onViewOnMap(service.id)
+                                : undefined
+                        }
+                    />
+                </li>
             ))}
-        </div>
+        </ul>
     );
 }

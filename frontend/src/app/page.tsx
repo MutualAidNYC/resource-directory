@@ -95,7 +95,7 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* Resource Categories  */}
+            {/* Service Categories  */}
             {categories.length > 0 && (
                 <section className="pt-12 pb-16 bg-section-alt">
                     <div className={PAGE}>
@@ -130,7 +130,7 @@ export default function Home() {
                                                 <span className="w-full h-full rounded-full bg-section-alt block" />
                                             )}
                                         </span>
-                                        <span className="min-w-0 [overflow-wrap:break-word] text-[15px] md:text-base font-semibold">
+                                        <span className="min-w-0 text-[15px] md:text-base font-semibold">
                                             {breakAfterSlashes(category)}
                                         </span>
                                     </Link>

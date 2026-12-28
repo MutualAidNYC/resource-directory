@@ -5,7 +5,7 @@
  * Without a search, lists keep the build's order (services and organizations by
  * name). With one, best matches come first and ties keep that order. Services
  * are searched with the site's fields and weights (frontend/src/lib/search.ts),
- * so the API and the site find the same resources.
+ * so the API and the site find the same services.
  */
 import {
     ORGANIZATION_FIELDS,

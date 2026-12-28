@@ -40,10 +40,10 @@ A second Cron Trigger runs `src/alerts.ts` every hour. It posts to Slack when ru
 
 | Setting | Value |
 |---------|-------|
-| Branch | `main`; Enable Preview Builds off (other branches must not build with the Airtable token) |
+| Branch | `main`; Builds for Preview branches off (other branches must not build with the Airtable token) |
 | Root directory | `worker` |
 | Build command | `cd .. && bash worker/scripts/build.sh` |
-| Deploy command | `npx wrangler deploy` |
+| Deploy command | `npx wrangler deploy --env=""` (the top-level settings, not `env.preview`) |
 | Build variables | `AIRTABLE_BASE_ID` |
 | Build secrets | `AIRTABLE_API_KEY`, and `DIGEST_WEBHOOK_URL` (a Slack incoming webhook for the daily digest of records to fix). Each a build variable set to encrypted |
 | Deploy hook | One, on `main`. Its URL is a secret |
@@ -59,7 +59,7 @@ Its settings differ from production's in:
 
 | Setting | Value |
 |---------|-------|
-| Branch | `main`; Enable Preview Builds on |
+| Branch | `main`; Builds for Preview branches on |
 | Build command | `cd .. && bash worker/scripts/build.sh preview` |
 | Deploy command | `npx wrangler deploy --env preview` |
 | Preview command | `npx wrangler preview --env preview` |
@@ -77,7 +77,7 @@ cd worker
 npm ci
 npx wrangler login                         # once per machine
 npm run assemble                           # write dist/public/
-npx wrangler deploy
+npx wrangler deploy --env=""
 ```
 
 The next build from Workers Builds replaces a manual deploy.

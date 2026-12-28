@@ -32,7 +32,7 @@ interface OrganizationsPageClientProps {
 }
 
 /**
- * The groups list with search. Filters as you type (lib/search.ts: name, then
+ * The organizations list with search. Filters as you type (lib/search.ts: name, then
  * description) and keeps the query and page in the URL (`?q=`, `?page=`, `?per=`), so a
  * search can be shared and a back link returns to the same page.
  */
@@ -55,7 +55,7 @@ export default function OrganizationsPageClient({ organizations }: Organizations
         [organizations, state.q],
     );
     const searched = state.q.trim();
-    // Nothing matches every word: a spelling fix, and the groups matching some words.
+    // Nothing matches every word: a spelling fix, and the organizations matching some words.
     const help = useMemo(
         () =>
             matches.length || !searched
@@ -128,7 +128,7 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                     }}
                 />
             }
-            // So the back link on a group opened from here returns to this search.
+            // So the back link on an organization opened from here returns to this search.
             onClickCapture={rememberOnDetailClick('/organizations')}
             searchBox={
                 // The list filters as you type, so submitting (Enter, or the phone keyboard's
@@ -215,7 +215,7 @@ interface OrganizationGridProps {
     noscript?: boolean;
 }
 
-/** Page header, optional search box and the grid of group cards. */
+/** Page header, optional search box and the grid of organization cards. */
 export function OrganizationGrid({
     organizations,
     count = groups(organizations.length),
@@ -241,18 +241,24 @@ export function OrganizationGrid({
 
             {note}
 
-            {/* Groups Grid: equal columns, equal heights per row */}
+            {/* Organizations Grid: equal columns, equal heights per row */}
             {total > 0 ? (
                 <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <ul
+                        role="list"
+                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+                    >
                         {organizations.map((org) => (
-                            <OrganizationCard key={org.id} organization={org} />
+                            <li key={org.id}>
+                                <OrganizationCard organization={org} />
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                     {pagination}
                 </>
             ) : (
-                // A search that finds nothing has the note above; this is for no groups at all.
+                // A search that finds nothing has the note above; this is for no
+                // organizations at all.
                 !note && (
                     <div className="text-center py-16">
                         <h3 className="mb-2">No groups found</h3>

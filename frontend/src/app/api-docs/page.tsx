@@ -83,7 +83,7 @@ export default function ApiDocsPage() {
                                 <li key={e.anchor}>
                                     <a
                                         href={`#${e.anchor}`}
-                                        className={`${LINK} font-mono text-sm wrap-anywhere`}
+                                        className={`${LINK} font-mono text-sm`}
                                     >
                                         {e.path}
                                     </a>
@@ -157,7 +157,7 @@ export default function ApiDocsPage() {
 function EndpointSection({ endpoint: e }: { endpoint: Endpoint }) {
     return (
         <section className={`${CARD} p-6 space-y-4`}>
-            <h3 id={e.anchor} className="text-lg wrap-anywhere">
+            <h3 id={e.anchor} className="text-lg">
                 <code>GET {e.path}</code>
             </h3>
             <p>{e.summary}</p>
@@ -204,7 +204,7 @@ function EndpointSection({ endpoint: e }: { endpoint: Endpoint }) {
             {e.example && (
                 <p>
                     Try it:{' '}
-                    <a href={e.example} className={`${LINK} font-mono text-sm wrap-anywhere`}>
+                    <a href={e.example} className={`${LINK} font-mono text-sm`}>
                         {e.example}
                     </a>
                 </p>

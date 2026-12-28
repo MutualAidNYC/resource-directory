@@ -14,7 +14,7 @@ Setup and running the build are in the [root README](../README.md). This file co
 
 ## Your own site
 
-What belongs to Mutual Aid NYC is in these places. Change them to run the directory for another group:
+What belongs to Mutual Aid NYC is in these places. Change them to run the directory for another organization:
 
 | What | Where |
 |------|-------|
@@ -26,7 +26,20 @@ What belongs to Mutual Aid NYC is in these places. Change them to run the direct
 | Fonts | `src/app/layout.tsx` (`next/font` needs the font names in code) |
 | The API's title, publisher and license | `../api.toml` (the API docs page's heading uses `owner.name` in `src/site.config.ts`) |
 
-Leave `submitUrl`, `suggestUrl`, `newsletterUrl` or `dataLicense` out of the config to hide it. If you change `dataLicense`, change `[license]` in `../api.toml` too.
+Leave `submitUrl`, `suggestUrl`, `newsletterUrl` or `dataLicense` out of the config to hide it. `suggestFormUrl` is optional (see below); without it, service and organization pages link to `suggestUrl`. If you change `dataLicense`, change `[license]` in `../api.toml` too.
+
+**Suggest change form.** `suggestFormUrl` puts a "suggest change" form on each service's and organization's page. It's a function that returns the form's embed URL. It's given the organization's name and, on a service's page, the service's name, in case your form can be prefilled:
+
+```ts
+// The same form everywhere
+suggestFormUrl: () => 'https://example.org/change-form',
+
+// With the organization filled in
+suggestFormUrl: (organization = '') =>
+    `https://example.org/change-form?organization=${encodeURIComponent(organization)}`,
+```
+
+The form's site must allow embedding. The frame's height is set in `src/components/ui/SuggestChange.tsx`; change it if your form is longer or shorter.
 
 **Category filters.** `categories` in the config lists the taxonomies the site shows, each with its filter's label and URL param (`category` or `community`; the param also sets the tags' color). The names must match `taxonomies` in the data; one that doesn't fails the site build. If you rename a taxonomy in Airtable, change it here too; until then the last deployed site stays up. The home page's category tiles come from the first taxonomy in the list (for MANYC, "MANYC Need": Food, Housing and so on). A taxonomy you leave out of `categories` gets no filter or tags, but people can still search by its category names.
 
@@ -47,12 +60,6 @@ From `../dist` by default (`SITE_DATA_DIR` to change it). Missing files fail the
 
 The API docs page (`/api-docs`) is built from `../static_build/openapi.json` by `src/lib/openapi.ts`, not from `dist/`, so a branch's preview shows that branch's description. A response or parameter the page can't show fails the build.
 
-## Categories
-
-`src/lib/categories.ts` groups each resource's categories by filter. Its tests are in `worker/` (`test/categories.test.ts`): run `npm test` there after changing it.
-
 ## Search
 
-`src/lib/search.ts` is shared with the API: `worker/` imports it, so a change here also changes the API's `search`. After changing it, run `npm test` in `worker/` too (`test/search.test.ts`).
-
-`noMatchHelp` in the same file (partial matches, "Did you mean…") is site-only; the API's `search` always means every word.
+`src/lib/search.ts` is shared with the API: `worker/` imports it, so a change here also changes the API's `search`. Only `noMatchHelp` is just for the site: when nothing matches every word, it suggests a spelling fix ("Did you mean…") and shows results that match some of the words. The API returns an empty list instead.

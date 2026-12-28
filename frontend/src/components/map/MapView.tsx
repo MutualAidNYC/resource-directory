@@ -19,7 +19,7 @@ export interface MapLocation {
     name: string;
     latitude: number;
     longitude: number;
-    /** The popup's second line: the resource's group. */
+    /** The popup's second line: the service's organization. */
     orgName?: string;
     /** The popup links here; no link without it. */
     href?: string;
@@ -97,7 +97,7 @@ function toGeoJSON(locations: MapLocation[]): GeoJSON.FeatureCollection {
     };
 }
 
-/** One resource in a popup: its title (a link when there's an href) and its group. */
+/** One service in a popup: its title (a link when there's an href) and its organization. */
 function popupEntry(props: { name: string; orgName: string; href: string }): string {
     const name = escapeHtml(props.name);
     const title = props.href
@@ -268,7 +268,7 @@ export default function MapView({
                 });
             });
 
-            // Several resources can share an address, so one pin may hide others: the popup
+            // Several services can share an address, so one pin may hide others: the popup
             // lists every pin under the click. A GeoJSON source can return a pin twice (once
             // per tile), so drop repeats.
             map.on('click', 'pins-layer', (e) => {
@@ -327,7 +327,7 @@ export default function MapView({
         const pins = map?.getSource('pins') as maplibregl.GeoJSONSource | undefined;
         if (!map || !pins) return; // not loaded yet: the load handler reads locationsRef
         pins.setData(toGeoJSON(locations));
-        // Its resource may be filtered out now.
+        // Its service may be filtered out now.
         popupRef.current?.remove();
         // Zoom once typing pauses, so the map doesn't jump and reload tiles on every letter.
         const timer = setTimeout(() => {
@@ -338,7 +338,7 @@ export default function MapView({
         return () => clearTimeout(timer);
     }, [locations]);
 
-    // "View on map" on another resource while the map is open.
+    // "View on map" on another service while the map is open.
     useEffect(() => {
         highlightedIdRef.current = highlightedId;
         const map = mapRef.current;

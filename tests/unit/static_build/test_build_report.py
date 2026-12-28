@@ -11,6 +11,7 @@ from tests.unit.application_layer.sample_pull import (
     HALL,
     HOTLINE,
     ORPHAN,
+    SAL_FRIDGE,
     edit,
     pull,
 )
@@ -45,6 +46,7 @@ def test_report_lists_what_needs_fixing():
     assert report.without_organization == [ORPHAN]
     assert report.without_service_area == [HOTLINE, ORPHAN]  # the fridge has two
     assert report.partial_locations == []
+    assert report.shared_service_at_locations == {}
     assert report.service_names == {HOTLINE: "Hotline", ORPHAN: "Orphan"}
 
 
@@ -71,6 +73,18 @@ def test_location_without_coordinates_or_address_is_reported():
 
     assert report.partial_locations == [PartialLocation(FRIDGE, HALL, "coordinates or address")]
     assert f"location {HALL} has no coordinates or address (service {FRIDGE}" in render(report)
+
+
+def test_service_at_location_shared_by_services_is_reported_once():
+    raw = pull()
+    edit(raw, HOTLINE, service_at_locations=[SAL_FRIDGE])
+
+    report = report_for(raw)
+
+    assert report.shared_service_at_locations == {SAL_FRIDGE: [FRIDGE, HOTLINE]}
+    assert report.written["service_at_locations"] == 1
+    line = f"service_at_location {SAL_FRIDGE} (services {FRIDGE}, Fridge, {HOTLINE}, Hotline)"
+    assert line in render(report)
 
 
 def test_rendered_report_names_records_but_no_contact_details():

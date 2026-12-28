@@ -15,7 +15,6 @@
     --color-secondary-border: #6b9495;
     --color-tertiary: #47133d;
     --color-tertiary-border: #a17193;
-    --color-highlight: #f7cf56;
     --color-highlight-alt: #a4cacb;
     --color-highlight-alt-light: #bcd8d8;
     --color-highlight-alt-border: #ebf3f3;
@@ -59,6 +58,7 @@
         color: var(--color-foreground);
         font-family: var(--font-body);
         letter-spacing: -0.5px;
+        overflow-wrap: break-word;
     }
 
     h1,
@@ -79,7 +79,8 @@
     /* Poppins Black (brand guide); balanced, so no word sits alone on the last line. */
     h1 {
         font-weight: 900;
-        font-size: 34px;
+        /* A little smaller under 347px so the longest words fit on one line. */
+        font-size: min(34px, 9.8vw);
         line-height: 1.1;
         text-wrap: balance;
     }
@@ -214,7 +215,7 @@
     letter-spacing: -0.5px;
     padding: 2px 28px 0 0;
     max-width: 260px;
-    /* A pin shared by several resources lists them all: scroll rather than run past the
+    /* A pin shared by several services lists them all: scroll rather than run past the
        map's edge. Fits on either side of a pin in the middle of the map (half the map, less
        the popup's padding, tip and offset). */
     max-height: calc(50cqh - 60px);
@@ -234,7 +235,7 @@
     color: var(--color-secondary);
 }
 
-/* Several resources at one address. role="list" keeps the list for Safari's VoiceOver. */
+/* Several services at one address. role="list" keeps the list for Safari's VoiceOver. */
 .popup-list > li + li {
     margin-top: 8px;
     padding-top: 8px;
