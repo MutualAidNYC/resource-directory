@@ -60,12 +60,6 @@ From `../dist` by default (`SITE_DATA_DIR` to change it). Missing files fail the
 
 The API docs page (`/api-docs`) is built from `../static_build/openapi.json` by `src/lib/openapi.ts`, not from `dist/`, so a branch's preview shows that branch's description. A response or parameter the page can't show fails the build.
 
-## Categories
-
-`src/lib/categories.ts` groups each service's categories by filter. Its tests are in `worker/` (`test/categories.test.ts`): run `npm test` there after changing it.
-
 ## Search
 
-`src/lib/search.ts` is shared with the API: `worker/` imports it, so a change here also changes the API's `search`. After changing it, run `npm test` in `worker/` too (`test/search.test.ts`).
-
-`noMatchHelp` in the same file (partial matches, "Did you mean…") is site-only; the API's `search` always means every word.
+`src/lib/search.ts` is shared with the API: `worker/` imports it, so a change here also changes the API's `search`. Only `noMatchHelp` is just for the site: when nothing matches every word, it suggests a spelling fix ("Did you mean…") and shows results that match some of the words. The API returns an empty list instead.
