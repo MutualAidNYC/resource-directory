@@ -25,13 +25,26 @@ const francoisOne = Francois_One({
     weight: '400',
 });
 
+/** The deployed site's address. Without it, Next.js would link the share image at localhost,
+ * so the image is left out. */
+const siteUrl = process.env.PRODUCTION_URL;
+
 export const metadata: Metadata = {
+    metadataBase: siteUrl ? new URL(siteUrl) : undefined,
     title: {
         default: `${site.owner.name} ${site.name}`,
         template: `%s | ${site.name}`,
     },
     description: site.description,
-    // TODO: add open graph metadata
+    // Next.js adds each page's own title and description, and copies it all to the Twitter tags.
+    // A page that sets `openGraph` replaces all of this, image included.
+    openGraph: {
+        type: 'website',
+        siteName: site.name,
+        images: siteUrl
+            ? { url: '/share-preview.png', width: 1200, height: 630, alt: site.shareImageAlt }
+            : undefined,
+    },
     // TODO: Site under development should not be in search results. Delete this line when
     // the site is in production at resources.mutualaid.nyc.
     robots: { index: false },
