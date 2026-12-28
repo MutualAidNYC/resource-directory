@@ -124,7 +124,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                     {service.description && (
                         <section>
                             <h2 className="mb-4">About this resource</h2>
-                            <p className="max-w-prose text-lg whitespace-pre-wrap">
+                            <p className="max-w-prose text-lg whitespace-pre-wrap wrap-anywhere">
                                 {service.description}
                             </p>
                         </section>

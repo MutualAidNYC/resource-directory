@@ -102,7 +102,7 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
                     {organization.description && (
                         <section>
                             <h2 className="mb-4">About this group</h2>
-                            <p className="max-w-prose text-lg whitespace-pre-wrap">
+                            <p className="max-w-prose text-lg whitespace-pre-wrap wrap-anywhere">
                                 {organization.description}
                             </p>
                         </section>
