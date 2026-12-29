@@ -20,6 +20,7 @@ What belongs to Mutual Aid NYC is in these places. Change them to run the direct
 |------|-------|
 | Names, copy, header, footer and social links, submit and suggest links, the data license, category filters, the map's starting view | `src/site.config.ts` |
 | Logo | `public/logo.png` (square) |
+| Share preview image | `public/share-preview.png` (1200×630), with its alt text in `src/site.config.ts`. Needs [`PRODUCTION_URL`](../README.md#frontend-settings) |
 | Category icons | `public/icons/need_categories/` (below) |
 | Search synonyms | `src/search-synonyms.json` (below) |
 | Colors | `@theme` in `src/app/globals.css`. Check new colors meet WCAG 2.2 AA contrast |

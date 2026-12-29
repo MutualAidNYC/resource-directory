@@ -35,6 +35,8 @@ export interface SiteConfig {
     /** Search-result descriptions: the home page's, and the services list's. */
     description: string;
     servicesDescription: string;
+    /** Describes `public/share-preview.png`, the image shown when someone shares a link. */
+    shareImageAlt: string;
     /** Where people submit a new service or a change. Leave out to hide its links. */
     submitUrl?: string;
     suggestUrl?: string;
@@ -71,8 +73,9 @@ export const site: SiteConfig = {
     tagline:
         'Find what you need. Share what you know.\nResources for New Yorkers, gathered by community members and maintained by volunteers.',
     description:
-        'Find food, housing, legal help, social services, and other community resources for New Yorkers. Free and low-cost, gathered by community members and maintained by volunteers.',
+        'Community-sourced information about free and low-cost resources for New Yorkers, including food, housing, legal help, social services, and more.',
     servicesDescription: 'Search community resources in New York, as a list or on a map.',
+    shareImageAlt: 'Mutual Aid NYC logo above the words “Community Resources Library”',
     submitUrl: 'https://mutualaid.nyc/submit-a-resource/',
     suggestUrl: 'https://mutualaid.nyc/suggest-a-change/',
     // The suggest form. The names after `prefill_` are the form's questions.

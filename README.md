@@ -227,6 +227,7 @@ Each list's parameters and limits are in `static_build/openapi.json`, shown on t
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `SITE_DATA_DIR` | `../dist` | The build's output folder, relative to `frontend/` |
+| `PRODUCTION_URL` | *(none)* | The deployed site's full address (`https://…`). Without it, share previews have no image |
 | `NEXT_PUBLIC_BASEMAP_STYLE_URL` | OpenFreeMap positron | The map's basemap style URL |
 
 `NEXT_PUBLIC_` variables are public. Put secrets only in the root `.env`.
