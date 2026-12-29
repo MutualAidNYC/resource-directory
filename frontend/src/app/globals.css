@@ -193,6 +193,12 @@
     container-type: size;
 }
 
+/* Inside the edge: the map's frame cuts off the usual focus ring. */
+.maplibregl-canvas:focus-visible {
+    outline: 4px solid var(--color-accent);
+    outline-offset: -4px;
+}
+
 /* Above the map's credits and buttons (z-index 2), so they don't cover the address. */
 .maplibregl-popup {
     z-index: 3;
