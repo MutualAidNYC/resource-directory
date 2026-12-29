@@ -77,7 +77,6 @@ def test_service_search_has_the_sites_search_fields():
 
     assert fridge["categories"] == ["Food", "Seniors"]  # not "-Not Listed": in no taxonomy
     assert fridge.keys() <= SEARCH_FIELDS
-    assert "latitude" not in fridge and "phone" not in fridge
 
 
 def test_search_fields_match_the_sites():

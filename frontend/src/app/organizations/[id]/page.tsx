@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getMapData, getOrganization, organizationIds, servicesOf } from '@/lib/data';
-import { externalHref, formatAddress } from '@/lib/format';
+import { getMapService, getOrganization, organizationIds, servicesOf } from '@/lib/data';
+import { externalHref } from '@/lib/format';
 import { ServiceCard } from '@/components/services/ServiceCard';
 import { MapAside } from '@/components/map/MapAside';
 import type { MapLocation } from '@/components/map/MapView';
@@ -34,14 +34,6 @@ export async function generateMetadata({ params }: OrganizationDetailPageProps):
     };
 }
 
-/** A service's first address, for its card (the build keeps link order). */
-function firstAddress(service: ReturnType<typeof servicesOf>[number]): string | undefined {
-    const address = service.service_at_locations
-        ?.flatMap((sal) => sal.location?.addresses ?? [])
-        .find((a) => formatAddress(a));
-    return address ? formatAddress(address) : undefined;
-}
-
 /**
  * Organization detail page: a full-width head (name, contact information with the
  * organization's own address, a form to suggest a change), then "About this group" and its
@@ -55,17 +47,15 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
 
     const relatedServices = servicesOf(id);
 
-    // Pins: the organization's services that have one on the main map.
-    const serviceIds = new Set(relatedServices.map((s) => s.id));
-    let mapLocations: MapLocation[] = getMapData()
-        .services.filter((s) => serviceIds.has(s.id) && s.latitude && s.longitude)
-        .map((s) => ({
+    // Pins: every location of the organization's services, as on the main map.
+    let mapLocations: MapLocation[] = relatedServices.flatMap((s) =>
+        (getMapService(s.id)?.pins ?? []).map((pin) => ({
+            ...pin,
             id: s.id,
             name: s.name,
-            latitude: s.latitude!,
-            longitude: s.longitude!,
             href: `/services/${s.id}`,
-        }));
+        })),
+    );
 
     // Fallback: if none of its services has a pin, pin the organization's own locations.
     if (mapLocations.length === 0 && organization.locations?.length) {
@@ -120,7 +110,7 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
                                             name={service.name}
                                             description={service.description}
                                             url={service.url}
-                                            address={firstAddress(service)}
+                                            addresses={getMapService(service.id)?.addresses}
                                             phones={service.phones?.map((phone) => phone.number)}
                                             assuredDate={service.assured_date}
                                         />

@@ -10,7 +10,7 @@ Writes three things into the output folder (dist/ unless --out is given):
 - api/: the HSDS files the API serves (static_build/files.py). Deleted and
   rewritten every build.
 - site-data/map.json: what the site needs besides the HSDS download: each
-  service's map pin, organization name and service areas, and the area filter's
+  service's search fields and service areas, and the area filter's
   list (application_layer/map.py). The site reads it when it builds.
 - worker-data/data.json: the lists, filters and search fields the API's list
   routes serve (worker/; static_build/worker_data.py). Built into their code.

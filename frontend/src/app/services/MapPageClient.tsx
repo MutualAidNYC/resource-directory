@@ -28,7 +28,7 @@ const KEYS = ['q', 'address', 'sort', 'view', 'page', 'per'] as const;
 const MULTI = ['category', 'community', 'area'] as const;
 type State = Record<(typeof KEYS)[number], string> & Record<(typeof MULTI)[number], string[]>;
 
-// The Address filter's options. "Has an address" means a pin, the same test as the map.
+// The Address filter's options.
 const HAS_ADDRESS = 'Has an address';
 const NO_ADDRESS = 'No address listed';
 
@@ -40,8 +40,8 @@ const SORTS = {
 };
 type Sort = keyof typeof SORTS;
 
-/** Has a pin on the map. The Address filter, the map and "View on map" all use this. */
-const hasPin = (s: MapService) => s.latitude != null && s.longitude != null;
+/** Has a pin on the map. An address without coordinates has none. */
+const hasPin = (s: MapService) => s.pins.length > 0;
 
 const urlFor = (state: State) => {
     const params = new URLSearchParams();
@@ -189,7 +189,8 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
                     (!state.area.length ||
                         service.service_areas.some((a) => state.area.includes(a))) &&
                     (!state.address ||
-                        state.address === (hasPin(service) ? HAS_ADDRESS : NO_ADDRESS)),
+                        state.address ===
+                            (service.addresses.length > 0 ? HAS_ADDRESS : NO_ADDRESS)),
             ),
         [services, state.category, state.community, state.area, state.address],
     );
@@ -233,23 +234,25 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
         return byName.sort((a, b) => (b.assured_date ?? '').localeCompare(a.assured_date ?? ''));
     }, [services, filteredServices, sort]);
 
-    // Pins for the map. Services at one address share a pin; its popup lists them all.
+    // One pin per location. Services at one address share a pin; its popup lists them all.
     const mapLocations = useMemo(
         () =>
-            filteredServices.filter(hasPin).map((s) => ({
-                id: s.id,
-                name: s.name,
-                latitude: s.latitude!,
-                longitude: s.longitude!,
-                orgName: s.organization_name,
-                href: `/services/${s.id}`,
-            })),
+            filteredServices.flatMap((s) =>
+                s.pins.map((pin) => ({
+                    ...pin,
+                    id: s.id,
+                    name: s.name,
+                    orgName: s.organization_name,
+                    href: `/services/${s.id}`,
+                })),
+            ),
         [filteredServices],
     );
 
     const isMap = state.view === 'map';
     const total = filteredServices.length;
-    const unmapped = total - mapLocations.length;
+    const mapped = filteredServices.filter(hasPin).length;
+    const unmapped = total - mapped;
     // The list is paged; the map shows every result.
     const { shown, page, pageCount, range, perPage } = paginate(
         sortedServices,
@@ -573,9 +576,9 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
                     {isMap ? (
                         <>
                             <p ref={mapNoteRef} tabIndex={-1} className="mb-3">
-                                Map showing {resources(mapLocations.length)}.
+                                Map showing {resources(mapped)}.
                                 {unmapped > 0 &&
-                                    ` ${unmapped.toLocaleString()} ${unmapped === 1 ? 'other has' : 'others have'} no address listed.`}
+                                    ` ${unmapped.toLocaleString()} ${unmapped === 1 ? 'other has' : 'others have'} no address to map.`}
                             </p>
                             <div className={`h-[520px] md:h-[620px] ${FRAME}`}>
                                 <MapContainer
@@ -593,8 +596,12 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
                                 onViewOnMap={(id) => {
                                     update({ view: 'map' });
                                     setHighlightedId(id);
-                                    // The button is gone with the list: focus (and scroll) to the map's note.
-                                    requestAnimationFrame(() => mapNoteRef.current?.focus());
+                                    // The button is gone with the list: focus the map's note, and scroll
+                                    // to it so the whole map shows.
+                                    requestAnimationFrame(() => {
+                                        mapNoteRef.current?.focus();
+                                        mapNoteRef.current?.scrollIntoView();
+                                    });
                                 }}
                             />
                             <Pagination
@@ -667,7 +674,7 @@ export function ResourceGrid({ services, onViewOnMap }: ResourceGridProps) {
                         name={service.name}
                         description={service.description}
                         url={service.url}
-                        address={service.address}
+                        addresses={service.addresses}
                         organizationName={service.organization_name}
                         tags={service.tags}
                         assuredDate={service.assured_date}

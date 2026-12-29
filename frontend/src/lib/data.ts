@@ -5,7 +5,7 @@
  *
  * Two files, both written by `python build_dataset.py` (repo root):
  * - api/download.json: every published HSDS record (organizations, services, categories…)
- * - site-data/map.json: the site's own data (map pins, search fields, areas)
+ * - site-data/map.json: the site's own data (search fields, areas)
  *
  * They're read from the build's output folder, `SITE_DATA_DIR` (default `../dist`).
  * Missing files fail the site build, so it never quietly builds from the wrong data.
@@ -15,6 +15,7 @@ import path from 'node:path';
 import { site } from '@/site.config';
 import { addCategories } from './categories';
 import { compareNames } from './format';
+import { addLocations } from './locations';
 import type {
     Download,
     MapData,
@@ -64,6 +65,7 @@ function siteData(): SiteData {
         const servicesById = new Map(download.services.map((s) => [s.id, s]));
         for (const s of map.services) s.assured_date = servicesById.get(s.id)?.assured_date;
         addCategories(map, download, site.categories);
+        addLocations(map, download.services);
         // The list and its sort rely on name order, which an older build's data may not have.
         map.services.sort((a, b) => compareNames(a.name, b.name));
         cached = {
@@ -82,7 +84,7 @@ export function getMapData(): MapData {
     return siteData().map;
 }
 
-/** One service's map entry: its categories, pin and search fields. */
+/** One service's map entry: its categories, addresses, pins and search fields. */
 export function getMapService(id: string): MapService | undefined {
     return siteData().mapById.get(id);
 }

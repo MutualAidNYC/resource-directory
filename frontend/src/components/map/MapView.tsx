@@ -14,6 +14,7 @@ maplibregl.setWorkerUrl(
 
 /** One pin. Every map on the site passes these (via MapContainer). */
 export interface MapLocation {
+    /** What `highlightedId` matches: a service's pins all have its id. */
     id: string;
     /** The popup's title (the link, when there's an `href`). */
     name: string;
@@ -21,13 +22,17 @@ export interface MapLocation {
     longitude: number;
     /** The popup's second line: the service's organization. */
     orgName?: string;
+    /** The popup's third line: this pin's location name. */
+    place?: string;
+    /** The popup's last line: this pin's address. */
+    address?: string;
     /** The popup links here; no link without it. */
     href?: string;
 }
 
 interface MapViewProps {
     locations: MapLocation[];
-    /** ID of the currently highlighted service (e.g. from card hover). */
+    /** The service whose pins are highlighted ("View on map"). */
     highlightedId?: string | null;
     /**
      * Add MapLibre's "Show my location on the map" button (the /services map only). The
@@ -42,7 +47,7 @@ interface MapViewProps {
     onUseList?: () => void;
 }
 
-/** Past this zoom pins never cluster, so "View on map" zooms beyond it to show its pin. */
+/** Past this zoom pins never cluster, so "View on map" zooms beyond it to show a single pin. */
 const CLUSTER_MAX_ZOOM = 14;
 
 /**
@@ -91,58 +96,62 @@ function toGeoJSON(locations: MapLocation[]): GeoJSON.FeatureCollection {
             properties: {
                 name: loc.name,
                 orgName: loc.orgName ?? '',
+                place: loc.place ?? '',
+                address: loc.address ?? '',
                 href: loc.href ?? '',
             },
         })),
     };
 }
 
-/** One service in a popup: its title (a link when there's an href) and its organization. */
-function popupEntry(props: { name: string; orgName: string; href: string }): string {
+/** A pin's properties, as toGeoJSON sets them. */
+interface PinProperties {
+    name: string;
+    orgName: string;
+    place: string;
+    address: string;
+    href: string;
+}
+
+/** One service in a popup: its title (a link when there's an href), organization, location name and address. */
+function popupEntry(props: PinProperties): string {
     const name = escapeHtml(props.name);
     const title = props.href
         ? `<a href="${escapeHtml(props.href)}" class="popup-title ${TITLE_LINK}">${name}</a>`
         : `<p class="popup-title text-tertiary">${name}</p>`;
     const org = props.orgName ? `<p class="popup-org">${escapeHtml(props.orgName)}</p>` : '';
-    return title + org;
+    const place = props.place ? `<p>${escapeHtml(props.place)}</p>` : '';
+    const address = props.address ? `<p>${escapeHtml(props.address)}</p>` : '';
+    return title + org + place + address;
 }
 
 /** Zoom the map to show every location. */
-function fitToLocations(map: maplibregl.Map, locations: MapLocation[]) {
+function fitToLocations(
+    map: maplibregl.Map,
+    locations: MapLocation[],
+    options: maplibregl.FitBoundsOptions = { maxZoom: 14 },
+) {
     if (locations.length === 0) return;
     const bounds = new maplibregl.LngLatBounds();
     locations.forEach((loc) => bounds.extend([loc.longitude, loc.latitude]));
-    map.fitBounds(bounds, { padding: 50, maxZoom: 14 });
+    // More at the bottom, so the attribution doesn't cover a pin on the small maps.
+    const padding = { top: 50, left: 50, right: 50, bottom: 85 };
+    map.fitBounds(bounds, { padding, ...options });
 }
 
 /**
- * Highlight a pin and zoom past the clusters to it. False (and no highlight) when there's
- * no id or its pin isn't among the locations.
+ * Highlight a service's pins and zoom to fit them (past the clusters, for one pin). False
+ * (and no highlight) when there's no id or its pins aren't among the locations.
  */
 function showHighlight(
     map: maplibregl.Map,
     id: string | null | undefined,
     locations: MapLocation[],
 ) {
-    const loc = id ? locations.find((l) => l.id === id) : undefined;
-    (map.getSource('pin-highlight') as maplibregl.GeoJSONSource).setData({
-        type: 'FeatureCollection',
-        features: loc
-            ? [
-                  {
-                      type: 'Feature',
-                      geometry: { type: 'Point', coordinates: [loc.longitude, loc.latitude] },
-                      properties: {},
-                  },
-              ]
-            : [],
-    });
-    if (!loc) return false;
-    map.flyTo({
-        center: [loc.longitude, loc.latitude],
-        zoom: Math.max(map.getZoom(), CLUSTER_MAX_ZOOM + 1.5),
-        duration: 800,
-    });
+    const pins = id ? locations.filter((l) => l.id === id) : [];
+    (map.getSource('pin-highlight') as maplibregl.GeoJSONSource).setData(toGeoJSON(pins));
+    if (pins.length === 0) return false;
+    fitToLocations(map, pins, { maxZoom: CLUSTER_MAX_ZOOM + 1.5, duration: 800 });
     return true;
 }
 
@@ -260,6 +269,9 @@ export default function MapView({
             map.on('click', 'clusters', async (e) => {
                 const feature = e.features?.[0];
                 if (!feature) return;
+                // A highlighted pin can sit on a cluster: its popup opens instead.
+                if (map.queryRenderedFeatures(e.point, { layers: ['pin-highlight-layer'] }).length)
+                    return;
                 const source = map.getSource('pins') as maplibregl.GeoJSONSource;
                 const zoom = await source.getClusterExpansionZoom(feature.properties.cluster_id);
                 map.easeTo({
@@ -270,8 +282,8 @@ export default function MapView({
 
             // Several services can share an address, so one pin may hide others: the popup
             // lists every pin under the click. A GeoJSON source can return a pin twice (once
-            // per tile), so drop repeats.
-            map.on('click', 'pins-layer', (e) => {
+            // per tile), and a highlighted pin is in both layers, so drop repeats.
+            map.on('click', ['pins-layer', 'pin-highlight-layer'], (e) => {
                 const feature = e.features?.[0];
                 if (!feature) return;
                 const coords = (feature.geometry as GeoJSON.Point).coordinates.slice() as [
@@ -279,11 +291,7 @@ export default function MapView({
                     number,
                 ];
                 const entries = [
-                    ...new Set(
-                        e.features!.map((f) =>
-                            popupEntry(f.properties as Parameters<typeof popupEntry>[0]),
-                        ),
-                    ),
+                    ...new Set(e.features!.map((f) => popupEntry(f.properties as PinProperties))),
                 ];
                 const html =
                     entries.length === 1
@@ -297,16 +305,16 @@ export default function MapView({
                     .addTo(map);
             });
 
-            for (const layer of ['pins-layer', 'clusters']) {
-                map.on('mouseenter', layer, () => {
-                    map.getCanvas().style.cursor = 'pointer';
-                });
-                map.on('mouseleave', layer, () => {
-                    map.getCanvas().style.cursor = '';
-                });
-            }
+            // One listener for all three: they overlap, and leaving one can still be on another.
+            const clickable = ['pins-layer', 'clusters', 'pin-highlight-layer'];
+            map.on('mouseenter', clickable, () => {
+                map.getCanvas().style.cursor = 'pointer';
+            });
+            map.on('mouseleave', clickable, () => {
+                map.getCanvas().style.cursor = '';
+            });
 
-            // Opened from "View on map": go to that pin; otherwise show them all.
+            // Opened from "View on map": go to its pins; otherwise show them all.
             if (!showHighlight(map, highlightedIdRef.current, locationsRef.current)) {
                 fitToLocations(map, locationsRef.current);
             }
@@ -320,7 +328,7 @@ export default function MapView({
     }, [canRender, showLocateButton]);
 
     // New pins (search or filters): swap the data and zoom to fit (or to the highlighted
-    // pin), keeping the map.
+    // pins), keeping the map.
     useEffect(() => {
         locationsRef.current = locations;
         const map = mapRef.current;

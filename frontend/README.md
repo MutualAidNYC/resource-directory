@@ -54,8 +54,8 @@ The form's site must allow embedding. The frame's height is set in `src/componen
 
 | File | What the site uses it for |
 |------|---------------------------|
-| `api/download.json` | Every published service and organization: detail pages, organization addresses, the organizations list, categories, last-checked dates |
-| `site-data/map.json` | Map pins, search fields, service areas (site-only, not HSDS) |
+| `api/download.json` | Every published service and organization: detail pages, addresses and map pins, the organizations list, categories, last-checked dates |
+| `site-data/map.json` | Search fields, service areas (site-only, not HSDS) |
 
 From `../dist` by default (`SITE_DATA_DIR` to change it). Missing files fail the build.
 
