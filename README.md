@@ -152,7 +152,7 @@ GitHub Actions runs these checks on every pull request and on pushes to `main` (
 `python build_dataset.py` writes:
 
 - `dist/api/`: the API's static files (one per record, the full download, the OpenAPI description).
-- `dist/site-data/map.json`: the site's own data read when the site builds: map pins, search fields, service areas.
+- `dist/site-data/map.json`: the site's own data read when the site builds: search fields, service areas.
 - `dist/worker-data/data.json`: the lists, filters and search fields the API's code serves. Built into that code.
 
 The deploy also publishes all three as `/build-data.tar.gz`, for previews and [step 4](#4-get-the-data).
@@ -249,7 +249,7 @@ The site reads `dist/api/download.json` and `dist/site-data/map.json`. From the 
 
 ### Map pins are missing
 
-On the Resources map, a service gets a pin from its first location with coordinates, found through `service_at_location`; its own page pins each of them. There is no fallback.
+A service gets a pin for each of its locations with coordinates, found through `service_at_location`. There is no fallback.
 
 - **The location has no coordinates.** Add `latitude` and `longitude` to the location in Airtable. The build report lists locations with an address but no coordinates.
 - **The service has no location.** Link it to a location through `service_at_location`.

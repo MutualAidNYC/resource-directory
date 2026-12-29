@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getMapService, getOrganization, getService, serviceIds } from '@/lib/data';
 import { externalHref, formatDate } from '@/lib/format';
+import { locationsOf } from '@/lib/locations';
 import { MapAside } from '@/components/map/MapAside';
 import type { MapLocation } from '@/components/map/MapView';
 import { ContactList } from '@/components/ui/ContactList';
@@ -49,7 +50,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
     const service = getService(id);
     if (!service) notFound();
 
-    const { tags = [], service_areas: areas = [] } = getMapService(id) ?? {};
+    const { tags = [], service_areas: areas = [], pins = [] } = getMapService(id) ?? {};
     const categories = site.categories
         .map((c) => ({ ...c, tags: tags.filter((t) => t.param === c.param) }))
         .filter((c) => c.tags.length > 0);
@@ -59,23 +60,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
         ? getOrganization(service.organization_id)
         : undefined;
 
-    // Every location in link order (the build leaves out service_at_locations that
-    // link no location), for the addresses and a pin for each with coordinates.
-    const locations = (service.service_at_locations ?? []).flatMap((sal) =>
-        sal.location ? [sal.location] : [],
-    );
-    const pins: MapLocation[] = locations.flatMap((loc) =>
-        loc.latitude && loc.longitude
-            ? [
-                  {
-                      id: loc.id,
-                      name: loc.name || service.name,
-                      latitude: loc.latitude,
-                      longitude: loc.longitude,
-                  },
-              ]
-            : [],
-    );
+    const mapLocations: MapLocation[] = pins.map((pin) => ({ ...pin, id, name: service.name }));
 
     return (
         <div className={`${PAGE} pt-10 pb-16`}>
@@ -103,7 +88,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                 website={externalHref(service.url)}
                 phones={(service.phones ?? []).map((phone) => phone.number)}
                 email={service.email}
-                locations={locations}
+                locations={locationsOf(service)}
             />
 
             {checked && (
@@ -118,7 +103,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
             <SuggestChange organization={organization?.name} service={service.name} />
 
             <div
-                className={`mt-10 grid gap-10 ${pins.length > 0 ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-12' : ''}`}
+                className={`mt-10 grid gap-10 ${mapLocations.length > 0 ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-12' : ''}`}
             >
                 <div className="space-y-10">
                     {service.description && (
@@ -153,7 +138,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                     <BackLink list="/services">Back to resources</BackLink>
                 </div>
 
-                {pins.length > 0 && <MapAside locations={pins} />}
+                {mapLocations.length > 0 && <MapAside locations={mapLocations} />}
             </div>
         </div>
     );

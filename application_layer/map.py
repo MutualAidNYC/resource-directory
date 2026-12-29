@@ -1,10 +1,10 @@
 """The site's own data: every published service for the map and search, plus the areas.
 
 Site-only, not HSDS and not part of the API: the build writes it to
-site-data/map.json (build_dataset.py). Categories aren't here: the site reads them from
-the services' `attributes` in the full download. Coordinates come only from locations
-linked through service_at_location; a service with none gets no pin (never its
-organization's address).
+site-data/map.json (build_dataset.py). Categories and pins aren't here: the site reads
+them from the services' `attributes` and `service_at_locations` in the full download.
+Addresses come only from locations linked through service_at_location, never from the
+service's organization.
 """
 
 from __future__ import annotations
@@ -29,10 +29,7 @@ class MapService(BaseModel):
     name: str
     description: str | None = None
     address: str | None = None
-    phone: str | None = None
     url: str | None = None
-    latitude: float | None = None
-    longitude: float | None = None
     organization_name: str | None = None
     service_areas: list[str] = []
 
@@ -78,38 +75,27 @@ def _map_service(
     area_order: AreaOrder,
 ) -> MapService:
     places = [place for _, place in records.service_places(dataset, service)]
-    pin = _first_with_coordinates(places)
-    phone = next((p.number for p in dataset.phones.get_bulk(service.phones or [])), None)
     organization = published.organization_for(service)
     names = [str(areas[a].name) for a in service.service_areas or [] if a in areas]
     return MapService(
         id=hsds_id("services", service.id),
         name=service.name,
         description=service.description,
-        address=_address(dataset, pin) if pin else None,
-        phone=phone,
+        address=_addresses(dataset, places),
         url=service.url,
-        latitude=pin.latitude if pin else None,
-        longitude=pin.longitude if pin else None,
         organization_name=organization.name if organization else None,
         service_areas=sorted(names, key=area_order),
     )
 
 
-def _first_with_coordinates(places: list[LocationResponse]) -> LocationResponse | None:
-    """The location the pin goes on."""
-    for place in places:
-        if place.has_coordinates:
-            return place
-    return None
-
-
-def _address(dataset: Dataset, place: LocationResponse) -> str | None:
-    """The place's first address as one line. No address record means no address."""
-    found = dataset.addresses.get_bulk(place.addresses or [])
-    if not found:
-        return None
-    return format_address(found[0].model_dump()) or None
+def _addresses(dataset: Dataset, places: list[LocationResponse]) -> str | None:
+    """Every address of the places, each once. No address record means no address."""
+    lines = [
+        format_address(address.model_dump())
+        for place in places
+        for address in dataset.addresses.get_bulk(place.addresses or [])
+    ]
+    return "; ".join(dict.fromkeys(filter(None, lines))) or None
 
 
 def format_address(fields: dict[str, Any]) -> str:

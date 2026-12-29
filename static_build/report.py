@@ -27,7 +27,7 @@ class PartialLocation:
     """A published service's location missing coordinates, an address, or both.
 
     Every location should have both: without coordinates there's no map pin,
-    and the map shows an address only with its pin.
+    and without an address the site's Address filter doesn't count it.
     """
 
     service: str  # service record id

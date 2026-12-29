@@ -1,6 +1,7 @@
 import { ExternalLink, WebsiteLink } from '@/components/ui/ExternalLink';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { formatAddress } from '@/lib/format';
+import { placeName } from '@/lib/locations';
 import { BRAND_LABEL } from '@/lib/styles';
 import type { Location } from '@/lib/types';
 
@@ -11,7 +12,7 @@ interface ContactListProps {
     website?: string;
     phones: string[];
     email?: string;
-    /** Each location's addresses are listed, in this order. */
+    /** Each location's addresses are listed once, in this order. */
     locations: Location[];
 }
 
@@ -20,11 +21,18 @@ interface ContactListProps {
  * entries between two lines. Information, not buttons; nothing when there's none.
  */
 export function ContactList({ name, website, phones, email, locations }: ContactListProps) {
-    const addresses = locations.flatMap((loc) =>
-        (loc.addresses ?? [])
-            .map((address) => ({ id: address.id, name: loc.name, text: formatAddress(address) }))
-            .filter((address) => address.text),
-    );
+    const addresses = locations
+        .flatMap((loc) =>
+            (loc.addresses ?? [])
+                .map((address) => ({
+                    id: address.id,
+                    name: loc.name,
+                    place: placeName(loc.name, formatAddress(address)),
+                    text: formatAddress(address),
+                }))
+                .filter((address) => address.text),
+        )
+        .filter((address, i, all) => all.findIndex((a) => a.id === address.id) === i);
     if (!website && phones.length === 0 && !email && addresses.length === 0) return null;
 
     return (
@@ -58,13 +66,7 @@ export function ContactList({ name, website, phones, email, locations }: Contact
                 <Entry label="Address">
                     {addresses.map((address) => (
                         <div key={address.id} className="mt-3 first:mt-0">
-                            {/* Many locations are named after their street: don't display it twice. */}
-                            {address.name &&
-                                !address.text
-                                    .toLowerCase()
-                                    .startsWith(address.name.toLowerCase()) && (
-                                    <p>{address.name}</p>
-                                )}
+                            {address.place && <p>{address.place}</p>}
                             <address className="not-italic">{address.text}</address>
                             <ExternalLink
                                 href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address.text)}`}

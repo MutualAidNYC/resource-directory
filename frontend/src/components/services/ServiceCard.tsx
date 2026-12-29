@@ -12,7 +12,8 @@ interface ServiceCardProps {
     name: string;
     description?: string;
     url?: string;
-    address?: string;
+    /** Every location's address. */
+    addresses?: string[];
     /** The organization line; left out on organization pages, which already name it. */
     organizationName?: string;
     /** Phone numbers: organization pages only (the services list leaves them for the detail page). */
@@ -33,7 +34,7 @@ export function ServiceCard({
     name,
     description,
     url,
-    address,
+    addresses = [],
     organizationName,
     phones = [],
     tags = [],
@@ -73,15 +74,19 @@ export function ServiceCard({
                 </p>
             )}
 
-            {address && (
-                <p className="mt-3 flex items-start gap-2 text-secondary">
-                    <Icon
-                        name="pin"
-                        label="address"
-                        className="w-[18px] h-[18px] mt-0.5 shrink-0"
-                    />
-                    <span>{address}</span>
-                </p>
+            {addresses.length > 0 && (
+                <div className="mt-3 flex flex-col gap-2 text-secondary">
+                    {addresses.map((address) => (
+                        <p key={address} className="flex items-start gap-2">
+                            <Icon
+                                name="pin"
+                                label="address"
+                                className="w-[18px] h-[18px] mt-0.5 shrink-0"
+                            />
+                            <span>{address}</span>
+                        </p>
+                    ))}
+                </div>
             )}
 
             {(website || phones.length > 0) && (

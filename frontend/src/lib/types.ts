@@ -116,25 +116,35 @@ export interface Tag {
     name: string;
 }
 
+/** A pin on the map: one of a service's locations. */
+export interface Pin {
+    /** The location's name, when the address doesn't already say it. */
+    place?: string;
+    address?: string;
+    latitude: number;
+    longitude: number;
+}
+
 /**
- * The site's own data (site-data/map.json, application_layer/map.py), not HSDS:
- * one entry per published service for the map, search and category tags. The fields
- * marked + aren't in map.json: data.ts and categories.ts add them from download.json.
+ * One entry per published service, for the map, search and category tags. The site's own
+ * data, not HSDS: it starts as site-data/map.json (application_layer/map.py), and when the
+ * site builds, data.ts fills in the fields marked + from download.json.
  */
 export interface MapService {
     id: string;
     name: string;
     description?: string;
-    /** The pin's address; only set with a pin. */
+    /** Every address as one text, for search. To show them, use `addresses`. */
     address?: string;
-    phone?: string;
     url?: string;
     /** + Its taxonomy terms' names, whatever their taxonomy: what search looks in. */
     categories: string[];
     /** + The ones with a filter, in the filters' order, then A to Z. */
     tags: Tag[];
-    latitude?: number;
-    longitude?: number;
+    /** + Every location's addresses, one line each. */
+    addresses: string[];
+    /** + One for each location with coordinates. */
+    pins: Pin[];
     organization_name?: string;
     /** Who the service is for, not where it is. */
     service_areas: string[];
