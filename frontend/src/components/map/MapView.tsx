@@ -93,28 +93,13 @@ function toGeoJSON(locations: MapLocation[]): GeoJSON.FeatureCollection {
                 type: 'Point' as const,
                 coordinates: [loc.longitude, loc.latitude],
             },
-            properties: {
-                name: loc.name,
-                orgName: loc.orgName ?? '',
-                place: loc.place ?? '',
-                address: loc.address ?? '',
-                href: loc.href ?? '',
-            },
+            properties: loc,
         })),
     };
 }
 
-/** A pin's properties, as toGeoJSON sets them. */
-interface PinProperties {
-    name: string;
-    orgName: string;
-    place: string;
-    address: string;
-    href: string;
-}
-
 /** One service in a popup: its title (a link when there's an href), organization, location name and address. */
-function popupEntry(props: PinProperties): string {
+function popupEntry(props: MapLocation): string {
     const name = escapeHtml(props.name);
     const title = props.href
         ? `<a href="${escapeHtml(props.href)}" class="popup-title ${TITLE_LINK}">${name}</a>`
@@ -140,19 +125,86 @@ function fitToLocations(
 }
 
 /**
- * Highlight a service's pins and zoom to fit them (past the clusters, for one pin). False
- * (and no highlight) when there's no id or its pins aren't among the locations.
+ * Highlight a service's pins and zoom to fit them (past the clusters, for one pin). With no
+ * id, or none of its pins among the locations, zoom to show every location.
  */
-function showHighlight(
-    map: maplibregl.Map,
-    id: string | null | undefined,
-    locations: MapLocation[],
-) {
-    const pins = id ? locations.filter((l) => l.id === id) : [];
+function showPins(map: maplibregl.Map, id: string | null | undefined, locations: MapLocation[]) {
+    const pins = locations.filter((l) => l.id === id);
     (map.getSource('pin-highlight') as maplibregl.GeoJSONSource).setData(toGeoJSON(pins));
-    if (pins.length === 0) return false;
-    fitToLocations(map, pins, { maxZoom: CLUSTER_MAX_ZOOM + 1.5, duration: 800 });
-    return true;
+    if (pins.length === 0) fitToLocations(map, locations);
+    else fitToLocations(map, pins, { maxZoom: CLUSTER_MAX_ZOOM + 1.5, duration: 800 });
+}
+
+/**
+ * Keyboard and screen reader access to the pins, which are only drawn on the canvas: an
+ * invisible button over each pin and cluster on screen. They're one Tab stop, with arrow keys
+ * between them, west to east. Pressing one clicks the map there, so the layers' click handlers
+ * do the rest. The mouse goes through them to the canvas.
+ */
+function addPinButtons(map: maplibregl.Map, layers: string[]) {
+    let markers: maplibregl.Marker[] = [];
+
+    // Idle: the map has stopped moving and its pins are drawn.
+    map.on('idle', () => {
+        const spots: { at: maplibregl.Point; labels: Set<string> }[] = [];
+        for (const { geometry, properties } of map.queryRenderedFeatures({ layers })) {
+            const at = map.project((geometry as GeoJSON.Point).coordinates as [number, number]);
+            const label = properties.point_count
+                ? `${properties.point_count} locations, zoom in`
+                : [properties.name, properties.place, properties.address]
+                      .filter(Boolean)
+                      .join(', ');
+            // Pins at one address share a button, as they share a popup.
+            const spot = spots.find((s) => s.at.dist(at) < 2);
+            if (spot) spot.labels.add(label);
+            else spots.push({ at, labels: new Set([label]) });
+        }
+        spots.sort((a, b) => a.at.x - b.at.x);
+
+        const focused = markers.find((m) => m.getElement() === document.activeElement);
+        markers.forEach((m) => m.remove());
+        const buttons = spots.map(({ labels }, i) => {
+            const button = document.createElement('button');
+            button.className = 'pointer-events-none w-8 h-8 rounded-full';
+            button.ariaLabel = [...labels].join('; ');
+            button.tabIndex = -1;
+            button.onclick = (e) => {
+                e.stopPropagation(); // the map would read this as a second click
+                const { left, top, width, height } = button.getBoundingClientRect();
+                const center = { clientX: left + width / 2, clientY: top + height / 2 };
+                map.fire(
+                    new maplibregl.MapMouseEvent('click', map, new MouseEvent('click', center)),
+                );
+            };
+            button.onkeydown = (e) => {
+                const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+                // Alt or Cmd with an arrow is the browser's Back and Forward.
+                if (!step || e.altKey || e.ctrlKey || e.metaKey) return;
+                e.preventDefault();
+                e.stopPropagation(); // the map would pan
+                const next = buttons[i + step];
+                if (!next) return;
+                button.tabIndex = -1;
+                next.tabIndex = 0;
+                next.focus();
+            };
+            return button;
+        });
+        markers = spots.map(({ at }, i) =>
+            new maplibregl.Marker({ element: buttons[i] }).setLngLat(map.unproject(at)).addTo(map),
+        );
+        if (buttons.length === 0) {
+            if (focused) map.getCanvas().focus();
+            return;
+        }
+
+        // Keep the focus where it was: on the same pin, or the nearest when a cluster opened.
+        const from = focused && map.project(focused.getLngLat());
+        const distances = spots.map((s) => (from ? s.at.dist(from) : 0));
+        const current = buttons[distances.indexOf(Math.min(...distances))];
+        current.tabIndex = 0;
+        if (focused) current.focus();
+    });
 }
 
 /**
@@ -179,14 +231,17 @@ export default function MapView({
 
     // Initialize map once; pin changes go through setData below, not a new map.
     useEffect(() => {
-        if (!canRender || !mapContainer.current || mapRef.current) return;
+        if (!canRender || !mapContainer.current) return;
 
         const map = new maplibregl.Map({
             container: mapContainer.current,
             style: BASEMAP_STYLE_URL,
             center: site.map.center,
             zoom: site.map.zoom,
-            locale: { 'GeolocateControl.FindMyLocation': 'Show my location on the map' },
+            locale: {
+                'GeolocateControl.FindMyLocation': 'Show my location on the map',
+                'Map.Title': 'Map. Tab to its pins, then use the arrow keys to move between them.',
+            },
         });
 
         map.addControl(new maplibregl.NavigationControl(), 'top-right');
@@ -196,13 +251,9 @@ export default function MapView({
 
         // An error before the style is parsed means the style itself failed. Tile and sprite
         // errors come after, and the map still works without them.
-        let styleParsed = false;
-        map.once('styledata', () => {
-            styleParsed = true;
-        });
-        map.on('error', () => {
-            if (!styleParsed) setStyleFailed(true);
-        });
+        const onStyleError = () => setStyleFailed(true);
+        map.on('error', onStyleError);
+        map.once('styledata', () => map.off('error', onStyleError));
 
         map.on('load', () => {
             map.addSource('pins', {
@@ -249,10 +300,7 @@ export default function MapView({
                 },
             });
             // Brand yellow, with a teal edge so it shows on the basemap.
-            map.addSource('pin-highlight', {
-                type: 'geojson',
-                data: { type: 'FeatureCollection', features: [] },
-            });
+            map.addSource('pin-highlight', { type: 'geojson', data: toGeoJSON([]) });
             map.addLayer({
                 id: 'pin-highlight-layer',
                 type: 'circle',
@@ -286,12 +334,9 @@ export default function MapView({
             map.on('click', ['pins-layer', 'pin-highlight-layer'], (e) => {
                 const feature = e.features?.[0];
                 if (!feature) return;
-                const coords = (feature.geometry as GeoJSON.Point).coordinates.slice() as [
-                    number,
-                    number,
-                ];
+                const coords = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
                 const entries = [
-                    ...new Set(e.features!.map((f) => popupEntry(f.properties as PinProperties))),
+                    ...new Set(e.features!.map((f) => popupEntry(f.properties as MapLocation))),
                 ];
                 const html =
                     entries.length === 1
@@ -299,10 +344,17 @@ export default function MapView({
                         : `<ul role="list" class="popup-list">${entries.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 
                 popupRef.current?.remove();
+                const opener = document.activeElement as HTMLElement; // the popup takes the focus
                 popupRef.current = new maplibregl.Popup({ offset: 10 })
                     .setLngLat(coords)
                     .setHTML(`<div class="popup-content">${html}</div>`)
                     .addTo(map);
+                popupRef.current.on('close', () => {
+                    if (document.activeElement !== document.body) return;
+                    // The pin's button is replaced whenever the map redraws.
+                    const target = opener.isConnected ? opener : map.getCanvas();
+                    target.focus({ preventScroll: true });
+                });
             });
 
             // One listener for all three: they overlap, and leaving one can still be on another.
@@ -313,15 +365,13 @@ export default function MapView({
             map.on('mouseleave', clickable, () => {
                 map.getCanvas().style.cursor = '';
             });
+            addPinButtons(map, clickable);
 
             // Opened from "View on map": go to its pins; otherwise show them all.
-            if (!showHighlight(map, highlightedIdRef.current, locationsRef.current)) {
-                fitToLocations(map, locationsRef.current);
-            }
+            showPins(map, highlightedIdRef.current, locationsRef.current);
         });
 
         return () => {
-            popupRef.current?.remove();
             map.remove();
             mapRef.current = null;
         };
@@ -338,11 +388,7 @@ export default function MapView({
         // Its service may be filtered out now.
         popupRef.current?.remove();
         // Zoom once typing pauses, so the map doesn't jump and reload tiles on every letter.
-        const timer = setTimeout(() => {
-            if (!showHighlight(map, highlightedIdRef.current, locations)) {
-                fitToLocations(map, locations);
-            }
-        }, 500);
+        const timer = setTimeout(() => showPins(map, highlightedIdRef.current, locations), 500);
         return () => clearTimeout(timer);
     }, [locations]);
 
@@ -351,9 +397,7 @@ export default function MapView({
         highlightedIdRef.current = highlightedId;
         const map = mapRef.current;
         if (!map?.getSource('pin-highlight')) return; // not loaded yet: the load handler does it
-        if (!showHighlight(map, highlightedId, locationsRef.current)) {
-            fitToLocations(map, locationsRef.current);
-        }
+        showPins(map, highlightedId, locationsRef.current);
     }, [highlightedId]);
 
     // Keyed, so React replaces the map's div (and the canvas MapLibre put in it) instead of
