@@ -193,6 +193,11 @@
     container-type: size;
 }
 
+/* Above the map's credits and buttons (z-index 2), so they don't cover the address. */
+.maplibregl-popup {
+    z-index: 3;
+}
+
 .maplibregl-popup-close-button {
     /* 36×36: WCAG 2.5.8 needs at least 24×24; MapLibre's default is ~20×18. */
     width: 36px;

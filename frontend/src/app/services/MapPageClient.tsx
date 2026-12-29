@@ -596,8 +596,12 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
                                 onViewOnMap={(id) => {
                                     update({ view: 'map' });
                                     setHighlightedId(id);
-                                    // The button is gone with the list: focus (and scroll) to the map's note.
-                                    requestAnimationFrame(() => mapNoteRef.current?.focus());
+                                    // The button is gone with the list: focus the map's note, and scroll
+                                    // to it so the whole map shows.
+                                    requestAnimationFrame(() => {
+                                        mapNoteRef.current?.focus();
+                                        mapNoteRef.current?.scrollIntoView();
+                                    });
                                 }}
                             />
                             <Pagination
