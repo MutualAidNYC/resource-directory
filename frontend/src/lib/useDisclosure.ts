@@ -22,7 +22,8 @@ export function useDisclosure() {
             setOpen(false);
         }
         // Safari doesn't focus a button on click, so focusout alone misses clicks outside.
-        function onPointerDown(e: PointerEvent) {
+        // A click, not a pointer press, so scrolling a phone doesn't close it.
+        function onClick(e: MouseEvent) {
             if (!inside(e.target)) setOpen(false);
         }
         // Focus going nowhere can be Safari's click on a button in the menu: keep it open.
@@ -31,11 +32,11 @@ export function useDisclosure() {
         }
         const el = containerRef.current;
         document.addEventListener('keydown', onKeyDown);
-        document.addEventListener('pointerdown', onPointerDown);
+        document.addEventListener('click', onClick);
         el?.addEventListener('focusout', onFocusOut);
         return () => {
             document.removeEventListener('keydown', onKeyDown);
-            document.removeEventListener('pointerdown', onPointerDown);
+            document.removeEventListener('click', onClick);
             el?.removeEventListener('focusout', onFocusOut);
         };
     }, [open]);
