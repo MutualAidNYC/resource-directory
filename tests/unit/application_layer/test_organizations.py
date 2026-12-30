@@ -1,5 +1,3 @@
-import pytest
-
 from application_layer.organizations import list_organizations, organization_detail
 from application_layer.publish import Published, select
 from data_layer.dataset import Dataset
@@ -13,8 +11,6 @@ from tests.unit.application_layer.sample_pull import (
     rec,
     record_ids_in,
 )
-
-pytestmark = pytest.mark.unit
 
 
 def test_list_sorts_by_name_ignoring_case():

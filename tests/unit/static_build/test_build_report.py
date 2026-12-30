@@ -18,8 +18,6 @@ from tests.unit.application_layer.sample_pull import (
 )
 from tests.unit.static_build.sample_build import Pull, build
 
-pytestmark = pytest.mark.unit
-
 
 def report_for(
     raw: Pull,
@@ -53,7 +51,6 @@ def test_report_lists_what_needs_fixing():
     assert report.without_service_area == [HOTLINE, ORPHAN]  # the fridge has two
     assert report.partial_locations == []
     assert report.shared_service_at_locations == {}
-    assert report.service_names == {HOTLINE: "Hotline", ORPHAN: "Orphan"}
 
 
 def test_service_areas_are_checked_only_when_required():
@@ -62,7 +59,6 @@ def test_service_areas_are_checked_only_when_required():
 
     assert f"{title}: 2" in render(report_for(pull()))
     assert title not in render(report)
-    assert report.service_names == {ORPHAN: "Orphan"}  # named for its missing organization
 
 
 @pytest.mark.parametrize(

@@ -6,8 +6,6 @@ from static_build.api_config import ApiConfig, load_api_config
 from tests.unit.application_layer.sample_pull import pull
 from tests.unit.static_build.sample_build import API_CONFIG, files_for
 
-pytestmark = pytest.mark.unit
-
 
 def test_shipped_settings_load():
     assert load_api_config().title

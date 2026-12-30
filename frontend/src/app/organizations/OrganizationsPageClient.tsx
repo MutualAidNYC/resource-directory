@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { OrganizationCard } from '@/components/organizations/OrganizationCard';
 import { noMatchHelp, ORGANIZATION_FIELDS, search } from '@/lib/search';
 import { CountLine } from '@/components/ui/CountLine';
+import { Icon } from '@/components/ui/Icon';
 import { NoMatchNote } from '@/components/ui/NoMatchNote';
 import { Pagination, PerPage, paginate } from '@/components/ui/Pagination';
 import { rememberOnDetailClick } from '@/lib/listUrl';
@@ -80,6 +81,9 @@ export default function OrganizationsPageClient({ organizations }: Organizations
     };
     const updateQuery = (q: string) => update({ q });
 
+    /** For when the control just used is gone: focus moves to the count, after the update. */
+    const focusCount = () => requestAnimationFrame(() => countRef.current?.focus());
+
     /** Close the phone keyboard; on a desktop, focus stays in the search box. */
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -107,7 +111,7 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                         someWords={someWords}
                         onSearch={(q) => {
                             updateQuery(q);
-                            requestAnimationFrame(() => countRef.current?.focus());
+                            focusCount();
                         }}
                     />
                 )
@@ -124,7 +128,7 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                     onPage={(page) => {
                         update({ page, per: perPage });
                         // The links are gone with the page: focus (and scroll) to "Showing x–y of n".
-                        requestAnimationFrame(() => countRef.current?.focus());
+                        focusCount();
                     }}
                 />
             }
@@ -138,20 +142,7 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                         Search groups
                     </label>
                     <div className="relative flex items-center">
-                        <svg
-                            className="absolute left-4 w-5 h-5 text-muted"
-                            aria-hidden="true"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                            />
-                        </svg>
+                        <Icon name="search" className="absolute left-4 w-5 h-5 text-muted" />
                         <input
                             ref={inputRef}
                             id="org-search"
@@ -168,20 +159,7 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                                 className="absolute right-3 p-1.5 text-muted hover:text-foreground"
                                 aria-label="Clear search"
                             >
-                                <svg
-                                    className="w-4 h-4"
-                                    aria-hidden="true"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M6 18L18 6M6 6l12 12"
-                                    />
-                                </svg>
+                                <Icon name="close" className="w-4 h-4" />
                             </button>
                         )}
                     </div>

@@ -66,8 +66,6 @@ function siteData(): SiteData {
         for (const s of map.services) s.assured_date = servicesById.get(s.id)?.assured_date;
         addCategories(map, download, site.categories);
         addLocations(map, download.services);
-        // The list and its sort rely on name order, which an older build's data may not have.
-        map.services.sort((a, b) => compareNames(a.name, b.name));
         cached = {
             download,
             map,

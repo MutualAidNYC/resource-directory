@@ -1,11 +1,7 @@
 from typing import get_args, get_type_hints
 
-import pytest
-
 from data_layer.airtable_config import load_config
 from data_layer.dataset import Dataset
-
-pytestmark = pytest.mark.unit
 
 
 def test_airtable_toml_lists_exactly_what_the_build_reads():

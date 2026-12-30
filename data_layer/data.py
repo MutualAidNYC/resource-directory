@@ -1,3 +1,5 @@
+"""One Airtable table held in memory, and the records that didn't fit its model."""
+
 from __future__ import annotations
 
 from collections.abc import Iterable

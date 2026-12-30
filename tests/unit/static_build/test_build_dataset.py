@@ -7,17 +7,16 @@ from typing import Any, NoReturn
 import pytest
 
 import build_dataset
+from data_layer.airtable_config import AirtableConfig
 from data_layer.ids import hsds_id
 from data_layer.loader import AirtableLoadError
 from static_build.files import ApiFile
 from tests.unit.application_layer.sample_pull import FRIDGE, ORPHAN, pull
 
-pytestmark = pytest.mark.unit
-
 
 def airtable_returns(monkeypatch: pytest.MonkeyPatch, tables: dict[str, Any]) -> None:
     """Make the build's Airtable pull return these tables instead of calling Airtable."""
-    monkeypatch.setattr(build_dataset, "pull_from_airtable", lambda: tables)
+    monkeypatch.setattr(build_dataset, "pull_from_airtable", lambda config: tables)
     monkeypatch.delenv("DIGEST_WEBHOOK_URL", raising=False)  # never post from a test
 
 
@@ -70,7 +69,7 @@ def test_no_published_services_fails_the_build_and_keeps_the_last_output(
 def test_a_failed_pull_fails_the_build(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ):
-    def failing_pull() -> NoReturn:
+    def failing_pull(config: AirtableConfig) -> NoReturn:
         raise AirtableLoadError("services: Airtable request failed (429: no details)")
 
     monkeypatch.setattr(build_dataset, "pull_from_airtable", failing_pull)

@@ -1,5 +1,3 @@
-import pytest
-
 from application_layer.publish import Published, select
 from application_layer.taxonomies import (
     Terms,
@@ -20,8 +18,6 @@ from tests.unit.application_layer.sample_pull import (
     pull,
     rec,
 )
-
-pytestmark = pytest.mark.unit
 
 ACCESS = "recTaxAccess00001"
 RAMP = "recTermRamp000001"

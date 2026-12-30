@@ -112,6 +112,7 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
                                             url={service.url}
                                             addresses={getMapService(service.id)?.addresses}
                                             phones={service.phones?.map((phone) => phone.number)}
+                                            email={service.email}
                                             assuredDate={service.assured_date}
                                         />
                                     </li>

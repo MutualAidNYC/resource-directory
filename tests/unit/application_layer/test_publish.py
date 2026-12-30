@@ -1,5 +1,3 @@
-import pytest
-
 from application_layer.publish import Published, select
 from application_layer.services import list_services
 from data_layer.dataset import Dataset
@@ -14,8 +12,6 @@ from tests.unit.application_layer.sample_pull import (
     edit,
     pull,
 )
-
-pytestmark = pytest.mark.unit
 
 
 def test_organizations_only_with_published_services(published: Published):

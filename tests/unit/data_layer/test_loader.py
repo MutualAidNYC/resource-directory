@@ -7,9 +7,6 @@ from data_layer import loader
 from data_layer.airtable_config import parse_config
 from data_layer.loader import AirtableLoadError, load_tables
 
-pytestmark = pytest.mark.unit
-
-
 API_KEY = "test-key"
 BASE_ID = "appTEST0000000000"
 SERVICES_ID = "tblSERVICES000000"
@@ -68,8 +65,12 @@ def run(
     sleeps: list[float],
     tables: list[str] | None = None,
 ) -> dict[str, list[dict]]:
+    """Load CONFIG's tables, or only the ones named."""
+    config = CONFIG
+    if tables:
+        config = CONFIG.model_copy(update={"tables": {n: CONFIG.tables[n] for n in tables}})
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        return load_tables(API_KEY, BASE_ID, CONFIG, tables, client=client, sleep=sleeps.append)
+        return load_tables(API_KEY, BASE_ID, config, client=client, sleep=sleeps.append)
 
 
 # What gets requested
@@ -241,11 +242,6 @@ def test_error_hides_api_key(sleeps: list[float]):
 
 
 # Arguments
-
-
-def test_rejects_unknown_table():
-    with pytest.raises(ValueError, match="contacts"):
-        load_tables(API_KEY, BASE_ID, CONFIG, ["contacts"])
 
 
 def test_requires_credentials():

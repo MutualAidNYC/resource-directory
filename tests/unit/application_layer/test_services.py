@@ -1,5 +1,3 @@
-import pytest
-
 from application_layer.publish import Published, select
 from application_layer.services import list_services, service_detail
 from application_layer.taxonomies import Terms
@@ -20,8 +18,6 @@ from tests.unit.application_layer.sample_pull import (
     edit,
     pull,
 )
-
-pytestmark = pytest.mark.unit
 
 
 def detail(service_id: str, dataset: Dataset, published: Published, terms: Terms) -> Service:

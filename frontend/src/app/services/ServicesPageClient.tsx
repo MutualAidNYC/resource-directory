@@ -95,7 +95,7 @@ const inCategory = (s: MapService, param: CategoryParam, picked: string[]) =>
  * the list's ?sort=, ?page= and ?per=), so a filtered list or map can be shared, and a back link
  * returns to the same page of results.
  */
-export default function MapPageClient({ services, categories, serviceAreas }: MapData) {
+export default function ServicesPageClient({ services, categories, serviceAreas }: MapData) {
     const searchParams = useSearchParams();
     const countRef = useRef<HTMLParagraphElement>(null);
     const chipsRef = useRef<HTMLDivElement>(null);
@@ -273,10 +273,13 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
             : '') +
         (!isMap && sort !== defaultSort ? `, sorted by ${SORTS[sort]}` : '');
 
+    /** For when the control just used is gone: focus moves to the count, after the update. */
+    const focusCount = () => requestAnimationFrame(() => countRef.current?.focus());
+
     /** Search for the suggested spelling; its button goes, so focus moves to the count. */
     const searchFor = (q: string) => {
         update({ q });
-        requestAnimationFrame(() => countRef.current?.focus());
+        focusCount();
     };
 
     const searchInput = (id: string, className: string) => (
@@ -563,9 +566,7 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
                                           count: resources(help.withoutFilters),
                                           onClick: () => {
                                               update(NO_FILTERS);
-                                              requestAnimationFrame(() =>
-                                                  countRef.current?.focus(),
-                                              );
+                                              focusCount();
                                           },
                                       }
                                     : undefined
@@ -591,7 +592,7 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
                         </>
                     ) : total > 0 ? (
                         <>
-                            <ResourceGrid
+                            <ServiceGrid
                                 services={shown}
                                 onViewOnMap={(id) => {
                                     update({ view: 'map' });
@@ -611,7 +612,7 @@ export default function MapPageClient({ services, categories, serviceAreas }: Ma
                                 onPage={(page) => {
                                     update({ page, per: perPage });
                                     // The links are gone with the page: focus (and scroll) to "Showing x–y of n".
-                                    requestAnimationFrame(() => countRef.current?.focus());
+                                    focusCount();
                                 }}
                             />
                         </>
@@ -654,14 +655,14 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
     );
 }
 
-interface ResourceGridProps {
+interface ServiceGridProps {
     services: MapService[];
     /** Shows "View on map" on cards with a pin; left out before JavaScript runs. */
     onViewOnMap?: (id: string) => void;
 }
 
 /** The cards: two equal columns only when each card gets at least 20rem, otherwise one. */
-export function ResourceGrid({ services, onViewOnMap }: ResourceGridProps) {
+export function ServiceGrid({ services, onViewOnMap }: ServiceGridProps) {
     return (
         <ul
             role="list"

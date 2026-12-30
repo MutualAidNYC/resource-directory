@@ -1,7 +1,5 @@
 import re
 
-import pytest
-
 from data_layer.airtable_config import REPO_ROOT
 from data_layer.ids import hsds_id
 from models.hsds import HSDS_VERSION
@@ -17,8 +15,6 @@ from tests.unit.application_layer.sample_pull import (
     record_ids_in,
 )
 from tests.unit.static_build.sample_build import nulls_in, worker_data_for
-
-pytestmark = pytest.mark.unit
 
 LISTS = ["services", "organizations", "service_at_locations", "taxonomies", "taxonomy_terms"]
 

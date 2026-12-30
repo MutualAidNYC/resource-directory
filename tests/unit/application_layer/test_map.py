@@ -1,5 +1,3 @@
-import pytest
-
 from application_layer.map import map_data
 from application_layer.publish import Published, select
 from data_layer.dataset import Dataset
@@ -15,8 +13,6 @@ from tests.unit.application_layer.sample_pull import (
     rec,
     record_ids_in,
 )
-
-pytestmark = pytest.mark.unit
 
 ANNEX = "recLocAnnex000001"
 ANNEX_ADDRESS = "recAddressAnnex01"

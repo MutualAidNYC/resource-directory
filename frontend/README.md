@@ -23,7 +23,7 @@ What belongs to Mutual Aid NYC is in these places. Change them to run the direct
 | Share preview image | `public/share-preview.png` (1200×630), with its alt text in `src/site.config.ts`. Needs [`PRODUCTION_URL`](../README.md#frontend-settings) |
 | Category icons | `public/icons/need_categories/` (below) |
 | Search synonyms | `src/search-synonyms.json` (below) |
-| Colors | `@theme` in `src/app/globals.css`. Check new colors meet WCAG 2.2 AA contrast |
+| Colors | `@theme` in `src/app/globals.css`, and the map pins' in `src/components/map/MapView.tsx` |
 | Fonts | `src/app/layout.tsx` (`next/font` needs the font names in code) |
 | The API's title, publisher and license | `../api.toml` (the API docs page's heading uses `owner.name` in `src/site.config.ts`) |
 

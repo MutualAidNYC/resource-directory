@@ -1,9 +1,6 @@
-import pytest
 from pydantic import BaseModel
 
 from data_layer.data import InMemoryData
-
-pytestmark = pytest.mark.unit
 
 
 class Thing(BaseModel):
