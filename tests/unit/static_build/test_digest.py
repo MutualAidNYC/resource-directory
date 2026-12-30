@@ -13,8 +13,6 @@ from static_build.digest import MAX_LINES, digest, post
 from tests.unit.application_layer.sample_pull import HOTLINE, ORPHAN, pull
 from tests.unit.static_build.test_build_report import report_for
 
-pytestmark = pytest.mark.unit
-
 WEBHOOK = "https://hooks.slack.com/services/T000/B000/secret-webhook"
 CONFIG = parse_config({"tables": {"services": {"id": "tblServices", "fields": ["name"]}}})
 

@@ -9,8 +9,6 @@ from static_build.schema import SchemaProblem, SchemasNotInstalled, schema_probl
 from tests.unit.application_layer.sample_pull import ADDRESS, COMMUNITY, FOOD, FRIDGE, edit, pull
 from tests.unit.static_build.sample_build import Pull, complete_pull, files_for
 
-pytestmark = pytest.mark.unit
-
 
 def problems_in(raw: Pull) -> list[SchemaProblem]:
     return schema_problems(files_for(raw).values())

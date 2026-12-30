@@ -13,8 +13,6 @@ from data_layer.loader import AirtableLoadError
 from static_build.files import ApiFile
 from tests.unit.application_layer.sample_pull import FRIDGE, ORPHAN, pull
 
-pytestmark = pytest.mark.unit
-
 
 def airtable_returns(monkeypatch: pytest.MonkeyPatch, tables: dict[str, Any]) -> None:
     """Make the build's Airtable pull return these tables instead of calling Airtable."""

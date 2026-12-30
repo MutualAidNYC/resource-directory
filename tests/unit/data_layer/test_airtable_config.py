@@ -4,9 +4,6 @@ import pytest
 
 from data_layer.airtable_config import AirtableConfigError, load_config, parse_config
 
-pytestmark = pytest.mark.unit
-
-
 # Mutual Aid NYC's airtable.toml. The filters decide what's published: change them in both places.
 
 

@@ -1,8 +1,6 @@
 import json
 import re
 
-import pytest
-
 from data_layer.ids import hsds_id
 from models.hsds import (
     HSDS_VERSION,
@@ -23,8 +21,6 @@ from tests.unit.application_layer.sample_pull import (
     record_ids_in,
 )
 from tests.unit.static_build.sample_build import BUILT_AT, files_for, nulls_in, worker_data_for
-
-pytestmark = pytest.mark.unit
 
 
 def test_one_file_per_published_record():
@@ -54,7 +50,7 @@ def test_service_without_organization_has_no_organization_id():
     assert files[f"api/services/{fridge}"].data["organization_id"] == hsds_id("organizations", ORG)
 
 
-SITE_ONLY = {"group_name", "categories", "tags", "service_count"}
+SITE_ONLY = {"organization_name", "address", "categories", "tags", "service_count"}
 
 
 def test_api_models_have_no_site_only_fields():

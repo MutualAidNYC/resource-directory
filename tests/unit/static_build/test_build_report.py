@@ -18,8 +18,6 @@ from tests.unit.application_layer.sample_pull import (
 )
 from tests.unit.static_build.sample_build import Pull, build
 
-pytestmark = pytest.mark.unit
-
 
 def report_for(
     raw: Pull,

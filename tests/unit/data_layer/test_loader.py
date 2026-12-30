@@ -7,9 +7,6 @@ from data_layer import loader
 from data_layer.airtable_config import parse_config
 from data_layer.loader import AirtableLoadError, load_tables
 
-pytestmark = pytest.mark.unit
-
-
 API_KEY = "test-key"
 BASE_ID = "appTEST0000000000"
 SERVICES_ID = "tblSERVICES000000"

@@ -5,9 +5,6 @@ import pytest
 from data_layer.dataset import Dataset
 from data_layer.ids import TABLES, attribute_id, hsds_id
 
-pytestmark = pytest.mark.unit
-
-
 # Pinned outputs: if these fail, published ids and URLs have changed.
 
 
