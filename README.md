@@ -141,6 +141,12 @@ Run the checks for the parts you changed:
 | `frontend/` | `npm test`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build` (needs the data from [step 4](#4-get-the-data)) |
 | `worker/` | `npm test`, `npm run format:check`, `npm run typecheck` |
 
+To run all the tests, from the repo root (venv active):
+
+```bash
+pytest tests/unit && npm --prefix frontend test && npm --prefix worker test
+```
+
 The unit tests need no Airtable access and include the HSDS schema check. `pytest tests/unit --cov` fails below 94% coverage.
 
 `pytest -m integration tests/integration` reads the real base. It needs the token in `.env` and is skipped without one.
