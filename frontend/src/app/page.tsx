@@ -72,6 +72,17 @@ export default function Home() {
                     <div className="flex justify-center">
                         <SearchBar />
                     </div>
+                    <p className="mt-4 text-lg">
+                        <Link
+                            href="/list"
+                            // Its page holds every service: too much to load ahead.
+                            prefetch={false}
+                            className="text-accent hover:text-accent-hover underline hover:no-underline"
+                        >
+                            Make your own list
+                        </Link>{' '}
+                        of resources to share, print, or download.
+                    </p>
                     {(site.submitUrl || site.suggestUrl) && (
                         <div className="flex flex-wrap justify-center gap-4 mt-8">
                             {site.submitUrl && (

@@ -73,7 +73,7 @@ export const site: SiteConfig = {
     tagline:
         'Find what you need. Share what you know.\nResources for New Yorkers, gathered by community members and maintained by volunteers.',
     description:
-        'Community-sourced information about free and low-cost resources for New Yorkers, including food, housing, legal help, social services, and more.',
+        'Community-sourced information about free and low-cost resources for New Yorkers: food, housing, legal help, and more. Make your own list to share or print.',
     servicesDescription: 'Search community resources in New York, as a list or on a map.',
     shareImageAlt: 'Mutual Aid NYC logo above the words “Community Resources Library”',
     submitUrl: 'https://mutualaid.nyc/submit-a-resource/',
