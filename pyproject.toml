@@ -18,6 +18,7 @@ include = [
     "application_layer",
     "static_build",
     "build_dataset.py",
+    "config.py",
 ]
 exclude = ["**/__pycache__"]
 
