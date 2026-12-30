@@ -42,7 +42,7 @@ class Report:
     written: dict[str, int]  # api folder → record files written
     skipped: dict[str, list[tuple[str, str]]]  # table → (record id, reason)
     without_organization: list[str]  # service record ids
-    without_service_area: list[str]  # service record ids; every published service needs one
+    without_service_area: list[str] | None  # service record ids; None: not checked
     partial_locations: list[PartialLocation]
     # service_at_location record id → the published services linking it, when more than one does.
     shared_service_at_locations: dict[str, list[str]]
@@ -61,14 +61,17 @@ def build_report(
     published: Published,
     files: list[ApiFile],
     schema_problems: list[SchemaProblem],
+    require_service_area: bool,
     schema_note: str | None = None,
 ) -> Report:
-    no_area = [s.id for s in published.services if not s.service_areas]
+    no_area = None
+    if require_service_area:
+        no_area = [s.id for s in published.services if not s.service_areas]
     partial = partial_locations(dataset, published)
     shared = shared_service_at_locations(dataset, published)
     named = {
         *published.without_organization,
-        *no_area,
+        *(no_area or []),
         *(p.service for p in partial),
         *(service for services in shared.values() for service in services),
     }
@@ -147,8 +150,8 @@ Item = tuple[str, str, str]
 
 def problems(report: Report) -> list[tuple[str, list[Item]]]:
     """The report's sections that name records to fix in Airtable, in order, for the build
-    log (render) and the digest (static_build/digest.py). Leaves out the schema section when
-    the check didn't run."""
+    log (render) and the digest (static_build/digest.py). Leaves out the service area and
+    schema sections when their check didn't run."""
     name = report.service_names
 
     def service(i: str) -> Item:
@@ -162,10 +165,6 @@ def problems(report: Report) -> list[tuple[str, list[Item]]]:
         (
             "Published services with no published organization",
             [service(i) for i in report.without_organization],
-        ),
-        (
-            "Published services with no service area",
-            [service(i) for i in report.without_service_area],
         ),
         (
             "Published services' locations missing coordinates or an address",
@@ -193,6 +192,9 @@ def problems(report: Report) -> list[tuple[str, list[Item]]]:
             ],
         ),
     ]
+    if report.without_service_area is not None:
+        no_area = [service(i) for i in report.without_service_area]
+        sections.append(("Published services with no service area", no_area))
     if not report.schema_note:
         # Sorted, so each table's records are listed together.
         schema = [_schema_item(p, report.airtable_records) for p in report.schema_problems]

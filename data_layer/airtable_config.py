@@ -60,6 +60,7 @@ class AirtableConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     tables: dict[str, TableConfig] = Field(min_length=1)
+    require_service_area: bool = False  # report published services with none
 
     @model_validator(mode="before")
     @classmethod

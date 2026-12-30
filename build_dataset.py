@@ -65,6 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     started = time.monotonic()
     try:
         api_config = load_api_config()
+        airtable_config = load_config()
         tables = pull_from_airtable()
     # ValueError covers missing settings and a bad airtable.toml (AirtableConfigError) or
     # api.toml; OSError, a file that can't be read.
@@ -106,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
         published=published,
         files=files,
         schema_problems=problems,
+        require_service_area=airtable_config.require_service_area,
         schema_note=note,
     )
     print(render(report))
