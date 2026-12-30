@@ -28,7 +28,7 @@ export interface SiteConfig {
     /** The directory's name: home page heading, nav links and page titles. */
     name: string;
     /** The organization running the directory. `name` starts the home page title and is the
-     * logo's alt text; the logo (`public/logo.png`) links to `url`. */
+     * logo's alt text; the logo (`public/logo.png`) links to `url`. Visitors' lists credit both. */
     owner: { name: string; url: string };
     /** Under the home page heading. `\n` starts a new line. */
     tagline: string;
@@ -50,8 +50,8 @@ export interface SiteConfig {
     /** Footer links after the directory's own lists. */
     footerLinks: SiteLink[];
     newsletterUrl?: string;
-    /** The data's license, in the footer and the API docs. The API's own copy is in `api.toml`:
-     * change both. Leave out to hide it. */
+    /** The data's license, in the footer, the API docs and visitors' lists. The API's own copy is
+     * in `api.toml`: change both. Leave out to hide it. */
     dataLicense?: { name: string; url: string };
     social: { icon: BrandIcon; label: string; href: string }[];
     /** Where the map starts before pins load: [longitude, latitude] and zoom. */

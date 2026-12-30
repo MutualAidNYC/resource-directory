@@ -152,6 +152,24 @@ export interface MapService {
     assured_date?: string;
 }
 
+/** A service as the visitor's list shows it. */
+export interface ListedService extends Pick<
+    MapService,
+    | 'id'
+    | 'name'
+    | 'organization_name'
+    | 'description'
+    | 'tags'
+    | 'service_areas'
+    | 'addresses'
+    | 'assured_date'
+> {
+    phones: string[];
+    email?: string;
+    /** A safe link from `externalHref`. */
+    website?: string;
+}
+
 export interface MapData {
     services: MapService[];
     /** + Each category filter's values, A to Z. Empty for a param with no filter. */
