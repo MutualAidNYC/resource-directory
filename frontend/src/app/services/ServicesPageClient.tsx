@@ -293,7 +293,7 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
         />
     );
 
-    /** List or Map: beside the Filters button on phones, above the results otherwise. */
+    /** List or Map: beside the Filters button on phones, the page heading otherwise. */
     const viewToggle = (className: string) => (
         <div
             role="group"
@@ -414,7 +414,10 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
             onClickCapture={rememberOnDetailClick('/services')}
         >
             <div className={`${BAR} mb-4`} />
-            <h1 className="mb-6">Resources</h1>
+            <div className="mb-6 flex items-end justify-between gap-6">
+                <h1>Resources</h1>
+                {viewToggle('hidden md:flex')}
+            </div>
 
             {/* Phones: search on its own, then the Filters button for the filters, and List/Map. */}
             <div className="md:hidden mb-4 bg-section-alt p-3">
@@ -481,14 +484,13 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
                     <h2 id="results-heading" className="sr-only">
                         Results
                     </h2>
-                    <div className="mb-4">
-                        <div className="flex items-center justify-between gap-6">
+                    <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+                        <div className="mr-auto">
                             <CountLine ref={countRef} text={countText} status={countStatus} />
-                            {viewToggle('hidden md:flex')}
                         </div>
                         {/* The map shows every result, in no order. */}
                         {!isMap && (
-                            <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 empty:hidden">
+                            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 empty:hidden">
                                 {total > 1 && sorts.length > 1 && (
                                     <InlineSelect
                                         label="Sort by"
