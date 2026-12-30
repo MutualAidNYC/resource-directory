@@ -79,6 +79,6 @@ export function toText(services: ListedService[], title: string, details: Detail
         ].join('\n'),
     );
     const license = site.dataLicense ? ` Shared under a ${site.dataLicense.name} license.` : '';
-    const source = `From the ${LIBRARY}: ${site.owner.url}\n${CHECK_FIRST}${license}`;
+    const source = `Source: ${LIBRARY}, ${site.owner.url}\n${CHECK_FIRST}${license}`;
     return [title, source, ...entries].join('\n\n');
 }

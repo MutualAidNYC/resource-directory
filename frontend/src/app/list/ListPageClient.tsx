@@ -70,11 +70,11 @@ export function ListPageClient({ services }: { services: ListedService[] }) {
             <div className="mb-6 hidden print:block">
                 <h1 className="text-[2rem]">{title}</h1>
                 <p className="mt-2">
-                    From the{' '}
+                    Source:{' '}
                     <Link href="/" className="underline">
                         {LIBRARY}
                     </Link>{' '}
-                    ({new URL(site.owner.url).host}).
+                    ({new URL(site.owner.url).host})
                 </p>
                 <p>{CHECK_FIRST}</p>
                 <p>
