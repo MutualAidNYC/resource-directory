@@ -63,7 +63,7 @@ The API docs page (`/api-docs`) is built from `../static_build/openapi.json` by 
 
 ## My list
 
-Visitors add services to their own list, then share or copy it as text, print it or download a CSV from `/list`. Share shows only in browsers with a share menu. The list is in `sessionStorage` (`src/lib/savedList.ts`): this browser tab only. `DETAILS` in `src/lib/listFile.ts` sets what the page, text and CSV include about each service. The `/list` page holds every service and the browser makes the text and files, so the site never receives what's on a list.
+Visitors add services to their own list, then share or copy it as text, print it or download a CSV from `/list`. Share shows only in browsers with a share menu. The list is in `sessionStorage` (`src/lib/savedList.ts`): this browser tab only. `DETAILS` in `src/lib/listFile.ts` sets what the page, text and CSV include about each service; visitors can hide any of it with the "Show" menu. The `/list` page holds every service and the browser makes the text and files, so the site never receives what's on a list.
 
 ## Search
 

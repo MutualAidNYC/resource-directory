@@ -1,6 +1,9 @@
-/** The visitor's list: its order, and its CSV and plain text. */
+/** The visitor's list: its order, its Show menu, and its CSV and plain text. */
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { DetailsMenu } from '@/app/list/DetailsMenu';
 import { toCsv } from '@/lib/csv';
 import { byOrganization, CONTACT_DETAILS, DETAILS, toText } from '@/lib/listFile';
 
@@ -41,6 +44,15 @@ it('orders by organization, then name, with no organization last', () => {
         'pantry',
         'Fridge',
     ]);
+});
+
+it.each([
+    [[], 'All details'],
+    [DETAILS.filter((d) => !d.contact).map((d) => d.label), 'Contact info only'],
+    [['Community'], `${DETAILS.length - 1} of ${DETAILS.length} details`],
+])('says what the list shows with %j hidden', (hidden, says) => {
+    const html = renderToStaticMarkup(createElement(DetailsMenu, { hidden, onChange: () => {} }));
+    expect(html.replace(/<[^>]+>/g, '')).toBe(`Show ${says}`);
 });
 
 describe('toCsv', () => {

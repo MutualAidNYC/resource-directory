@@ -5,13 +5,13 @@ export interface SavedList {
     ids: readonly string[];
     /** Its title when shared, printed or downloaded; empty if they didn't name it. */
     name: string;
-    /** Shows, and shares, only `CONTACT_DETAILS`. */
-    contactOnly: boolean;
+    /** Labels of the `DETAILS` left out of the page and what's made from it. */
+    hidden: readonly string[];
 }
 
 const KEY = 'my-list';
 
-const EMPTY: SavedList = { ids: [], name: '', contactOnly: false };
+const EMPTY: SavedList = { ids: [], name: '', hidden: [] };
 
 let current: SavedList | undefined;
 const listeners = new Set<() => void>();

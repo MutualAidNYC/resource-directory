@@ -3,22 +3,14 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { CountLine } from '@/components/ui/CountLine';
-import { InlineSelect } from '@/components/ui/InlineSelect';
 import { downloadCsv, toCsv } from '@/lib/csv';
 import { resources } from '@/lib/format';
-import {
-    byOrganization,
-    CHECK_FIRST,
-    CONTACT_DETAILS,
-    DETAILS,
-    LIBRARY,
-    toText,
-    UNNAMED,
-} from '@/lib/listFile';
+import { byOrganization, CHECK_FIRST, DETAILS, LIBRARY, toText, UNNAMED } from '@/lib/listFile';
 import { clearList, updateList, useSavedList } from '@/lib/savedList';
 import { TEXT_BUTTON } from '@/lib/styles';
 import type { ListedService } from '@/lib/types';
 import { site } from '@/site.config';
+import { DetailsMenu } from './DetailsMenu';
 import { ListEntry } from './ListEntry';
 import { ListMenu } from './ListMenu';
 
@@ -32,7 +24,7 @@ export function ListPageClient({ services }: { services: ListedService[] }) {
 
     const title = list.name.trim() || UNNAMED;
     const listed = services.filter((s) => list.ids.includes(s.id)).sort(byOrganization);
-    const details = list.contactOnly ? CONTACT_DETAILS : DETAILS;
+    const details = DETAILS.filter(({ label }) => !list.hidden.includes(label));
     const countText =
         listed.length > 0 ? `${resources(listed.length)} on your list` : 'Nothing on your list yet';
 
@@ -158,25 +150,15 @@ export function ListPageClient({ services }: { services: ListedService[] }) {
                 </div>
             )}
 
-            <div className="mt-6 mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 print:hidden">
+            <div className="relative mt-6 mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 print:hidden">
                 <div className="mr-auto">
-                    <CountLine
-                        ref={countRef}
-                        text={countText}
-                        status={[countText, list.contactOnly && 'contact info only']
-                            .filter(Boolean)
-                            .join(', ')}
-                    />
+                    <CountLine ref={countRef} text={countText} />
                 </div>
                 {listed.length > 0 && (
-                    <InlineSelect
-                        label="Show"
-                        value={list.contactOnly ? 'contact' : 'all'}
-                        onChange={(to) => updateList({ contactOnly: to === 'contact' })}
-                    >
-                        <option value="all">All details</option>
-                        <option value="contact">Contact info only</option>
-                    </InlineSelect>
+                    <DetailsMenu
+                        hidden={list.hidden}
+                        onChange={(hidden) => updateList({ hidden })}
+                    />
                 )}
             </div>
 

@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const KEY = 'my-list';
-const EMPTY = { ids: [], name: '', contactOnly: false };
+const EMPTY = { ids: [], name: '', hidden: [] };
 
 let storage: Map<string, string>;
 const saved = () => JSON.parse(storage.get(KEY)!);
@@ -30,9 +30,9 @@ describe('saved list', () => {
     it('keeps the list and its settings when the page reloads', async () => {
         const first = await load();
         first.toggleService('a');
-        first.updateList({ name: 'Food', contactOnly: true });
+        first.updateList({ name: 'Food', hidden: ['Email'] });
         (await load()).toggleService('b');
-        expect(saved()).toEqual({ ids: ['a', 'b'], name: 'Food', contactOnly: true });
+        expect(saved()).toEqual({ ids: ['a', 'b'], name: 'Food', hidden: ['Email'] });
     });
 
     it('clears everything', async () => {
