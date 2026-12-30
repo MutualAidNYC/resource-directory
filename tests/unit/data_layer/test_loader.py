@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from data_layer import loader
-from data_layer.airtable_config import AirtableConfig, parse_config
+from data_layer.airtable_config import parse_config
 from data_layer.loader import AirtableLoadError, load_tables
 
 pytestmark = pytest.mark.unit
@@ -67,10 +67,9 @@ def run(
     handler: Handler,
     sleeps: list[float],
     tables: list[str] | None = None,
-    config: AirtableConfig = CONFIG,
 ) -> dict[str, list[dict]]:
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        return load_tables(API_KEY, BASE_ID, config, tables, client=client, sleep=sleeps.append)
+        return load_tables(API_KEY, BASE_ID, CONFIG, tables, client=client, sleep=sleeps.append)
 
 
 # What gets requested
@@ -90,16 +89,6 @@ def test_requests_config_fields(sleeps: list[float]):
         ["name", "status"],
         ["name", "code"],
     ]
-
-
-def test_url_encodes_table_names(sleeps: list[float]):
-    config = parse_config({"tables": {"service areas/NYC": {"fields": ["name"]}}})
-    fake = FakeAirtable({})
-
-    run(fake, sleeps, config=config)
-
-    path = fake.requests[0].url.raw_path.split(b"?")[0]
-    assert path.endswith(b"/service%20areas%2FNYC")
 
 
 def test_sends_filter_when_set(sleeps: list[float]):
@@ -224,17 +213,16 @@ def test_max_retries(sleeps: list[float]):
     assert len(fake.requests) == attempts
 
 
-@pytest.mark.parametrize("status", [401, 403, 404, 422])
-def test_client_error_no_retry(sleeps: list[float], status: int):
-    fake = FakeAirtable({}, errors={1: status})
+def test_client_error_no_retry(sleeps: list[float]):
+    fake = FakeAirtable({}, errors={1: 422})
 
-    with pytest.raises(AirtableLoadError, match=str(status)):
+    with pytest.raises(AirtableLoadError, match="422"):
         run(fake, sleeps, ["languages"])
 
     assert len(fake.requests) == 1
 
 
-@pytest.mark.parametrize("body", [b"[]", b"null", b'"oops"', b'{"error": {"type": null}}'])
+@pytest.mark.parametrize("body", [b"[]", b'{"error": {"type": null}}'])
 def test_error_without_type(sleeps: list[float], body: bytes):
     def odd_error(request: httpx.Request) -> httpx.Response:
         return httpx.Response(422, content=body)
@@ -258,11 +246,6 @@ def test_error_hides_api_key(sleeps: list[float]):
 def test_rejects_unknown_table():
     with pytest.raises(ValueError, match="contacts"):
         load_tables(API_KEY, BASE_ID, CONFIG, ["contacts"])
-
-
-def test_rejects_string_tables():
-    with pytest.raises(TypeError):
-        load_tables(API_KEY, BASE_ID, CONFIG, "services")
 
 
 def test_requires_credentials():

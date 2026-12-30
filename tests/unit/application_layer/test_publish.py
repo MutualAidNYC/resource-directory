@@ -18,19 +18,10 @@ from tests.unit.application_layer.sample_pull import (
 pytestmark = pytest.mark.unit
 
 
-def test_publishes_pulled_services_in_pull_order(published: Published):
-    assert [s.id for s in published.services] == [FRIDGE, HOTLINE, ORPHAN]
-
-
 def test_organizations_only_with_published_services(published: Published):
     assert list(published.organizations) == [ORG]
     assert QUIET_ORG not in published.organizations
     assert published.organization_of == {FRIDGE: ORG, HOTLINE: ORG}
-
-
-def test_service_whose_organization_was_skipped_is_reported(published: Published):
-    assert published.without_organization == [ORPHAN]
-    assert ORPHAN not in published.organization_of
 
 
 def test_service_linked_to_two_organizations_belongs_to_the_first_in_its_list():

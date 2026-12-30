@@ -6,7 +6,6 @@ import type { CategoryParam, Download, MapData } from './types';
  * term → taxonomy), and the category filters' values. `filters` is site.config.ts's
  * `categories`: which taxonomies have a filter. One that isn't in the data fails the site
  * build, so a taxonomy renamed in Airtable never publishes a site without its filter.
- * Tested in worker/test/categories.test.ts.
  */
 export function addCategories(
     map: MapData,

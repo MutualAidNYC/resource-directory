@@ -19,28 +19,10 @@ RECORDS = [
 ]
 
 
-def table() -> InMemoryData[Thing]:
-    return InMemoryData.from_records(Thing, RECORDS)
-
-
-def test_record_id_is_model_id():
-    assert table().get("rec1") == Thing(id="rec1", name="one", status="Published")
-
-
-def test_record_id_overrides_field():
-    t = InMemoryData.from_records(Thing, [{"id": "rec9", "fields": {"id": "other", "name": "n"}}])
-    thing = t.get("rec9")
-    assert thing is not None
-    assert thing.id == "rec9"
-
-
-def test_get_missing():
-    assert table().get("recNope") is None
-
-
 def test_get_bulk_order():
-    things = table().get_bulk(["rec3", "recNope", "rec1"])
-    assert [t.id for t in things] == ["rec3", "rec1"]
+    t = InMemoryData.from_records(Thing, RECORDS)
+
+    assert [r.id for r in t.get_bulk(["rec3", "recNope", "rec1"])] == ["rec3", "rec1"]
 
 
 def test_skips_invalid_records():

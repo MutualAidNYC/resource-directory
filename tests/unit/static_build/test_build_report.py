@@ -1,4 +1,5 @@
 import dataclasses
+from typing import Any
 
 import pytest
 
@@ -50,29 +51,22 @@ def test_report_lists_what_needs_fixing():
     assert report.service_names == {HOTLINE: "Hotline", ORPHAN: "Orphan"}
 
 
-def test_location_without_coordinates_is_reported():
+@pytest.mark.parametrize(
+    "fields,missing",
+    [
+        ({"latitude": None, "longitude": None}, "coordinates"),
+        ({"addresses": []}, "address"),
+        ({"latitude": None, "longitude": None, "addresses": []}, "coordinates or address"),
+    ],
+)
+def test_incomplete_location_is_reported(fields: dict[str, Any], missing: str):
     raw = pull()
-    edit(raw, HALL, latitude=None, longitude=None)
-
-    assert report_for(raw).partial_locations == [PartialLocation(FRIDGE, HALL, "coordinates")]
-
-
-def test_location_without_address_is_reported():
-    raw = pull()
-    edit(raw, HALL, addresses=[])
-
-    assert report_for(raw).partial_locations == [PartialLocation(FRIDGE, HALL, "address")]
-
-
-def test_location_without_coordinates_or_address_is_reported():
-    # No map pin and no address, so the location shows nowhere.
-    raw = pull()
-    edit(raw, HALL, latitude=None, longitude=None, addresses=[])
+    edit(raw, HALL, **fields)
 
     report = report_for(raw)
 
-    assert report.partial_locations == [PartialLocation(FRIDGE, HALL, "coordinates or address")]
-    assert f"location {HALL} has no coordinates or address (service {FRIDGE}" in render(report)
+    assert report.partial_locations == [PartialLocation(FRIDGE, HALL, missing)]
+    assert f"location {HALL} has no {missing} (service {FRIDGE}" in render(report)
 
 
 def test_service_at_location_shared_by_services_is_reported_once():

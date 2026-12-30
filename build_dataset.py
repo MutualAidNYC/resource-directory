@@ -121,7 +121,7 @@ def pull_from_airtable() -> dict[str, list[dict[str, Any]]]:
         # Name the settings only: pydantic's own message echoes the other values, the key too.
         missing = ", ".join(str(err["loc"][0]).upper() for err in e.errors())
         raise ValueError(f"missing or invalid settings: {missing}") from None
-    config = load_config(settings.airtable_config)
+    config = load_config()
     return load_tables(settings.airtable_api_key, settings.airtable_base_id, config)
 
 
@@ -136,7 +136,7 @@ def send_digest(report: Report, now: datetime) -> None:
     # Never fatal: the files are written, and a failed build wouldn't deploy them.
     try:
         settings = get_settings()
-        tables = load_config(settings.airtable_config).tables
+        tables = load_config().tables
         text = digest(report, settings.airtable_base_id, {n: t.id for n, t in tables.items()})
         if text:
             post(webhook, text)

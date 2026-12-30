@@ -52,8 +52,6 @@ def load_tables(
     """
     if not api_key or not base_id:
         raise ValueError("api_key and base_id are required")
-    if isinstance(tables, str):
-        raise TypeError("tables must be a list of table names, not a string")
     names = list(tables) if tables is not None else list(config.tables)
     unknown = [n for n in names if n not in config.tables]
     if unknown:

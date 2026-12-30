@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { TITLE_LINK } from '@/lib/styles';
 import { site } from '@/site.config';
+import { popupEntry } from './popup';
 
 // MapLibre runs its worker from a separate file; this lets Next.js bundle it
 // as a hashed asset.
@@ -61,16 +61,6 @@ const CLUSTER_MAX_ZOOM = 14;
 const BASEMAP_STYLE_URL =
     process.env.NEXT_PUBLIC_BASEMAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/positron';
 
-/** Escape text for the popup's HTML, which is built from Airtable data. */
-function escapeHtml(text: string): string {
-    return text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
 /**
  * MapLibre needs WebGL2. Without it the Map constructor throws, which would
  * take the whole page down, so check first.
@@ -96,18 +86,6 @@ function toGeoJSON(locations: MapLocation[]): GeoJSON.FeatureCollection {
             properties: loc,
         })),
     };
-}
-
-/** One service in a popup: its title (a link when there's an href), organization, location name and address. */
-function popupEntry(props: MapLocation): string {
-    const name = escapeHtml(props.name);
-    const title = props.href
-        ? `<a href="${escapeHtml(props.href)}" class="popup-title ${TITLE_LINK}">${name}</a>`
-        : `<p class="popup-title text-tertiary">${name}</p>`;
-    const org = props.orgName ? `<p class="popup-org">${escapeHtml(props.orgName)}</p>` : '';
-    const place = props.place ? `<p>${escapeHtml(props.place)}</p>` : '';
-    const address = props.address ? `<p>${escapeHtml(props.address)}</p>` : '';
-    return title + org + place + address;
 }
 
 /** Zoom the map to show every location. */

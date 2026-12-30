@@ -138,8 +138,14 @@ Run the checks for the parts you changed:
 | Where | Checks |
 |-------|--------|
 | Repo root (venv active) | `pytest tests/unit`, `ruff check .`, `ruff format --check .`, `pyright` |
-| `frontend/` | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build` (needs the data from [step 4](#4-get-the-data)) |
+| `frontend/` | `npm test`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build` (needs the data from [step 4](#4-get-the-data)) |
 | `worker/` | `npm test`, `npm run format:check`, `npm run typecheck` |
+
+To run all the tests, from the repo root (venv active):
+
+```bash
+pytest tests/unit && npm --prefix frontend test && npm --prefix worker test
+```
 
 The unit tests need no Airtable access and include the HSDS schema check. `pytest tests/unit --cov` fails below 94% coverage.
 
@@ -179,8 +185,8 @@ The base needs:
 
 ### Connecting your own base
 
-1. Copy `airtable.toml`. For each table, set `id` to its Airtable table id (`tbl…`, under **Help → API documentation**), or leave `id` out if the Airtable table has the same name as the section (for example `services`). List the fields to read and set the filters.
-2. In `.env`, set `AIRTABLE_BASE_ID`, and `AIRTABLE_CONFIG` to your copy's path.
+1. Edit `airtable.toml`. For each table, set `id` to its Airtable table id (`tbl…`, under **Help → API documentation**), or leave `id` out if the Airtable table has the same name as the section (for example `services`). List the fields to read and set the filters. The tests check Mutual Aid NYC's settings. If you change the `services` or `organizations` filter, update `tests/unit/data_layer/test_airtable_config.py`; if you leave out tables or fields, update `tests/unit/data_layer/test_dataset.py`.
+2. In `.env`, set `AIRTABLE_BASE_ID`.
 3. Run `python build_dataset.py` and fix what the build report lists.
 4. Set the API's title and publisher in `api.toml`.
 5. For the site's name, links, category filters, logo, icons and colors, see "Your own site" in the [frontend README](frontend/README.md#your-own-site).
@@ -220,7 +226,6 @@ Each list's parameters and limits are in `static_build/openapi.json`, shown on t
 |----------|---------|-------------|
 | `AIRTABLE_API_KEY` | *(required)* | Airtable personal access token (read-only) |
 | `AIRTABLE_BASE_ID` | *(required)* | Airtable base id (`appXXXXXXXXX`) |
-| `AIRTABLE_CONFIG` | `airtable.toml` | The tables and fields to read (see [Airtable base](#airtable-base)) |
 
 ### Frontend settings
 
@@ -239,7 +244,6 @@ Each list's parameters and limits are in `static_build/openapi.json`, shown on t
 The build prints the reason:
 
 - **`missing or invalid settings: …`**: set the named variables in `.env` (see [step 3](#3-add-your-airtable-settings)).
-- **`Airtable config not found: …`**: `AIRTABLE_CONFIG` points to a file that doesn't exist.
 - **`Airtable request failed (401, 403 or 404 …)`**: check that the token is valid, has the `data.records:read` scope and access to the base in `AIRTABLE_BASE_ID`, and that the table ids in `airtable.toml` belong to that base (see [Connecting your own base](#connecting-your-own-base)).
 - **`no published services in the pull`**: the `services` filter in `airtable.toml` matches no records. Check it against the status values in Airtable.
 

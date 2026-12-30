@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { addLocations } from '../../frontend/src/lib/locations';
-import type { Location, MapData, Service } from '../../frontend/src/lib/types';
+import { addLocations } from '@/lib/locations';
+import type { Location, MapData, Service } from '@/lib/types';
 
 const HALL: Location = {
     id: 'hall',

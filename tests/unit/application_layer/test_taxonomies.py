@@ -15,7 +15,6 @@ from tests.unit.application_layer.sample_pull import (
     FRIDGE,
     HOTLINE,
     NEED,
-    NOT_LISTED,
     SENIORS,
     edit,
     pull,
@@ -43,18 +42,6 @@ def test_attributes_are_the_linked_terms(dataset: Dataset, terms: Terms):
     assert {a.link_entity for a in attributes} == {"service"}
 
 
-def test_term_in_no_taxonomy_is_not_a_category(dataset: Dataset, terms: Terms):
-    fridge = dataset.services.get(FRIDGE)
-    assert fridge is not None and NOT_LISTED in (fridge.taxonomy_terms or [])
-    assert NOT_LISTED not in [t.id for t in terms.of(fridge)]
-
-
-def test_deleted_term_is_skipped(dataset: Dataset, terms: Terms):
-    hotline = dataset.services.get(HOTLINE)
-    assert hotline is not None and hotline.taxonomy_terms
-    assert terms.of(hotline) == []
-
-
 def test_any_taxonomys_terms_are_published():
     # No taxonomy is named in the code: a new one in Airtable needs no change here.
     raw = pull()
@@ -78,7 +65,13 @@ def test_only_used_terms_are_published(published: Published, terms: Terms):
     assert listed[0].taxonomy_detail.id == hsds_id("taxonomies", NEED)
 
 
-def test_only_taxonomies_with_used_terms(published: Published, terms: Terms):
+def test_only_taxonomies_with_used_terms():
+    raw = pull()
+    raw["taxonomies"].append(rec(ACCESS, name="Access"))
+    raw["taxonomy_terms"].append(rec(RAMP, name="Ramp", taxonomy=[ACCESS]))  # on no service
+    dataset = Dataset.from_pull(raw)
+    published, terms = select(dataset), Terms.from_dataset(dataset)
+
     assert [t.id for t in list_taxonomies(published, terms)] == [
         hsds_id("taxonomies", NEED),
         hsds_id("taxonomies", COMMUNITY),

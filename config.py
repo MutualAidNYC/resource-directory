@@ -10,10 +10,6 @@ class Settings(BaseSettings):
     airtable_api_key: str
     airtable_base_id: str
 
-    # Tables and fields the static build requests; relative paths are from
-    # the repo root. See data_layer/airtable_config.py.
-    airtable_config: str = "airtable.toml"
-
     # extra="ignore": other variables in .env don't fail the build.
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
