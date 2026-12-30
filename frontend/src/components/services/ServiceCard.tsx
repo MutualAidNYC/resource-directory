@@ -18,6 +18,8 @@ interface ServiceCardProps {
     organizationName?: string;
     /** Phone numbers: organization pages only (the services list leaves them for the detail page). */
     phones?: string[];
+    /** Organization pages only, like `phones`. */
+    email?: string;
     tags?: Tag[];
     /** When the details were last confirmed (YYYY-MM-DD), shown as "Checked October 2026". */
     assuredDate?: string;
@@ -27,7 +29,7 @@ interface ServiceCardProps {
 
 /**
  * A service in a list: the services list, or an organization's page (no organization
- * line, tags or map button; phone numbers instead).
+ * line, tags or map button; phone numbers and email instead).
  */
 export function ServiceCard({
     id,
@@ -37,6 +39,7 @@ export function ServiceCard({
     addresses = [],
     organizationName,
     phones = [],
+    email,
     tags = [],
     assuredDate,
     onViewOnMap,
@@ -89,7 +92,7 @@ export function ServiceCard({
                 </div>
             )}
 
-            {(website || phones.length > 0) && (
+            {(website || phones.length > 0 || email) && (
                 <div className="mt-3 flex flex-col gap-2">
                     {website && (
                         <p className="flex items-center gap-2">
@@ -112,6 +115,21 @@ export function ServiceCard({
                             <PhoneLink number={phone} />
                         </p>
                     ))}
+                    {email && (
+                        <p className="flex items-center gap-2">
+                            <Icon
+                                name="email"
+                                label="email"
+                                className="w-[18px] h-[18px] shrink-0"
+                            />
+                            <a
+                                href={`mailto:${email}`}
+                                className="underline hover:no-underline break-all"
+                            >
+                                {email}
+                            </a>
+                        </p>
+                    )}
                 </div>
             )}
 

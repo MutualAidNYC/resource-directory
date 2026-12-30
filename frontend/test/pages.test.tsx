@@ -4,7 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import OrganizationsPageClient from '@/app/organizations/OrganizationsPageClient';
-import MapPageClient from '@/app/services/MapPageClient';
+import ServicesPageClient from '@/app/services/ServicesPageClient';
+import { ServiceCard } from '@/components/services/ServiceCard';
 import type { MapData, MapService } from '@/lib/types';
 
 const url = vi.hoisted(() => ({ params: new URLSearchParams() }));
@@ -51,7 +52,7 @@ describe('services page', () => {
     const SENIORS = { param: 'community', name: 'Seniors' } as const;
 
     const data: MapData = {
-        // By name, as data.ts passes them.
+        // By name, as the build writes them.
         services: [
             service('Fridge', {
                 ...at('1 Main St'),
@@ -73,7 +74,7 @@ describe('services page', () => {
         categories: { category: ['Food', 'Legal'], community: ['Seniors'] },
         serviceAreas: ['Bronx', 'Brooklyn'],
     };
-    const visit = (query: string) => render(<MapPageClient {...data} />, query);
+    const visit = (query: string) => render(<ServicesPageClient {...data} />, query);
 
     it.each([
         ['', ['Fridge', 'Hotline', 'Pantry']],
@@ -108,6 +109,13 @@ describe('services page', () => {
         const { cards, text } = visit('view=map');
         expect(cards).toEqual([]);
         expect(text).toContain('Map showing 2 resources. 1 other has no address to map.');
+    });
+});
+
+describe('service card', () => {
+    it('links the email', () => {
+        const card = <ServiceCard id="1" name="Pantry" email="pantry@example.org" />;
+        expect(renderToStaticMarkup(card)).toContain('href="mailto:pantry@example.org"');
     });
 });
 

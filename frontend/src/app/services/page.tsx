@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { getMapData } from '@/lib/data';
-import MapPageClient, { ResourceGrid } from './MapPageClient';
+import ServicesPageClient, { ServiceGrid } from './ServicesPageClient';
 import { CountLine } from '@/components/ui/CountLine';
 import { resources } from '@/lib/format';
 import { BAR, PAGE } from '@/lib/styles';
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 /**
  * Services page: the list with search and filters, or the map.
- * Suspense boundary required because MapPageClient uses useSearchParams(), so the built
+ * Suspense boundary required because ServicesPageClient uses useSearchParams(), so the built
  * HTML holds only the fallback. Its list is in <noscript>: without JavaScript the full
  * list shows; with it, only the heading, until the page with its filters takes over (no
  * flash of a different layout).
@@ -33,12 +33,12 @@ export default function ServicesPage() {
                         <div className="mb-4">
                             <CountLine text={`${resources(services.length)} found`} />
                         </div>
-                        <ResourceGrid services={services} />
+                        <ServiceGrid services={services} />
                     </noscript>
                 </div>
             }
         >
-            <MapPageClient
+            <ServicesPageClient
                 services={services}
                 categories={categories}
                 serviceAreas={serviceAreas}
