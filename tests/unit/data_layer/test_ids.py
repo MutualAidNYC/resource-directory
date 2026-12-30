@@ -1,6 +1,8 @@
+import dataclasses
+
 import pytest
 
-from data_layer.airtable_config import DEFAULT_PATH, load_config
+from data_layer.dataset import Dataset
 from data_layer.ids import TABLES, attribute_id, hsds_id
 
 pytestmark = pytest.mark.unit
@@ -18,9 +20,8 @@ def test_attribute_id_is_stable():
     assert attribute == "fb353054-0a82-526d-8dae-c91865e9d407"
 
 
-def test_tables_match_airtable_toml():
-    # Ids are made from these names, so they must be the config's section keys.
-    assert TABLES == set(load_config(DEFAULT_PATH).tables)
+def test_every_table_the_build_reads_has_ids():
+    assert TABLES == {f.name for f in dataclasses.fields(Dataset)}
 
 
 @pytest.mark.parametrize("table", ["", "service"])

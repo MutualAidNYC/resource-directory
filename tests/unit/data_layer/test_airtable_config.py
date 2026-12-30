@@ -2,53 +2,36 @@ from pathlib import Path
 
 import pytest
 
-from data_layer.airtable_config import (
-    DEFAULT_PATH,
-    REPO_ROOT,
-    AirtableConfigError,
-    load_config,
-    parse_config,
-)
+from data_layer.airtable_config import AirtableConfigError, load_config, parse_config
 
 pytestmark = pytest.mark.unit
 
 
-# The shipped config (Mutual Aid NYC's base)
+# Mutual Aid NYC's airtable.toml. The filters decide what's published: change them in both places.
 
 
 @pytest.mark.parametrize(
     "field", ["Submitter: Email", "assured_email", "Notes", "[INT] MANYC Notes"]
 )
 def test_shipped_skips_private_fields(field: str):
-    config = load_config(DEFAULT_PATH)
+    config = load_config()
     assert all(field not in t.fields for t in config.tables.values())
 
 
 def test_shipped_services_filter_on_status():
     # The publish guard: the build publishes every service it pulls.
-    config = load_config(DEFAULT_PATH)
+    config = load_config()
     assert config.tables["services"].filter == "{status} = 'Published'"
 
 
 def test_shipped_organizations_filter_on_publish_status():
-    config = load_config(DEFAULT_PATH)
+    config = load_config()
     assert config.tables["organizations"].filter == (
         "AND({Publish Status} != '', {Publish Status} != 'Do Not Publish')"
     )
 
 
 # Loading
-
-
-def test_relative_path_from_repo_root(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.chdir("/")
-    config = load_config("airtable.toml")
-    assert config == load_config(REPO_ROOT / "airtable.toml")
-
-
-def test_missing_file(tmp_path: Path):
-    with pytest.raises(AirtableConfigError, match="not found"):
-        load_config(tmp_path / "nope.toml")
 
 
 def test_malformed_toml(tmp_path: Path):

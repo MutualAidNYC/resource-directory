@@ -1,29 +1,26 @@
-import dataclasses
 from typing import get_args, get_type_hints
 
 import pytest
 
-from data_layer.airtable_config import DEFAULT_PATH, load_config
+from data_layer.airtable_config import load_config
 from data_layer.dataset import Dataset
 
 pytestmark = pytest.mark.unit
 
 
-def test_table_names_match_airtable_toml():
-    # Public ids use these names (hsds_id), so they must be the config's section keys.
-    assert {f.name for f in dataclasses.fields(Dataset)} == set(load_config(DEFAULT_PATH).tables)
-
-
-@pytest.mark.parametrize("table", [f.name for f in dataclasses.fields(Dataset)])
-def test_model_fields_match_airtable_toml(table: str):
-    # A field the model doesn't define is pulled, then silently dropped.
-    model = get_args(get_type_hints(Dataset)[table])[0]
-    read = {
-        f.validation_alias if isinstance(f.validation_alias, str) else name
-        for name, f in model.model_fields.items()
-        if name != "id"
-    }
-    assert read == set(load_config(DEFAULT_PATH).tables[table].fields)
+def test_airtable_toml_lists_only_what_the_build_reads():
+    # Anything else is pulled, then silently dropped. Leaving tables and fields out is fine.
+    models = get_type_hints(Dataset)
+    tables = load_config().tables
+    assert tables.keys() <= models.keys()
+    for name, table in tables.items():
+        model = get_args(models[name])[0]
+        read = {
+            f.validation_alias if isinstance(f.validation_alias, str) else field
+            for field, f in model.model_fields.items()
+            if field != "id"
+        }
+        assert set(table.fields) <= read, name
 
 
 def test_missing_tables_are_empty():

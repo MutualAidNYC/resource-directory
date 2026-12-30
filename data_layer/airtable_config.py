@@ -18,7 +18,7 @@ DEFAULT_PATH = REPO_ROOT / "airtable.toml"
 
 
 class AirtableConfigError(ValueError):
-    """The config file is missing or malformed."""
+    """The config file is malformed."""
 
 
 class TableConfig(BaseModel):
@@ -77,26 +77,16 @@ class AirtableConfig(BaseModel):
         return raw
 
 
-def load_config(path: str | Path = DEFAULT_PATH) -> AirtableConfig:
-    """Load and validate the config.
-
-    Callers pass Settings.airtable_config (AIRTABLE_CONFIG from the
-    environment or .env). Relative paths are from the repo root, so it works
-    from any working directory.
-    """
-    resolved = Path(path)
-    if not resolved.is_absolute():
-        resolved = REPO_ROOT / resolved
+def load_config(path: Path = DEFAULT_PATH) -> AirtableConfig:
+    """Load and validate the config. Raises AirtableConfigError or OSError."""
     try:
-        raw = tomllib.loads(resolved.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        raise AirtableConfigError(f"Airtable config not found: {resolved}") from None
+        raw = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as e:
-        raise AirtableConfigError(f"{resolved}: {e}") from None
+        raise AirtableConfigError(f"{path}: {e}") from None
     try:
         return parse_config(raw)
     except AirtableConfigError as e:
-        raise AirtableConfigError(f"{resolved}: {e}") from None
+        raise AirtableConfigError(f"{path}: {e}") from None
 
 
 def parse_config(raw: dict[str, Any]) -> AirtableConfig:

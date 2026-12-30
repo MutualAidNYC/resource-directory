@@ -1,4 +1,4 @@
-"""Reads the real base with airtable.toml (or AIRTABLE_CONFIG). Needs AIRTABLE_API_KEY
+"""Reads the real base with airtable.toml. Needs AIRTABLE_API_KEY
 and AIRTABLE_BASE_ID (from .env); skipped otherwise.
 
 Run: pytest -m integration tests/integration/data_layer/test_loader_live.py
@@ -25,7 +25,7 @@ def settings() -> Settings:
 def test_full_pull(settings: Settings):
     """Airtable rejects unknown field names (422), so this catches typos in
     airtable.toml and bad filter formulas. Pulls every configured table."""
-    config = load_config(settings.airtable_config)
+    config = load_config()
 
     result = load_tables(settings.airtable_api_key, settings.airtable_base_id, config)
 
