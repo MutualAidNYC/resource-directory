@@ -7,6 +7,7 @@ import { locationsOf } from '@/lib/locations';
 import { MapAside } from '@/components/map/MapAside';
 import type { MapLocation } from '@/components/map/MapView';
 import { ContactList } from '@/components/ui/ContactList';
+import { ListButton } from '@/components/ui/ListButton';
 import { SuggestChange } from '@/components/ui/SuggestChange';
 import { TagList } from '@/components/ui/TagList';
 import { Icon } from '@/components/ui/Icon';
@@ -39,10 +40,10 @@ export async function generateMetadata({ params }: ServiceDetailPageProps): Prom
 }
 
 /**
- * Service detail page: a full-width head (name, organization, contact information, when
- * the details were last checked, a form to suggest a change), then
- * "About this resource" and "Who it's for" beside a map of its locations. Services with
- * no location (hotlines, online, citywide) get no map and one column.
+ * Service detail page: a full-width head (a button to add it to the visitor's list, name,
+ * organization, contact information, when the details were last checked, a form to suggest a
+ * change), then "About this resource" and "Who it's for" beside a map of its locations.
+ * Services with no location (hotlines, online, citywide) get no map and one column.
  */
 export default async function ServiceDetailPage({ params }: ServiceDetailPageProps) {
     const { id } = await params;
@@ -64,7 +65,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
 
     return (
         <div className={`${PAGE} pt-10 pb-16`}>
-            <p className={`${BRAND_LABEL} text-[15px] mb-2`}>Resource</p>
+            <div className="mb-2 flex items-center justify-between gap-4">
+                <p className={`${BRAND_LABEL} text-[15px]`}>Resource</p>
+                <ListButton id={id} name={service.name} withText />
+            </div>
             <h1>{service.name}</h1>
 
             {/* Organization, linked to its page */}

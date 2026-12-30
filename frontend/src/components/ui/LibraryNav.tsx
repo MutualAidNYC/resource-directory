@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BRAND_LABEL, PAGE } from '@/lib/styles';
+import { useSavedList } from '@/lib/savedList';
 import { site } from '@/site.config';
 
 const SECTIONS = [
     { href: '/services', label: 'Resources' },
     { href: '/organizations', label: 'Groups' },
+    { href: '/list', label: 'My list' },
 ] as const;
 
 const LINK = 'border-b-4 py-2 md:pt-3.5 md:pb-2.5 text-secondary no-underline';
@@ -17,6 +19,7 @@ const LINK = 'border-b-4 py-2 md:pt-3.5 md:pb-2.5 text-secondary no-underline';
  * underlined: the list itself is the current page, a service or organization page is inside it.
  */
 export function LibraryNav() {
+    const saved = useSavedList();
     const pathname = usePathname().replace(/\/$/, '');
 
     return (
@@ -40,10 +43,13 @@ export function LibraryNav() {
                         <Link
                             key={href}
                             href={href}
+                            // Its page holds every service: too much to load ahead on every page.
+                            prefetch={href === '/list' ? false : undefined}
                             aria-current={current}
                             className={`${LINK} ${current ? 'border-secondary font-bold' : 'border-transparent font-semibold hover:border-secondary-border'}`}
                         >
                             {label}
+                            {href === '/list' && ` (${saved?.ids.length ?? 0})`}
                         </Link>
                     );
                 })}
