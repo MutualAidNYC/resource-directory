@@ -27,7 +27,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: OrganizationDetailPageProps): Promise<Metadata> {
     const { id } = await params;
     const organization = getOrganization(id);
-    if (!organization) return { title: 'Group not found' };
+    if (!organization) return { title: 'Group / Organization not found' };
     return {
         title: organization.name,
         description: organization.description || `Resources provided by ${organization.name}`,
@@ -71,7 +71,7 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
 
     return (
         <div className={`${PAGE} pt-10 pb-16`}>
-            <p className={`${BRAND_LABEL} text-[15px] mb-2`}>Group</p>
+            <p className={`${BRAND_LABEL} text-[15px] mb-2`}>Group / Organization</p>
             <h1>{organization.name}</h1>
 
             <ContactList

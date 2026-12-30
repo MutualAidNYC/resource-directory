@@ -72,7 +72,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                 <p className="mt-4 text-lg flex items-start gap-2">
                     <Icon name="group" className="w-5 h-5 mt-1 shrink-0" />
                     <span>
-                        Group:{' '}
+                        Group / Organization:{' '}
                         <Link
                             href={`/organizations/${organization.id}`}
                             className="text-accent hover:text-accent-hover underline hover:no-underline"

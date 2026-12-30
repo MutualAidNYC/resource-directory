@@ -139,7 +139,7 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                 // Search key) only closes the keyboard on touch screens, so the results show.
                 <form role="search" onSubmit={handleSubmit} className="w-full max-w-xl">
                     <label htmlFor="org-search" className="sr-only">
-                        Search groups
+                        Search groups and organizations
                     </label>
                     <div className="relative flex items-center">
                         <Icon name="search" className="absolute left-4 w-5 h-5 text-muted" />
@@ -149,8 +149,8 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                             type="text"
                             value={state.q}
                             onChange={(e) => updateQuery(e.target.value)}
-                            placeholder="Search groups"
-                            className="w-full pl-11 pr-12 py-3 rounded-full border border-muted bg-card-bg text-lg"
+                            placeholder="Search groups and organizations"
+                            className="w-full pl-11 pr-12 placeholder-shown:pr-2 placeholder-shown:text-ellipsis py-3 rounded-full border border-muted bg-card-bg text-lg"
                         />
                         {state.q && (
                             <button
@@ -211,7 +211,7 @@ export function OrganizationGrid({
     const list = (
         <>
             {/* So the cards' h3s don't follow the h1 directly. */}
-            <h2 className="sr-only">All groups</h2>
+            <h2 className="sr-only">All groups and organizations</h2>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                 <CountLine ref={countRef} text={count} status={status || count} />
                 {perPage && <div className="ml-auto">{perPage}</div>}
@@ -250,7 +250,7 @@ export function OrganizationGrid({
     return (
         <div className={`${PAGE} pt-10 pb-16`} onClickCapture={onClickCapture}>
             <div className={`${BAR} mb-4`} />
-            <h1 className="mb-6">Groups</h1>
+            <h1 className="mb-6">Groups and Organizations</h1>
 
             {searchBox && <div className="mb-6">{searchBox}</div>}
 

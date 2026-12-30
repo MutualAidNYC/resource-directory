@@ -70,7 +70,7 @@ export function ServiceCard({
                 <p className="mt-1 flex items-start gap-2 text-secondary">
                     <Icon
                         name="group"
-                        label="group"
+                        label="Group / organization"
                         className="w-[18px] h-[18px] mt-0.5 shrink-0"
                     />
                     <span>{organizationName}</span>

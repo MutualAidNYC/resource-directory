@@ -4,7 +4,7 @@ import { listOrganizations } from '@/lib/data';
 import OrganizationsPageClient, { OrganizationGrid } from './OrganizationsPageClient';
 
 export const metadata: Metadata = {
-    title: 'Groups',
+    title: 'Groups and Organizations',
     description: 'Browse groups providing community resources.',
 };
 
