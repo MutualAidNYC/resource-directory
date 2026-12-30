@@ -180,7 +180,7 @@ The base needs:
 - **Publishing.** The `services` filter in `airtable.toml` decides which services are published (Mutual Aid NYC's: `{status} = 'Published'`). Without a filter, every service is published. An organization is shown only if it has a published service. The `organizations` filter can exclude more (Mutual Aid NYC's excludes "Do Not Publish").
 - **Categories.** Services link to `taxonomy_terms`, and each term to its taxonomy in `taxonomies`. Every linked term that belongs to a taxonomy is published. `frontend/src/site.config.ts` sets which taxonomies are filters and tags on the site.
 - **Locations.** Services link to locations only through `service_at_location`. Coordinates are on `locations` (`latitude`, `longitude`). This app doesn't geocode: add coordinates in Airtable.
-- **Service areas** are the areas a service is for, not its location (specified in the `service_areas` field). The API publishes each area's name on the service; `x-order` sets the site's filter order.
+- **Service areas.** Services link to the areas they're for (not where they're located) through `service_areas`. An area's `x-order` sets its place in the site's area filter. Service areas are optional. If every service should have one, set `require_service_area = true` in `airtable.toml` (Mutual Aid NYC's setting), and the build report and digest will list published services without one.
 - **Ids.** Public ids (UUIDs) are made from Airtable record ids, so no id field is needed. Moving records to another base or table changes their ids.
 
 ### Connecting your own base

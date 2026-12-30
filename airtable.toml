@@ -4,6 +4,10 @@
 # Airtable. List only fields the build uses. Tables or fields left out are
 # treated as empty. For another base, edit this file (see the README).
 
+# Set to true if every service should have a service area: the build report and
+# digest then list published services without one. Must stay above the first [table].
+require_service_area = true
+
 # Each [tables.<name>] is an HSDS table. `id` is the Airtable table id
 # (stable if the table is renamed); leave it out to use <name> as the
 # Airtable table name instead. Field names must match Airtable exactly.

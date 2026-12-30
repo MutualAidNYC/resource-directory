@@ -21,7 +21,11 @@ from tests.unit.static_build.sample_build import Pull, build
 pytestmark = pytest.mark.unit
 
 
-def report_for(raw: Pull, schema_problems: list[SchemaProblem] | None = None) -> Report:
+def report_for(
+    raw: Pull,
+    schema_problems: list[SchemaProblem] | None = None,
+    require_service_area: bool = True,
+) -> Report:
     dataset, published, files = build(raw)
     return build_report(
         pull_seconds=1.0,
@@ -30,6 +34,7 @@ def report_for(raw: Pull, schema_problems: list[SchemaProblem] | None = None) ->
         published=published,
         files=files,
         schema_problems=schema_problems or [],
+        require_service_area=require_service_area,
     )
 
 
@@ -49,6 +54,15 @@ def test_report_lists_what_needs_fixing():
     assert report.partial_locations == []
     assert report.shared_service_at_locations == {}
     assert report.service_names == {HOTLINE: "Hotline", ORPHAN: "Orphan"}
+
+
+def test_service_areas_are_checked_only_when_required():
+    title = "Published services with no service area"
+    report = report_for(pull(), require_service_area=False)
+
+    assert f"{title}: 2" in render(report_for(pull()))
+    assert title not in render(report)
+    assert report.service_names == {ORPHAN: "Orphan"}  # named for its missing organization
 
 
 @pytest.mark.parametrize(
