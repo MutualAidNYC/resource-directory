@@ -34,15 +34,6 @@ fail_under = 94
 target-version = "py314"
 line-length = 100
 
-include = [
-    "models/**/*.py",
-    "tests/**/*.py",
-    "data_layer/**/*.py",
-    "application_layer/**/*.py",
-    "static_build/**/*.py",
-    "build_dataset.py",
-]
-
 [tool.ruff.lint]
 # E: pycodestyle errors, F: Pyflakes, I: isort, B: bugbear, UP: pyupgrade
 select = ["E", "F", "I", "B", "UP", "ANN", "W"]

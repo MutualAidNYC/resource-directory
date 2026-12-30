@@ -2,13 +2,11 @@
 The HSDS objects the API publishes (Human Services Data Specification).
 
 Each model has only the fields the build sets; the schemas in schemas/hsds/ list
-the rest. Fields without a value are left out of the output, not written as null:
-HSDS doesn't allow null.
+the rest. Fields without a value are left out of the output, not written as null
+(`dump` in static_build/files.py): HSDS doesn't allow null.
 See: https://docs.openreferral.org/en/latest/hsds/schema_reference.html
 See: https://openreferraluk.org/developers/compliance
 """
-
-from typing import Any
 
 from pydantic import BaseModel
 
@@ -18,27 +16,19 @@ from pydantic import BaseModel
 HSDS_VERSION = "3.3.1"
 
 
-class HSDSModel(BaseModel):
-    """Base for the HSDS objects: model_dump() leaves out fields without a value."""
-
-    def model_dump(self, **kwargs: Any) -> dict[str, Any]:  # noqa: ANN401 (pydantic's own kwargs)
-        kwargs.setdefault("exclude_none", True)
-        return super().model_dump(**kwargs)
-
-
 # ============================================================================
 # Supporting Objects
 # ============================================================================
 
 
-class Phone(HSDSModel):
+class Phone(BaseModel):
     """Phone number details."""
 
     id: str
     number: str
 
 
-class Address(HSDSModel):
+class Address(BaseModel):
     """Address details."""
 
     id: str
@@ -51,7 +41,7 @@ class Address(HSDSModel):
     address_type: str | None = None
 
 
-class Language(HSDSModel):
+class Language(BaseModel):
     """Language availability."""
 
     id: str
@@ -59,14 +49,14 @@ class Language(HSDSModel):
     code: str | None = None
 
 
-class ServiceArea(HSDSModel):
+class ServiceArea(BaseModel):
     """Who a service is for (e.g. a borough), not where it is."""
 
     id: str
     name: str
 
 
-class Attribute(HSDSModel):
+class Attribute(BaseModel):
     """Links a record (here: a service) to a taxonomy term."""
 
     id: str
@@ -80,7 +70,7 @@ class Attribute(HSDSModel):
 # ============================================================================
 
 
-class Taxonomy(HSDSModel):
+class Taxonomy(BaseModel):
     """Taxonomy classification system."""
 
     id: str
@@ -88,7 +78,7 @@ class Taxonomy(HSDSModel):
     description: str | None = None
 
 
-class TaxonomyTerm(HSDSModel):
+class TaxonomyTerm(BaseModel):
     """Term within a taxonomy."""
 
     id: str
@@ -104,7 +94,7 @@ class TaxonomyTerm(HSDSModel):
 # ============================================================================
 
 
-class Location(HSDSModel):
+class Location(BaseModel):
     """Location where services are provided."""
 
     id: str
@@ -115,7 +105,7 @@ class Location(HSDSModel):
     addresses: list[Address] | None = None
 
 
-class OrganizationSummary(HSDSModel):
+class OrganizationSummary(BaseModel):
     """Minimal organization info for embedding."""
 
     id: str
@@ -132,7 +122,7 @@ class Organization(OrganizationSummary):
     locations: list[Location] | None = None
 
 
-class ServiceAtLocation(HSDSModel):
+class ServiceAtLocation(BaseModel):
     """Link between a service and a location."""
 
     id: str
@@ -141,7 +131,7 @@ class ServiceAtLocation(HSDSModel):
     location: Location | None = None
 
 
-class ServiceSummary(HSDSModel):
+class ServiceSummary(BaseModel):
     """Minimal service info for list views."""
 
     id: str

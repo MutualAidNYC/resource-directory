@@ -19,7 +19,7 @@ from application_layer.map import MapData
 from application_layer.organizations import list_organizations
 from application_layer.publish import Published
 from application_layer.services import list_services
-from application_layer.taxonomies import Terms, service_attributes
+from application_layer.taxonomies import Terms
 from data_layer.ids import hsds_id
 from models.hsds import HSDS_VERSION
 from static_build.api_config import ApiConfig
@@ -58,8 +58,7 @@ def worker_data(
         "taxonomies": dump_all(records.taxonomies),
         "taxonomy_terms": dump_all(records.taxonomy_terms),
         "service_terms": {
-            hsds_id("services", s.id): [a.taxonomy_term_id for a in service_attributes(s, terms)]
-            for s in published.services
+            s.id: [a.taxonomy_term_id for a in s.attributes or []] for s in records.services
         },
         "service_search": [
             {

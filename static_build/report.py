@@ -48,7 +48,7 @@ class Report:
     shared_service_at_locations: dict[str, list[str]]
     schema_problems: list[SchemaProblem]
     schema_note: str | None = None  # why the schema check didn't run
-    service_names: dict[str, str] = field(default_factory=dict)  # for services named above
+    service_names: dict[str, str] = field(default_factory=dict)  # service record id → name
     # Public id → (table, Airtable record id), for the records in schema_problems.
     airtable_records: dict[str, tuple[str, str]] = field(default_factory=dict)
 
@@ -67,14 +67,6 @@ def build_report(
     no_area = None
     if require_service_area:
         no_area = [s.id for s in published.services if not s.service_areas]
-    partial = partial_locations(dataset, published)
-    shared = shared_service_at_locations(dataset, published)
-    named = {
-        *published.without_organization,
-        *(no_area or []),
-        *(p.service for p in partial),
-        *(service for services in shared.values() for service in services),
-    }
     return Report(
         pull_seconds=pull_seconds,
         pulled={name: len(rows) for name, rows in tables.items()},
@@ -82,11 +74,11 @@ def build_report(
         skipped=dataset.skipped(),
         without_organization=published.without_organization,
         without_service_area=no_area,
-        partial_locations=partial,
-        shared_service_at_locations=shared,
+        partial_locations=partial_locations(dataset, published),
+        shared_service_at_locations=shared_service_at_locations(dataset, published),
         schema_problems=schema_problems,
         schema_note=schema_note,
-        service_names={s.id: s.name for s in published.services if s.id in named},
+        service_names={s.id: s.name for s in published.services},
         airtable_records=_airtable_records(dataset, {p.record_id for p in schema_problems}),
     )
 

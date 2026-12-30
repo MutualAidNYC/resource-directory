@@ -16,6 +16,7 @@ from tests.unit.static_build.test_build_report import report_for
 pytestmark = pytest.mark.unit
 
 WEBHOOK = "https://hooks.slack.com/services/T000/B000/secret-webhook"
+CONFIG = parse_config({"tables": {"services": {"id": "tblServices", "fields": ["name"]}}})
 
 
 def test_digest_links_each_record_to_fix():
@@ -67,18 +68,16 @@ def test_digest_posts_only_in_the_daily_rebuilds_hour(monkeypatch: pytest.Monkey
     monkeypatch.setattr(build_dataset, "post", lambda webhook, text: posted.append(text))
     settings = Settings(airtable_api_key="key", airtable_base_id="appTest")
     monkeypatch.setattr(build_dataset, "get_settings", lambda: settings)
-    config = parse_config({"tables": {"services": {"id": "tblServices", "fields": ["name"]}}})
-    monkeypatch.setattr(build_dataset, "load_config", lambda: config)
     report = report_for(pull())
     in_hour = datetime(2026, 11, 12, DIGEST_HOUR, 9, tzinfo=UTC)
 
     monkeypatch.delenv("DIGEST_WEBHOOK_URL", raising=False)
-    build_dataset.send_digest(report, in_hour)  # no webhook: a local or test build
+    build_dataset.send_digest(report, CONFIG, in_hour)  # no webhook: a local or test build
     monkeypatch.setenv("DIGEST_WEBHOOK_URL", WEBHOOK)
-    build_dataset.send_digest(report, in_hour + timedelta(hours=1))
+    build_dataset.send_digest(report, CONFIG, in_hour + timedelta(hours=1))
     assert posted == []
 
-    build_dataset.send_digest(report, in_hour)
+    build_dataset.send_digest(report, CONFIG, in_hour)
     assert len(posted) == 1
     assert "https://airtable.com/appTest/tblServices/" in posted[0]
 
@@ -91,7 +90,7 @@ def test_a_bad_webhook_never_fails_the_build(
     monkeypatch.setenv("DIGEST_WEBHOOK_URL", WEBHOOK + "\n")  # pasted with a newline
 
     in_hour = datetime(2026, 11, 12, DIGEST_HOUR, 9, tzinfo=UTC)
-    build_dataset.send_digest(report_for(pull()), in_hour)
+    build_dataset.send_digest(report_for(pull()), CONFIG, in_hour)
 
     err = capsys.readouterr().err
     assert "Digest not posted" in err

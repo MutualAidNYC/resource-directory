@@ -43,7 +43,7 @@ from application_layer.map import MapData, map_data
 from application_layer.publish import select
 from application_layer.taxonomies import Terms
 from config import get_settings
-from data_layer.airtable_config import REPO_ROOT, load_config
+from data_layer.airtable_config import REPO_ROOT, AirtableConfig, load_config
 from data_layer.dataset import Dataset
 from data_layer.loader import AirtableLoadError, load_tables
 from static_build.api_config import load_api_config
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         api_config = load_api_config()
         airtable_config = load_config()
-        tables = pull_from_airtable()
+        tables = pull_from_airtable(airtable_config)
     # ValueError covers missing settings and a bad airtable.toml (AirtableConfigError) or
     # api.toml; OSError, a file that can't be read.
     except (AirtableLoadError, OSError, ValueError) as e:
@@ -111,11 +111,11 @@ def main(argv: list[str] | None = None) -> int:
         schema_note=note,
     )
     print(render(report))
-    send_digest(report, datetime.now(UTC))
+    send_digest(report, airtable_config, datetime.now(UTC))
     return 0
 
 
-def pull_from_airtable() -> dict[str, list[dict[str, Any]]]:
+def pull_from_airtable(config: AirtableConfig) -> dict[str, list[dict[str, Any]]]:
     """Every configured table, fetched with the settings in .env / the environment."""
     try:
         settings = get_settings()
@@ -123,11 +123,10 @@ def pull_from_airtable() -> dict[str, list[dict[str, Any]]]:
         # Name the settings only: pydantic's own message echoes the other values, the key too.
         missing = ", ".join(str(err["loc"][0]).upper() for err in e.errors())
         raise ValueError(f"missing or invalid settings: {missing}") from None
-    config = load_config()
     return load_tables(settings.airtable_api_key, settings.airtable_base_id, config)
 
 
-def send_digest(report: Report, now: datetime) -> None:
+def send_digest(report: Report, config: AirtableConfig, now: datetime) -> None:
     """Post the digest from production builds in the daily rebuild's hour: about once a day."""
     # From the environment only, not .env, so local builds never post.
     webhook = os.environ.get("DIGEST_WEBHOOK_URL")
@@ -137,9 +136,8 @@ def send_digest(report: Report, now: datetime) -> None:
         return
     # Never fatal: the files are written, and a failed build wouldn't deploy them.
     try:
-        settings = get_settings()
-        tables = load_config().tables
-        text = digest(report, settings.airtable_base_id, {n: t.id for n, t in tables.items()})
+        table_ids = {name: table.id for name, table in config.tables.items()}
+        text = digest(report, get_settings().airtable_base_id, table_ids)
         if text:
             post(webhook, text)
     except Exception as e:

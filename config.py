@@ -1,4 +1,5 @@
 """The build's settings, read from the environment or `.env`."""
+
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict

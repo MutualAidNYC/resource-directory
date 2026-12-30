@@ -12,7 +12,7 @@ and a 429 waits that out before retrying.
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from typing import Any
 from urllib.parse import quote
 
@@ -39,29 +39,23 @@ def load_tables(
     api_key: str,
     base_id: str,
     config: AirtableConfig,
-    tables: Iterable[str] | None = None,
     *,
     client: httpx.Client | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> dict[str, list[Record]]:
-    """Fetch every record of each table.
+    """Fetch every record of each table in `config` (see airtable_config.load_config).
 
-    Returns {table name: [{"id": "rec…", "fields": {…}}, …]}. Defaults to all
-    tables in `config` (see airtable_config.load_config). `client` and
+    Returns {table name: [{"id": "rec…", "fields": {…}}, …]}. `client` and
     `sleep` are for tests.
     """
     if not api_key or not base_id:
         raise ValueError("api_key and base_id are required")
-    names = list(tables) if tables is not None else list(config.tables)
-    unknown = [n for n in names if n not in config.tables]
-    if unknown:
-        raise ValueError(f"Not in the Airtable config: {', '.join(unknown)}")
 
     own_client = client is None
     http = client or httpx.Client(timeout=TIMEOUT)
     try:
         loader = _Loader(http, api_key, base_id, sleep)
-        return {name: loader.fetch_table(config.tables[name]) for name in names}
+        return {name: loader.fetch_table(table) for name, table in config.tables.items()}
     finally:
         if own_client:
             http.close()

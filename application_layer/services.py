@@ -18,9 +18,10 @@ STATUS = "active"  # every published service; HSDS: active, inactive, defunct, â
 
 def service_summary(service: ServiceResponse, published: Published) -> ServiceSummary:
     """A service in the list of all services."""
+    organization = published.organization_for(service)
     return ServiceSummary(
         id=hsds_id("services", service.id),
-        organization_id=_organization_id(service, published),
+        organization_id=hsds_id("organizations", organization.id) if organization else None,
         name=service.name,
         status=STATUS,
         description=service.description,
@@ -41,25 +42,13 @@ def service_detail(
 ) -> Service:
     """One service with its phones, languages, service areas, locations and categories."""
     return Service(
-        id=hsds_id("services", service.id),
-        organization_id=_organization_id(service, published),
-        name=service.name,
-        status=STATUS,
-        description=service.description,
-        url=service.url,
-        email=service.email,
-        assured_date=service.assured_date,
+        **dict(service_summary(service, published)),
         phones=records.phones(dataset, service.phones),
         languages=records.languages(dataset, service.languages),
         service_areas=records.service_areas(dataset, service.service_areas),
         service_at_locations=_service_at_locations(service, dataset),
         attributes=service_attributes(service, terms),
     )
-
-
-def _organization_id(service: ServiceResponse, published: Published) -> str | None:
-    organization = published.organization_for(service)
-    return hsds_id("organizations", organization.id) if organization else None
 
 
 def _service_at_locations(service: ServiceResponse, dataset: Dataset) -> list[ServiceAtLocation]:
