@@ -46,10 +46,11 @@ it('orders by organization, then name, with no organization last', () => {
     ]);
 });
 
+const choices = DETAILS.filter((d) => !d.always).length;
 it.each([
     [[], 'All details'],
     [DETAILS.filter((d) => !d.contact).map((d) => d.label), 'Contact info only'],
-    [['Community'], `${DETAILS.length - 1} of ${DETAILS.length} details`],
+    [['Community'], `${choices - 1} of ${choices} details`],
 ])('says what the list shows with %j hidden', (hidden, says) => {
     const html = renderToStaticMarkup(createElement(DetailsMenu, { hidden, onChange: () => {} }));
     expect(html.replace(/<[^>]+>/g, '')).toBe(`Show ${says}`);

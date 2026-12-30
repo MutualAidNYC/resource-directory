@@ -10,14 +10,27 @@ export interface Detail {
     values: (service: ListedService) => string[];
     /** Kept with "Contact info only": whose it is, and how to reach it. */
     contact?: boolean;
+    /** Not a choice in the Show menu. */
+    always?: boolean;
     /** What the page links it as. */
     link?: 'phone' | 'email' | 'website';
 }
 
 /** What a list says about a service, after its name: on the page, in the text and in the CSV. */
 export const DETAILS: Detail[] = [
-    { label: 'Group / org', values: (s) => filled(s.organization_name), contact: true },
-    { label: 'Website', values: (s) => filled(s.website), contact: true, link: 'website' },
+    {
+        label: 'Group / org',
+        values: (s) => filled(s.organization_name),
+        contact: true,
+        always: true,
+    },
+    {
+        label: 'Website',
+        values: (s) => filled(s.website),
+        contact: true,
+        always: true,
+        link: 'website',
+    },
     { label: 'Description', values: (s) => filled(s.description) },
     ...site.categories.map(({ label, param }): Detail => ({
         label,

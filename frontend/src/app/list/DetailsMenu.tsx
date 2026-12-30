@@ -1,14 +1,17 @@
 import { CheckboxList } from '@/components/ui/CheckboxList';
 import { Icon } from '@/components/ui/Icon';
 import { Toggle } from '@/components/ui/Toggle';
-import { CONTACT_DETAILS, DETAILS } from '@/lib/listFile';
+import { CONTACT_DETAILS, DETAILS, type Detail } from '@/lib/listFile';
 import { useDisclosure } from '@/lib/useDisclosure';
 
-const ALL = DETAILS.map(({ label }) => label);
+const choices = (details: Detail[]) =>
+    details.filter(({ always }) => !always).map(({ label }) => label);
+
+const ALL = choices(DETAILS);
 
 const QUICK_PICKS: Record<string, string[]> = {
     'All details': ALL,
-    'Contact info only': CONTACT_DETAILS.map(({ label }) => label),
+    'Contact info only': choices(CONTACT_DETAILS),
 };
 
 interface DetailsMenuProps {
@@ -18,7 +21,7 @@ interface DetailsMenuProps {
 }
 
 /**
- * "Show All details ⌄": opens into quick picks and a checkbox for each detail. The menu is
+ * "Show All details ⌄": opens into quick picks and a checkbox for each choice. The menu is
  * placed by the nearest `relative` parent, so it can be as wide as the page on phones.
  */
 export function DetailsMenu({ hidden, onChange }: DetailsMenuProps) {
