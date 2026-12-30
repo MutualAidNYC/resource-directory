@@ -8,7 +8,7 @@ const filled = (...texts: (string | undefined)[]): string[] =>
 export interface Detail {
     label: string;
     values: (service: ListedService) => string[];
-    /** Kept with "Contact info only": how to reach it, and who it's for. */
+    /** Kept with "Contact info only": whose it is, and how to reach it. */
     contact?: boolean;
     /** What the page links it as. */
     link?: 'phone' | 'email' | 'website';
@@ -26,11 +26,7 @@ export const DETAILS: Detail[] = [
             return filled(names.join(', '));
         },
     })),
-    {
-        label: 'Who it’s for (area)',
-        values: (s) => filled(s.service_areas.join(', ')),
-        contact: true,
-    },
+    { label: 'Who it’s for (area)', values: (s) => filled(s.service_areas.join(', ')) },
     {
         label: 'Phone',
         values: (s) => s.phones.map((phone) => phoneLink(phone).text),

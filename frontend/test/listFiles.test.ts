@@ -89,8 +89,10 @@ describe('toText', () => {
             expect(source).toContain(credit);
     });
 
-    it('leaves out all but how to reach it, and who it is for, when it is contact info only', () => {
+    it('leaves out all but whose it is and how to reach it when it is contact info only', () => {
         const full = {
+            organization_name: 'Fridge Friends',
+            phones: ['311'],
             description: 'Meals',
             assured_date: '2026-01-02',
             service_areas: ['Bronx'],
@@ -98,8 +100,8 @@ describe('toText', () => {
         };
         expect(text(full)).toMatch(/Meals[^]*January 2, 2026/);
         const short = text(full, CONTACT_DETAILS);
-        expect(short).not.toMatch(/Meals|2026|Food, Legal|Youth/);
-        expect(short).toContain('Bronx');
+        expect(short).not.toMatch(/Meals|2026|Bronx|Food, Legal|Youth/);
+        expect(short).toContain('Group / org: Fridge Friends\nPhone: 311');
     });
 
     it('has every category', () => {
