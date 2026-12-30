@@ -53,14 +53,6 @@ export function LibraryNav() {
                         </Link>
                     );
                 })}
-                {site.submitUrl && (
-                    <a
-                        href={site.submitUrl}
-                        className={`${LINK} border-transparent font-semibold hover:border-secondary-border`}
-                    >
-                        Submit a resource
-                    </a>
-                )}
             </div>
         </nav>
     );
