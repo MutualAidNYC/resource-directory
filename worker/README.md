@@ -44,7 +44,7 @@ A second Cron Trigger runs `src/alerts.ts` every hour. It posts to Slack when ru
 | Root directory | `worker` |
 | Build command | `cd .. && bash worker/scripts/build.sh` |
 | Deploy command | `npx wrangler deploy --env=""` (the top-level settings, not `env.preview`) |
-| Build variables | `AIRTABLE_BASE_ID`, `PRODUCTION_URL` (this site's address, for share previews) |
+| Build variables | `AIRTABLE_BASE_ID`, `PRODUCTION_URL` (this site's address, for share previews). `AIRTABLE_CONFIG` if you use your own copy of `airtable.toml`; commit the copy |
 | Build secrets | `AIRTABLE_API_KEY`, and `DIGEST_WEBHOOK_URL` (a Slack incoming webhook for the daily digest of records to fix). Each a build variable set to encrypted |
 | Deploy hook | One, on `main`. Its URL is a secret |
 | Runtime secrets | `DEPLOY_HOOK_URL`: the hook's URL, for the daily rebuild. For the hourly check: `ALERTS_WEBHOOK_URL` (a Slack incoming webhook), `ANALYTICS_API_TOKEN` (an API token that can only read account analytics) and `ACCOUNT_ID` |

@@ -1,11 +1,12 @@
 import dataclasses
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
 
 import build_dataset
+from build_dataset import DIGEST_HOUR
 from config import Settings
 from static_build.digest import MAX_LINES, digest, post
 from tests.unit.application_layer.sample_pull import HOTLINE, ORPHAN, pull
@@ -63,18 +64,21 @@ def test_post_errors_leave_out_the_webhook_url(answer: Callable[[httpx.Request],
 def test_digest_posts_only_in_the_daily_rebuilds_hour(monkeypatch: pytest.MonkeyPatch):
     posted: list[str] = []
     monkeypatch.setattr(build_dataset, "post", lambda webhook, text: posted.append(text))
-    settings = Settings(airtable_api_key="key", airtable_base_id="appTest")
+    # airtable_config: not the one in .env, which may have no table ids.
+    settings = Settings(
+        airtable_api_key="key", airtable_base_id="appTest", airtable_config="airtable.toml"
+    )
     monkeypatch.setattr(build_dataset, "get_settings", lambda: settings)
     report = report_for(pull())
-    at = lambda hour: datetime(2026, 11, 12, hour, 9, tzinfo=UTC)  # noqa: E731
+    in_hour = datetime(2026, 11, 12, DIGEST_HOUR, 9, tzinfo=UTC)
 
     monkeypatch.delenv("DIGEST_WEBHOOK_URL", raising=False)
-    build_dataset.send_digest(report, at(10))  # no webhook: a local or test build
+    build_dataset.send_digest(report, in_hour)  # no webhook: a local or test build
     monkeypatch.setenv("DIGEST_WEBHOOK_URL", WEBHOOK)
-    build_dataset.send_digest(report, at(11))
+    build_dataset.send_digest(report, in_hour + timedelta(hours=1))
     assert posted == []
 
-    build_dataset.send_digest(report, at(10))
+    build_dataset.send_digest(report, in_hour)
     assert len(posted) == 1
     assert "https://airtable.com/appTest/tbl" in posted[0]  # table ids from airtable.toml
 
@@ -86,7 +90,8 @@ def test_a_bad_webhook_never_fails_the_build(
     monkeypatch.setattr(build_dataset, "get_settings", lambda: settings)
     monkeypatch.setenv("DIGEST_WEBHOOK_URL", WEBHOOK + "\n")  # pasted with a newline
 
-    build_dataset.send_digest(report_for(pull()), datetime(2026, 11, 12, 10, 9, tzinfo=UTC))
+    in_hour = datetime(2026, 11, 12, DIGEST_HOUR, 9, tzinfo=UTC)
+    build_dataset.send_digest(report_for(pull()), in_hour)
 
     err = capsys.readouterr().err
     assert "Digest not posted" in err

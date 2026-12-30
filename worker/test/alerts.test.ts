@@ -41,8 +41,12 @@ function fake(rows: Rows, analytics?: Response) {
 describe('wrangler.jsonc', () => {
     const config = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''));
 
-    it('has a Cron Trigger for each job, and none on the preview Worker', () => {
-        expect(config.triggers.crons).toEqual([HOURLY_CHECK, DAILY_REBUILD]);
+    it('has Cron Triggers only for the jobs, and none on the preview Worker', () => {
+        expect(config.triggers.crons).toContain(DAILY_REBUILD);
+        // The hourly check is optional (worker/README.md).
+        expect([HOURLY_CHECK, DAILY_REBUILD]).toEqual(
+            expect.arrayContaining(config.triggers.crons),
+        );
         expect(config.env.preview.triggers.crons).toEqual([]);
     });
 
@@ -59,7 +63,7 @@ describe('failures', () => {
             {
                 variables: {
                     accountTag: 'acct',
-                    scriptName: 'resource-directory',
+                    scriptName: SCRIPT_NAME,
                     start: '2026-11-11T11:12:00.000Z',
                     end: '2026-11-11T12:12:00.000Z',
                 },
@@ -91,16 +95,6 @@ describe('failures', () => {
         await expect(failures({ ALERTS_WEBHOOK_URL: WEBHOOK }, NOW, fake([]).post)).rejects.toThrow(
             'ANALYTICS_API_TOKEN',
         );
-    });
-
-    it('throws on an API error, without the token', async () => {
-        const error = await failures(
-            ENV,
-            NOW,
-            fake([], new Response(null, { status: 403 })).post,
-        ).catch((e: Error) => e);
-        expect((error as Error).message).toContain('403');
-        expect((error as Error).message).not.toContain('secret-token');
     });
 
     it('throws on a GraphQL error', async () => {
@@ -156,6 +150,7 @@ describe('check', () => {
         expect(slack).toHaveLength(1);
         expect(slack[0]).toContain("couldn't count errors");
         expect(slack[0]).toContain('403');
+        expect(slack[0]).not.toContain('secret-token');
     });
 
     it('throws without the webhook', async () => {

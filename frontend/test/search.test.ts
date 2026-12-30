@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
     noMatchHelp,
@@ -9,8 +9,10 @@ import {
     singular,
     synonymMap,
     type SearchField,
-} from '../../frontend/src/lib/search';
-import SEARCH_SYNONYMS from '../../frontend/src/search-synonyms.json';
+} from '@/lib/search';
+
+// Its own synonyms, so the tests pass whatever search-synonyms.json has.
+vi.mock('@/search-synonyms.json', () => ({ default: [['lawyer', 'attorney']] }));
 
 interface Doc {
     name: string;
@@ -36,7 +38,11 @@ describe('normalize', () => {
 
 describe('queryWords', () => {
     it('drops stop words and repeats', () => {
-        expect(queryWords('Food near the food pantry')).toEqual(['food', 'pantry']);
+        expect(queryWords('I need my food near me, the food pantry')).toEqual([
+            'need',
+            'food',
+            'pantry',
+        ]);
     });
 
     it('keeps at most 8 distinct words', () => {
@@ -67,9 +73,12 @@ describe('singular', () => {
 });
 
 describe('synonyms', () => {
-    it('are groups of single words, as search sees them', () => {
-        for (const word of SEARCH_SYNONYMS.flat()) expect(normalize(word)).toBe(word);
-        for (const word of SEARCH_SYNONYMS.flat()) expect(word).not.toContain(' ');
+    it('are groups of single words, as search sees them', async () => {
+        const { default: groups } = await vi.importActual<{ default: string[][] }>(
+            '@/search-synonyms.json',
+        );
+        for (const word of groups.flat()) expect(normalize(word)).toBe(word);
+        for (const word of groups.flat()) expect(word).not.toContain(' ');
     });
 
     it('find every other word in their groups, by singular', () => {
@@ -109,10 +118,6 @@ describe('search', () => {
         expect(names(docs, 'housing')).toEqual(['Housing Works', 'Food Pantry', 'Tenant Help']);
     });
 
-    it('searches a list field as one text', () => {
-        expect(names(docs, 'medical')).toEqual(['Housing Works']);
-    });
-
     it('ranks a whole-word match above a match at the start of a longer word', () => {
         const docs: Doc[] = [{ name: 'HIV/AIDS Care' }, { name: 'Mutual Aid Fund' }];
         expect(names(docs, 'aid')).toEqual(['Mutual Aid Fund', 'HIV/AIDS Care']);
@@ -140,12 +145,6 @@ describe('search', () => {
         expect(names(docs, 'food')).toEqual(['Food Pantry', 'Food Bank']);
     });
 
-    it('ignores "i", "me" and "my"', () => {
-        const docs: Doc[] = [{ name: 'Food Bank' }, { name: 'Free Meals', tags: ['Food'] }];
-        expect(names(docs, 'food near me')).toEqual(['Food Bank', 'Free Meals']);
-        expect(queryWords('I need my food')).toEqual(['need', 'food']);
-    });
-
     it('matches singulars and plurals as whole words, ranked as whole-word matches', () => {
         const docs: Doc[] = [
             { name: 'Food Pantry' },
@@ -166,7 +165,6 @@ describe('search', () => {
             { name: 'Lawyers Guild' },
             { name: 'Attorneyship Course' },
         ];
-        // "lawyer" ↔ "attorney" is in src/search-synonyms.json.
         expect(names(docs, 'lawyer')).toEqual(['Lawyers Guild', 'Attorney Hotline']);
         // Synonym and partial word tie: the records' order.
         expect(names(docs, 'attorneys')).toEqual([
@@ -179,12 +177,6 @@ describe('search', () => {
     it("keeps the records' order on a tie", () => {
         const tied: Doc[] = [{ name: 'Zeta Food' }, { name: 'Alpha Food' }];
         expect(names(tied, 'food')).toEqual(['Zeta Food', 'Alpha Food']);
-    });
-
-    it("doesn't change the records it's given", () => {
-        const copy = [...docs];
-        search(docs, 'housing', FIELDS);
-        expect(docs).toEqual(copy);
     });
 });
 

@@ -9,8 +9,9 @@
     "dev": "next dev",
     "build": "next build",
     "lint": "eslint",
-    "format": "prettier --write src",
-    "format:check": "prettier --check src",
+    "test": "vitest run",
+    "format": "prettier --write src test",
+    "format:check": "prettier --check src test",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "eslint-config-next": "16.4.3",
     "prettier": "3.10.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "5.0.5"
   }
 }

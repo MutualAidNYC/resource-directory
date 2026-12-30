@@ -17,7 +17,7 @@ export function placeName(name: string | undefined, address = ''): string | unde
 
 /**
  * Adds every service's addresses and pins to the map data, from its HSDS locations. A
- * location without coordinates gets no pin. Tested in worker/test/locations.test.ts.
+ * location without coordinates gets no pin.
  */
 export function addLocations(map: MapData, services: Service[]): void {
     const byId = new Map(services.map((s) => [s.id, s]));

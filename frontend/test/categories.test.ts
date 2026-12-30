@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { addCategories } from '../../frontend/src/lib/categories';
-import type { Download, MapData } from '../../frontend/src/lib/types';
+import { addCategories } from '@/lib/categories';
+import type { Download, MapData } from '@/lib/types';
 
 const NEED = { taxonomy: 'Need', param: 'category' } as const;
 const COMMUNITY = { taxonomy: 'Community', param: 'community' } as const;
