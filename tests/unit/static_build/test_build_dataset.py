@@ -80,6 +80,21 @@ def test_a_failed_pull_fails_the_build(
     assert not (tmp_path / "dist").exists()
 
 
+def test_a_missing_setting_is_named_without_the_other_values(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    monkeypatch.chdir(tmp_path)  # away from .env
+    monkeypatch.setenv("AIRTABLE_API_KEY", "secret-key")
+    monkeypatch.delenv("AIRTABLE_BASE_ID", raising=False)
+    build_dataset.get_settings.cache_clear()
+
+    assert build_dataset.main(["--out", str(tmp_path / "dist")]) == 1
+
+    err = capsys.readouterr().err
+    assert "AIRTABLE_BASE_ID" in err
+    assert "secret-key" not in err
+
+
 def test_a_file_name_cannot_write_outside_api(tmp_path: Path):
     # e.g. an id read from an Airtable field, if ids ever stop being UUIDs
     with pytest.raises(ValueError, match="refusing to write outside"):

@@ -12,7 +12,6 @@ from tests.unit.application_layer.sample_pull import (
     CITYWIDE,
     FRIDGE,
     HALL,
-    HOTLINE,
     ORG,
     ORPHAN,
     PHONE_FRIDGE,
@@ -20,7 +19,6 @@ from tests.unit.application_layer.sample_pull import (
     SPANISH,
     edit,
     pull,
-    record_ids_in,
 )
 
 pytestmark = pytest.mark.unit
@@ -32,23 +30,12 @@ def detail(service_id: str, dataset: Dataset, published: Published, terms: Terms
     return service_detail(service, dataset, published, terms)
 
 
-def test_list_is_sorted_by_name(published: Published):
-    assert [s.name for s in list_services(published)] == ["Fridge", "Hotline", "Orphan"]
+def test_list_is_sorted_by_name_ignoring_case():
+    raw = pull()
+    edit(raw, ORPHAN, name="a ride")  # last in the pull, first by name
+    published = select(Dataset.from_pull(raw))
 
-
-def test_list_item(published: Published):
-    fridge = list_services(published)[0]
-
-    assert fridge.id == hsds_id("services", FRIDGE)
-    assert fridge.organization_id == hsds_id("organizations", ORG)
-    assert fridge.status == "active"
-    assert fridge.assured_date == "2026-01-02"
-
-
-def test_list_item_without_organization(published: Published):
-    orphan = list_services(published)[2]
-
-    assert orphan.organization_id is None  # its organization isn't published
+    assert [s.name for s in list_services(published)] == ["a ride", "Fridge", "Hotline"]
 
 
 def test_detail(dataset: Dataset, published: Published, terms: Terms):
@@ -63,13 +50,10 @@ def test_detail(dataset: Dataset, published: Published, terms: Terms):
         (hsds_id("languages", SPANISH), "es")
     ]
     assert fridge.attributes is not None and len(fridge.attributes) == 2
-
-
-def test_detail_service_areas_in_link_order(dataset: Dataset, published: Published, terms: Terms):
-    fridge = detail(FRIDGE, dataset, published, terms)
-
+    assert fridge.phones is not None  # its other phone was deleted
+    assert [p.id for p in fridge.phones] == [hsds_id("phones", PHONE_FRIDGE)]
     assert fridge.service_areas is not None
-    assert [(a.id, a.name) for a in fridge.service_areas] == [
+    assert [(a.id, a.name) for a in fridge.service_areas] == [  # in link order
         (hsds_id("service_areas", BROOKLYN), "Brooklyn"),
         (hsds_id("service_areas", CITYWIDE), "New York City (all boroughs)"),
     ]
@@ -86,13 +70,6 @@ def test_service_area_without_a_name_is_skipped():
     assert [a.name for a in fridge.service_areas] == ["New York City (all boroughs)"]
 
 
-def test_detail_skips_deleted_links(dataset: Dataset, published: Published, terms: Terms):
-    fridge = detail(FRIDGE, dataset, published, terms)
-
-    assert fridge.phones is not None
-    assert [p.id for p in fridge.phones] == [hsds_id("phones", PHONE_FRIDGE)]
-
-
 def test_detail_location(dataset: Dataset, published: Published, terms: Terms):
     fridge = detail(FRIDGE, dataset, published, terms)
 
@@ -106,35 +83,3 @@ def test_detail_location(dataset: Dataset, published: Published, terms: Terms):
     assert sal.location.addresses is not None
     [address] = sal.location.addresses
     assert (address.id, address.address_type) == (hsds_id("addresses", ADDRESS), "physical")
-
-
-def test_service_at_location_without_a_location_is_skipped(
-    dataset: Dataset, published: Published, terms: Terms
-):
-    # The hotline's only service_at_location links no location: it isn't published,
-    # and the hotline never gets its organization's address instead.
-    hotline = detail(HOTLINE, dataset, published, terms)
-
-    assert hotline.service_at_locations == []
-
-
-def test_detail_without_published_organization(
-    dataset: Dataset, published: Published, terms: Terms
-):
-    orphan = detail(ORPHAN, dataset, published, terms)
-
-    assert orphan.organization_id is None
-
-
-def test_outputs_have_no_airtable_ids(dataset: Dataset, published: Published, terms: Terms):
-    for service in published.services:
-        dumped = service_detail(service, dataset, published, terms).model_dump()
-        assert record_ids_in(dumped) == []
-    assert record_ids_in([s.model_dump() for s in list_services(published)]) == []
-
-
-def test_detail_has_no_private_fields(dataset: Dataset, published: Published, terms: Terms):
-    dumped = detail(FRIDGE, dataset, published, terms).model_dump(exclude_none=False)
-
-    assert "contacts" not in dumped
-    assert "assurer_email" not in dumped

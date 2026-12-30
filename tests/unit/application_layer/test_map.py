@@ -8,6 +8,7 @@ from tests.unit.application_layer.sample_pull import (
     ADDRESS,
     FRIDGE,
     HALL,
+    ORPHAN,
     SAL_FRIDGE,
     edit,
     pull,
@@ -71,12 +72,12 @@ def test_an_address_two_locations_share_is_listed_once():
 
 def test_services_are_in_name_order_like_the_api():
     raw = pull()
-    edit(raw, FRIDGE, name="zebra Fridge")  # first in the pull, last by name (case ignored)
+    edit(raw, ORPHAN, name="a ride")  # last in the pull, first by name (case ignored)
     dataset = Dataset.from_pull(raw)
 
     services = map_data(dataset, select(dataset)).services
 
-    assert [s.name for s in services] == ["Hotline", "Orphan", "zebra Fridge"]
+    assert [s.name for s in services] == ["a ride", "Fridge", "Hotline"]
 
 
 def test_service_areas_in_airtable_order(dataset: Dataset, published: Published):

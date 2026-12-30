@@ -22,19 +22,6 @@ def settings() -> Settings:
         pytest.skip("AIRTABLE_API_KEY / AIRTABLE_BASE_ID not set")
 
 
-def test_loads_service_areas(settings: Settings):
-    config = load_config(settings.airtable_config)
-
-    result = load_tables(
-        settings.airtable_api_key, settings.airtable_base_id, config, ["service_areas"]
-    )
-
-    rows = result["service_areas"]
-    assert rows
-    assert all(r["id"].startswith("rec") for r in rows)
-    assert any(r["fields"].get("name") for r in rows)
-
-
 def test_full_pull(settings: Settings):
     """Airtable rejects unknown field names (422), so this catches typos in
     airtable.toml and bad filter formulas. Pulls every configured table."""
@@ -43,3 +30,4 @@ def test_full_pull(settings: Settings):
     result = load_tables(settings.airtable_api_key, settings.airtable_base_id, config)
 
     assert set(result) == set(config.tables)
+    assert result["services"]

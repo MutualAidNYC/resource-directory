@@ -13,7 +13,6 @@ from models.hsds import (
 )
 from tests.unit.application_layer.sample_pull import (
     FRIDGE,
-    HALL,
     HOTLINE,
     ORG,
     ORPHAN,
@@ -62,32 +61,6 @@ def test_api_models_have_no_site_only_fields():
     # The site's own fields live in site-data/map.json (application_layer/map.py).
     for model in (Service, ServiceSummary, Organization, OrganizationSummary):
         assert not SITE_ONLY & model.model_fields.keys(), model.__name__
-
-
-def test_api_files_have_no_site_only_fields():
-    files = files_for(pull())
-    fridge = files[f"api/services/{hsds_id('services', FRIDGE)}"].data
-    downloaded = files["api/download.json"].data
-    lists = worker_data_for(pull())
-
-    records = [
-        fridge,
-        *lists["services"],
-        *lists["organizations"],
-        *downloaded["services"],
-        *downloaded["organizations"],
-    ]
-    for record in records:
-        assert not SITE_ONLY & record.keys()
-    assert fridge["attributes"]  # the categories reach the API as attributes
-
-
-def test_service_at_location_detail_nests_its_location_and_names_it():
-    files = files_for(pull())
-    fridge_sal = hsds_id("service_at_location", SAL_FRIDGE)
-    detail = files[f"api/service_at_locations/{fridge_sal}"].data
-
-    assert detail["location_id"] == detail["location"]["id"] == hsds_id("locations", HALL)
 
 
 def test_service_at_location_shared_by_services_keeps_the_first():

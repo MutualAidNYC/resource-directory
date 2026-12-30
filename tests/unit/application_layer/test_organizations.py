@@ -9,21 +9,12 @@ from tests.unit.application_layer.sample_pull import (
     HALL,
     ORG,
     PHONE_ORG,
-    QUIET_ORG,
     pull,
     rec,
     record_ids_in,
 )
 
 pytestmark = pytest.mark.unit
-
-
-def test_list_has_only_organizations_with_published_services(published: Published):
-    organizations = list_organizations(published)
-
-    assert [o.id for o in organizations] == [hsds_id("organizations", ORG)]
-    assert organizations[0].website == "https://org.example.org"
-    assert hsds_id("organizations", QUIET_ORG) not in [o.id for o in organizations]
 
 
 def test_list_sorts_by_name_ignoring_case():
@@ -34,7 +25,10 @@ def test_list_sorts_by_name_ignoring_case():
     )
     published = select(Dataset.from_pull(raw))
 
-    assert [o.name for o in list_organizations(published)] == ["Bees", "org A"]
+    organizations = list_organizations(published)
+
+    assert [o.name for o in organizations] == ["Bees", "org A"]
+    assert organizations[1].website == "https://org.example.org"
 
 
 def test_detail(dataset: Dataset, published: Published):

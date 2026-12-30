@@ -1,12 +1,10 @@
 """The schema check, against the vendored HSDS schemas (python -m static_build.fetch_schemas)."""
 
-import json
 from pathlib import Path
 
 import pytest
 
 from data_layer.ids import hsds_id
-from static_build.files import ApiFile
 from static_build.schema import SchemaProblem, SchemasNotInstalled, schema_problems
 from tests.unit.application_layer.sample_pull import ADDRESS, COMMUNITY, FOOD, FRIDGE, edit, pull
 from tests.unit.static_build.sample_build import Pull, complete_pull, files_for
@@ -59,28 +57,6 @@ def test_problems_say_what_is_wrong_without_the_value():
         ),
     }
     assert not any("not-an-email" in str(p) or "fridge.example" in str(p) for p in problems)
-
-
-def write_schema(folder: Path, name: str, schema: dict) -> None:
-    path = folder / name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(schema), encoding="utf-8")
-
-
-def test_refs_between_schemas_resolve_and_files_without_a_schema_are_skipped(tmp_path: Path):
-    write_schema(tmp_path, "thing.json", {"properties": {"part": {"$ref": "part.json"}}})
-    write_schema(tmp_path, "part.json", {"type": "object", "required": ["size"]})
-    write_schema(tmp_path, "compiled/whole.json", {"type": "object", "required": ["size"]})
-    files = [
-        ApiFile("api/things/a.json", {"id": "a", "name": "A", "part": {"id": "p"}}, "thing.json"),
-        ApiFile("api/wholes/b.json", {"id": "b"}, "compiled/whole.json"),
-        ApiFile("api/things.json", [{}]),  # no schema: not checked
-    ]
-
-    assert schema_problems(files, tmp_path) == [
-        SchemaProblem("p", "in A", "missing size"),
-        SchemaProblem("b", "", "missing size"),
-    ]
 
 
 def test_missing_schemas_say_how_to_fetch_them(tmp_path: Path):

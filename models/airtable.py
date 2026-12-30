@@ -8,7 +8,7 @@ The fields are the ones airtable.toml requests: add a field in both places.
 
 from typing import Annotated
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 
 def _first(value: object) -> object:
@@ -20,9 +20,6 @@ def _first(value: object) -> object:
 
 # A single value Airtable sends as a one-item list (a link or a multi-select).
 FirstOf = Annotated[str | None, BeforeValidator(_first)]
-
-# For models with a `validation_alias` (the Airtable name): also accept the app's own name.
-BY_NAME = ConfigDict(validate_by_name=True)
 
 
 class OrganizationResponse(BaseModel):
@@ -99,8 +96,6 @@ class LanguageResponse(BaseModel):
 class ServiceAreaResponse(BaseModel):
     """Who a service is for (e.g. a borough), not where it is."""
 
-    model_config = BY_NAME
-
     id: str
     name: str | None = None
     order: float | None = Field(default=None, validation_alias="x-order")  # order in filters
@@ -113,8 +108,6 @@ class TaxonomyResponse(BaseModel):
 
 
 class TaxonomyTermResponse(BaseModel):
-    model_config = BY_NAME
-
     id: str
     name: str
     description: str | None = None

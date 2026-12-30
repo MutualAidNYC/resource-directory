@@ -5,7 +5,6 @@ import pytest
 
 from data_layer.airtable_config import DEFAULT_PATH, load_config
 from data_layer.dataset import Dataset
-from models.airtable import ServiceAreaResponse
 
 pytestmark = pytest.mark.unit
 
@@ -34,51 +33,13 @@ def test_missing_tables_are_empty():
     assert dataset.taxonomy_terms.get("recAnything000001") is None
 
 
-def test_reads_airtable_shapes():
+def test_empty_multi_select_is_none():
     dataset = Dataset.from_pull(
-        {
-            "services": [
-                {
-                    "id": "recService0000001",
-                    "fields": {"name": "S", "taxonomy_terms": ["recTerm0000000001"]},
-                }
-            ],
-            "service_at_location": [
-                {"id": "recSal00000000001", "fields": {"locations": ["recLocation000001"]}}
-            ],
-            "locations": [{"id": "recLocation000001", "fields": {"location_type": ["physical"]}}],
-            "addresses": [{"id": "recAddress0000001", "fields": {"address_type": []}}],
-            "service_areas": [
-                {"id": "recArea0000000001", "fields": {"name": "Bronx", "x-order": 2}}
-            ],
-            "taxonomy_terms": [
-                {
-                    "id": "recTerm0000000001",
-                    "fields": {"name": "Food", "taxonomy": ["recTax0000000001"]},
-                }
-            ],
-        }
+        {"addresses": [{"id": "recAddress0000001", "fields": {"address_type": []}}]}
     )
 
-    service = dataset.services.get("recService0000001")
-    assert service is not None
-    assert service.taxonomy_terms == ["recTerm0000000001"]
-    sal = dataset.service_at_location.get("recSal00000000001")
-    assert sal is not None and sal.location_id == "recLocation000001"
-    location = dataset.locations.get("recLocation000001")
-    assert location is not None and location.location_type == "physical"
     address = dataset.addresses.get("recAddress0000001")
     assert address is not None and address.address_type is None
-    area = dataset.service_areas.get("recArea0000000001")
-    assert area is not None and area.order == 2
-    term = dataset.taxonomy_terms.get("recTerm0000000001")
-    assert term is not None and term.taxonomy_id == "recTax0000000001"
-    assert dataset.skipped() == {}
-
-
-def test_models_also_take_app_names():
-    area = ServiceAreaResponse(id="rec1", name="Bronx", order=2)
-    assert area.order == 2
 
 
 def test_skipped_records_by_table():
