@@ -27,7 +27,7 @@ function render(page: ReactElement, query: string) {
     return {
         cards: [...html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map(([, name]) => name),
         count: html.match(/<p tabindex="-1"[^>]*><span aria-hidden="true">(.*?)<\/span>/)?.[1],
-        text: html.replace(/<[^>]+>/g, ''),
+        text: html.split(/<[^>]+>/).join(''),
     };
 }
 

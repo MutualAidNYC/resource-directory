@@ -50,7 +50,10 @@ describe('Pagination', () => {
         );
     const labels = (html: string) =>
         [...html.matchAll(/<li>(.*?)<\/li>/g)].map(([, item]) =>
-            item.replace(/<[^>]+>/g, '').replace('Page ', ''),
+            item
+                .split(/<[^>]+>/)
+                .join('')
+                .replace('Page ', ''),
         );
 
     it('links the first and last pages and the ones beside this one', () => {
