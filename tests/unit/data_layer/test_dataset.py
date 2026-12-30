@@ -8,11 +8,11 @@ from data_layer.dataset import Dataset
 pytestmark = pytest.mark.unit
 
 
-def test_airtable_toml_lists_only_what_the_build_reads():
-    # Anything else is pulled, then silently dropped. Leaving tables and fields out is fine.
+def test_airtable_toml_lists_exactly_what_the_build_reads():
+    # An extra field is pulled, then silently dropped; a missing one is silently empty.
     models = get_type_hints(Dataset)
     tables = load_config().tables
-    assert tables.keys() <= models.keys()
+    assert tables.keys() == models.keys()
     for name, table in tables.items():
         model = get_args(models[name])[0]
         read = {
@@ -20,7 +20,7 @@ def test_airtable_toml_lists_only_what_the_build_reads():
             for field, f in model.model_fields.items()
             if field != "id"
         }
-        assert set(table.fields) <= read, name
+        assert set(table.fields) == read, name
 
 
 def test_missing_tables_are_empty():

@@ -179,7 +179,7 @@ The base needs:
 
 ### Connecting your own base
 
-1. Edit `airtable.toml`. For each table, set `id` to its Airtable table id (`tbl…`, under **Help → API documentation**), or leave `id` out if the Airtable table has the same name as the section (for example `services`). List the fields to read and set the filters. If you change the `services` or `organizations` filter, change it in `tests/unit/data_layer/test_airtable_config.py` too.
+1. Edit `airtable.toml`. For each table, set `id` to its Airtable table id (`tbl…`, under **Help → API documentation**), or leave `id` out if the Airtable table has the same name as the section (for example `services`). List the fields to read and set the filters. The tests check Mutual Aid NYC's settings. If you change the `services` or `organizations` filter, update `tests/unit/data_layer/test_airtable_config.py`; if you leave out tables or fields, update `tests/unit/data_layer/test_dataset.py`.
 2. In `.env`, set `AIRTABLE_BASE_ID`.
 3. Run `python build_dataset.py` and fix what the build report lists.
 4. Set the API's title and publisher in `api.toml`.
