@@ -1,10 +1,9 @@
 import { MapContainer } from '@/components/map/MapContainer';
 import type { MapLocation } from '@/components/map/MapView';
-import { FRAME } from '@/lib/styles';
 
 /**
  * A detail page's map column: an h2 ("Location", or "Locations (N)" counting places,
- * not pins: several services can share one address) over the framed map. Sticky beside
+ * not pins: several services can share one address) over the map. Sticky beside
  * the content on wide screens; after it on phones.
  */
 export function MapAside({ locations }: { locations: MapLocation[] }) {
@@ -15,7 +14,7 @@ export function MapAside({ locations }: { locations: MapLocation[] }) {
                 <h2 id="map-heading" className="mb-4">
                     {places === 1 ? 'Location' : `Locations (${places})`}
                 </h2>
-                <div className={`h-[300px] bg-card-bg ${FRAME}`}>
+                <div className="h-[300px] border-2 border-secondary-border bg-card-bg">
                     <MapContainer locations={locations} />
                 </div>
             </div>
