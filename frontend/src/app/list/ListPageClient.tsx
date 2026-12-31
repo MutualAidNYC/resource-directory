@@ -97,7 +97,7 @@ export function ListPageClient({ services }: { services: ListedService[] }) {
                         The list exists only in this browser tab. Share, print, or download to keep
                         it.
                     </p>
-                    <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4 bg-section-alt p-5">
+                    <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4 bg-panel p-5">
                         <div className="min-w-0 flex-1 basis-72">
                             <label htmlFor="list-name" className="mb-1.5 block font-bold">
                                 List name (optional)

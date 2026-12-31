@@ -38,7 +38,7 @@ export function ListEntry({ service, details, onRemove }: ListEntryProps) {
                     return (
                         <div
                             key={label}
-                            className="mb-2 break-inside-avoid gap-x-6 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] print:mb-0.5"
+                            className="mb-2 break-inside-avoid gap-x-4 sm:grid sm:grid-cols-[6rem_minmax(0,1fr)] print:mb-0.5"
                         >
                             <dt className={`${BRAND_LABEL} text-sm sm:mt-0.5`}>{label}</dt>
                             <dd className="max-w-prose min-w-0 whitespace-pre-wrap wrap-anywhere">

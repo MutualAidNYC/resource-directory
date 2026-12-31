@@ -4,12 +4,16 @@ import { Fragment } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { ShareSection } from '@/components/ui/ShareSection';
 import { counts, getMapData } from '@/lib/data';
-import { BAR, FRAME, PAGE } from '@/lib/styles';
+import { BAR, FRAME, PAGE, SECTION_HEADING, SHARE_SECTION_LINK } from '@/lib/styles';
 import { site } from '@/site.config';
 
 /** Category icons live in the repo, not Airtable: see "Your own site" in the frontend README. */
 const ICON_DIR = 'icons/need_categories';
+
+// Tighter on the narrowest screens, so long words ("Technology") don't break.
+const TILE = `flex items-center gap-2.5 max-[359px]:gap-1.5 md:gap-3.5 p-3 max-[359px]:p-2 md:p-4 text-[15px] md:text-base font-semibold ${FRAME}`;
 
 /** Category name to icon filename: lowercase, non-alphanumeric runs to "-". */
 function iconSlug(name: string): string {
@@ -33,9 +37,7 @@ function breakAfterSlashes(name: string) {
     ));
 }
 
-/**
- * Homepage based on mutualaid.nyc.
- */
+/** The home page: search and category tiles to find a service, then ways to share. */
 export default function Home() {
     const published = counts();
     const stats = { resources: published.services, groups: published.organizations };
@@ -50,107 +52,93 @@ export default function Home() {
             .filter((f) => f.endsWith('.png')),
     );
 
+    // "View all resources" fills out the last row, at each number of columns.
+    const rest = (columns: number) => columns - (categories.length % columns);
+
     return (
-        <div className="flex flex-col">
-            {/* Hero Section */}
-            <section className="py-10 md:pt-24 md:pb-16 bg-background">
-                <div className={`${PAGE} text-center`}>
-                    <div className={`${BAR} mx-auto mb-5`} />
-                    <h1>{site.name}</h1>
-                    <p className="mx-auto mt-5 max-w-[46rem] text-lg md:text-[22px] font-semibold tracking-[-0.04em] text-accent">
-                        {/* A block per line, so text-balance evens out each one's wrapping. */}
-                        {site.tagline.split('\n').map((line) => (
-                            <span key={line} className="block text-balance">
-                                {line}
-                            </span>
+        <>
+            <section className={`${PAGE} pt-10 pb-11 md:pb-16`}>
+                <div className={`${BAR} mb-4`} />
+                <h1>{site.name}</h1>
+                <p className="mt-3.5 max-w-[600px] text-lg font-semibold tracking-[-0.04em] text-balance text-accent md:text-[22px]">
+                    {site.tagline}
+                </p>
+
+                <h2 className={`${SECTION_HEADING} mt-9`}>Find what you need</h2>
+                <p className="mt-2 mb-3.5 text-lg">
+                    Search {stats.resources.toLocaleString()} resources from{' '}
+                    {stats.groups.toLocaleString()} groups
+                </p>
+                <SearchBar />
+
+                {categories.length > 0 && (
+                    <div className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 md:gap-4">
+                        {categories.map((category) => (
+                            <Link
+                                key={category}
+                                href={`/services?${tiles.param}=${encodeURIComponent(category)}`}
+                                className={`${TILE} bg-card-bg text-tertiary no-underline hover:bg-highlight-alt-border`}
+                            >
+                                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center max-[359px]:w-7 md:h-10 md:w-10">
+                                    {iconFiles.has(`${iconSlug(category)}.png`) ? (
+                                        <Image
+                                            src={`/${ICON_DIR}/${iconSlug(category)}.png`}
+                                            alt=""
+                                            width={60}
+                                            height={60}
+                                            className="h-full w-full object-contain"
+                                        />
+                                    ) : (
+                                        <span className="block h-full w-full rounded-full bg-highlight-alt-border" />
+                                    )}
+                                </span>
+                                <span className="min-w-0">{breakAfterSlashes(category)}</span>
+                            </Link>
                         ))}
-                    </p>
-                    <p className="mt-7 mb-3 text-lg">
-                        Search {stats.resources.toLocaleString()} resources from{' '}
-                        {stats.groups.toLocaleString()} groups
-                    </p>
-                    <div className="flex justify-center">
-                        <SearchBar />
-                    </div>
-                    <p className="mt-4 text-lg">
                         <Link
-                            href="/list"
-                            // Its page holds every service: too much to load ahead.
-                            prefetch={false}
-                            className="text-accent hover:text-accent-hover underline hover:no-underline"
+                            href="/services"
+                            style={
+                                {
+                                    '--rest-2': rest(2),
+                                    '--rest-3': rest(3),
+                                    '--rest-4': rest(4),
+                                } as React.CSSProperties
+                            }
+                            className={`${TILE} col-[span_var(--rest-2)] justify-center bg-highlight-alt-light text-center text-secondary underline underline-offset-4 hover:bg-highlight-alt sm:col-[span_var(--rest-3)] md:col-[span_var(--rest-4)]`}
                         >
-                            Make your own list
-                        </Link>{' '}
-                        of resources to share, print, or download.
-                    </p>
-                    {(site.submitUrl || site.suggestUrl) && (
-                        <div className="flex flex-wrap justify-center gap-4 mt-8">
-                            {site.submitUrl && (
-                                <a
-                                    href={site.submitUrl}
-                                    className="btn btn-secondary flex-1 sm:flex-none"
-                                >
-                                    Submit a resource
-                                </a>
-                            )}
-                            {site.suggestUrl && (
-                                <a
-                                    href={site.suggestUrl}
-                                    className="btn btn-secondary flex-1 sm:flex-none"
-                                >
-                                    Suggest a change
-                                </a>
-                            )}
-                        </div>
-                    )}
-                </div>
+                            View all resources
+                        </Link>
+                    </div>
+                )}
             </section>
 
-            {/* Service Categories  */}
-            {categories.length > 0 && (
-                <section className="pt-12 pb-16 bg-section-alt">
-                    <div className={PAGE}>
-                        {/* On phones the link goes under the heading, so its arrow can't wrap alone. */}
-                        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-baseline sm:justify-between mb-6">
-                            <h2>Browse by category</h2>
-                            <Link
-                                href="/services"
-                                className="text-accent hover:text-accent-hover font-medium transition-colors underline hover:no-underline"
-                            >
-                                View all resources →
-                            </Link>
-                        </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 md:gap-4">
-                            {categories.map((category) => {
-                                return (
-                                    <Link
-                                        key={category}
-                                        href={`/services?${tiles.param}=${encodeURIComponent(category)}`}
-                                        className={`flex items-center gap-2.5 md:gap-3.5 p-3 md:p-4 bg-card-bg ${FRAME} text-foreground no-underline hover:bg-highlight-alt-border`}
-                                    >
-                                        <span className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 flex items-center justify-center">
-                                            {iconFiles.has(`${iconSlug(category)}.png`) ? (
-                                                <Image
-                                                    src={`/${ICON_DIR}/${iconSlug(category)}.png`}
-                                                    alt=""
-                                                    width={60}
-                                                    height={60}
-                                                    className="w-full h-full object-contain"
-                                                />
-                                            ) : (
-                                                <span className="w-full h-full rounded-full bg-section-alt block" />
-                                            )}
-                                        </span>
-                                        <span className="min-w-0 text-[15px] md:text-base font-semibold">
-                                            {breakAfterSlashes(category)}
-                                        </span>
-                                    </Link>
-                                );
-                            })}
-                        </div>
-                    </div>
-                </section>
-            )}
-        </div>
+            <ShareSection>
+                <ul role="list" className="space-y-4 md:space-y-5">
+                    <li>
+                        {/* Its page holds every service: too much to load ahead. */}
+                        <Link href="/list" prefetch={false} className={SHARE_SECTION_LINK}>
+                            Make your own list
+                        </Link>{' '}
+                        of resources to print, save, or share.
+                    </li>
+                    {site.submitUrl && (
+                        <li>
+                            <a href={site.submitUrl} className={SHARE_SECTION_LINK}>
+                                Submit a resource
+                            </a>{' '}
+                            that isn’t here yet.
+                        </li>
+                    )}
+                    {site.suggestUrl && (
+                        <li>
+                            <a href={site.suggestUrl} className={SHARE_SECTION_LINK}>
+                                Suggest a change
+                            </a>{' '}
+                            if information is missing or wrong.
+                        </li>
+                    )}
+                </ul>
+            </ShareSection>
+        </>
     );
 }

@@ -1,4 +1,4 @@
-/** The visitor's list: its order, its Show menu, and its CSV and plain text. */
+/** The visitor's list: its order, its Include menu, and its CSV and plain text. */
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -51,9 +51,9 @@ it.each([
     [[], 'All details'],
     [DETAILS.filter((d) => !d.contact).map((d) => d.label), 'Contact info only'],
     [['Community'], `${choices - 1} of ${choices} details`],
-])('says what the list shows with %j hidden', (hidden, says) => {
+])('says what the list includes with %j hidden', (hidden, says) => {
     const html = renderToStaticMarkup(createElement(DetailsMenu, { hidden, onChange: () => {} }));
-    expect(html.replace(/<[^>]+>/g, '')).toBe(`Show ${says}`);
+    expect(html.split(/<[^>]+>/).join('')).toBe(`Include ${says}`);
 });
 
 describe('toCsv', () => {
