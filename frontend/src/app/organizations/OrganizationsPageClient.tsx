@@ -150,7 +150,7 @@ export default function OrganizationsPageClient({ organizations }: Organizations
                             value={state.q}
                             onChange={(e) => updateQuery(e.target.value)}
                             placeholder="Search groups and organizations"
-                            className="w-full pl-11 pr-12 placeholder-shown:pr-2 placeholder-shown:text-ellipsis py-3 rounded-full border border-muted bg-card-bg text-lg"
+                            className="w-full pl-11 pr-12 placeholder-shown:pr-2 placeholder-shown:text-ellipsis py-3 border border-muted bg-card-bg text-lg"
                         />
                         {state.q && (
                             <button
@@ -188,7 +188,8 @@ interface OrganizationGridProps {
     onClickCapture?: MouseEventHandler;
     /**
      * The loading fallback (page.tsx): the list goes in <noscript>, so without JavaScript
-     * the full list shows, and with it only the heading, until the page takes over.
+     * the full list shows, and with it only the heading, until the page takes over. It
+     * fills the screen, so the share section and footer don't flash below it.
      */
     noscript?: boolean;
 }
@@ -248,7 +249,10 @@ export function OrganizationGrid({
     );
 
     return (
-        <div className={`${PAGE} pt-10 pb-16`} onClickCapture={onClickCapture}>
+        <div
+            className={`${PAGE} ${noscript ? 'min-h-screen' : ''} pt-10 pb-16`}
+            onClickCapture={onClickCapture}
+        >
             <div className={`${BAR} mb-4`} />
             <h1 className="mb-6">Groups and Organizations</h1>
 
