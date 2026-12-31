@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Icon } from '@/components/ui/Icon';
 import { ShareSection, SUGGEST_ID } from '@/components/ui/ShareSection';
@@ -23,6 +23,7 @@ interface SuggestChangeProps {
 export function SuggestChange({ organization, service }: SuggestChangeProps) {
     // Undefined until first opened.
     const [open, setOpen] = useState<boolean>();
+    const frameRef = useRef<HTMLIFrameElement>(null);
     const name = service ?? organization;
     const formUrl = site.suggestFormUrl?.(organization, service);
 
@@ -37,6 +38,22 @@ export function SuggestChange({ organization, service }: SuggestChangeProps) {
         return () => document.removeEventListener('click', onClick);
     }, []);
 
+    // Make the frame as tall as the Airtable form in it, and turn off the form's own scrolling.
+    // Otherwise, on a phone, swiping on the form scrolls the form instead of the page.
+    // The message keys come from Airtable's embed script (embed_snippet_v1.js).
+    useEffect(() => {
+        const onMessage = ({ source, origin, data }: MessageEvent) => {
+            const frame = frameRef.current;
+            if (!frame || source !== frame.contentWindow) return;
+            // 0 while the form is closed.
+            if (data?.key !== 'airtableEmbedContentDidResize' || !data.height) return;
+            frame.style.height = `${data.height}px`;
+            frame.contentWindow?.postMessage({ key: 'airtableDisableScrollbar' }, origin);
+        };
+        window.addEventListener('message', onMessage);
+        return () => window.removeEventListener('message', onMessage);
+    }, []);
+
     if (!formUrl && !site.suggestUrl) return null;
 
     return (
@@ -44,9 +61,10 @@ export function SuggestChange({ organization, service }: SuggestChangeProps) {
             id={SUGGEST_ID}
             below={
                 <div id="suggest-form" hidden={!open}>
-                    {/* Ends just below the form's last line. If the form gets longer, can raise the height to avoid scrolling. */}
+                    {/* The height until the form reports its own, or for a form that doesn't. */}
                     {formUrl && open !== undefined && (
                         <iframe
+                            ref={frameRef}
                             src={formUrl}
                             title={`Suggest a change to ${name}`}
                             className="mt-8 h-[990px] w-full max-w-3xl bg-white sm:h-[850px]"

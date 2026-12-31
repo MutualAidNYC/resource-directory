@@ -40,7 +40,7 @@ suggestFormUrl: (organization = '') =>
     `https://example.org/change-form?organization=${encodeURIComponent(organization)}`,
 ```
 
-The form's site must allow embedding. The frame's height is set in `src/components/ui/SuggestChange.tsx`; change it if your form is longer or shorter.
+The form's site must allow embedding. An Airtable form's frame resizes to fit it; for any other form, set the height in `src/components/ui/SuggestChange.tsx`.
 
 **Category filters.** `categories` in the config lists the taxonomies the site shows, each with its filter's label and URL param (`category` or `community`; the param also sets the tags' color). The names must match `taxonomies` in the data; one that doesn't fails the site build. If you rename a taxonomy in Airtable, change it here too; until then the last deployed site stays up. The home page's category tiles come from the first taxonomy in the list (for MANYC, "MANYC Need": Food, Housing and so on). A taxonomy you leave out of `categories` gets no filter or tags, but people can still search by its category names.
 
