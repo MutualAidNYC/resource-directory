@@ -97,7 +97,7 @@ describe('toText', () => {
     it('has the title, where the list is from and each service', () => {
         const [title, source, entry] = text({ phones: ['311', '211'] }).split('\n\n');
         expect(title).toBe('Food');
-        expect(entry).toBe('Resource: Pantry\nPhone: 311; 211');
+        expect(entry).toBe('1. Pantry\n• Phone: 311; 211');
         for (const credit of ['Org Library', 'https://example.org', 'CC BY 4.0'])
             expect(source).toContain(credit);
     });
@@ -114,10 +114,10 @@ describe('toText', () => {
         expect(text(full)).toMatch(/Meals[^]*January 2, 2026/);
         const short = text(full, CONTACT_DETAILS);
         expect(short).not.toMatch(/Meals|2026|Bronx|Food, Legal|Youth/);
-        expect(short).toContain('Group / org: Fridge Friends\nPhone: 311');
+        expect(short).toContain('• Group / org: Fridge Friends\n• Phone: 311');
     });
 
     it('has every category', () => {
-        expect(text({ tags })).toContain('Need: Food, Legal\nCommunity: Youth');
+        expect(text({ tags })).toContain('• Need: Food, Legal\n• Community: Youth');
     });
 });

@@ -69,12 +69,12 @@ export const byOrganization = (a: ListedService, b: ListedService): number =>
 
 /** The list as plain text, for messages and email. */
 export function toText(services: ListedService[], title: string, details: Detail[]): string {
-    const entries = services.map((service) =>
+    const entries = services.map((service, i) =>
         [
-            `Resource: ${service.name}`,
+            `${i + 1}. ${service.name}`,
             ...details.flatMap(({ label, values }) => {
                 const found = values(service);
-                return found.length > 0 ? `${label}: ${found.join('; ')}` : [];
+                return found.length > 0 ? `• ${label}: ${found.join('; ')}` : [];
             }),
         ].join('\n'),
     );
