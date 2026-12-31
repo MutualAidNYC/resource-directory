@@ -23,15 +23,19 @@ export function LibraryNav() {
     const pathname = usePathname().replace(/\/$/, '');
 
     return (
-        <nav aria-label={site.name} className="border-b border-card-border bg-highlight-alt-border">
+        <nav aria-label={site.name} className="border-b border-card-border bg-panel">
             <div
                 className={`${PAGE} flex flex-wrap items-center gap-x-[18px] md:gap-x-7 min-h-12 md:min-h-[52px]`}
             >
-                <span
-                    className={`${BRAND_LABEL} text-[15px] basis-full pt-2.5 md:basis-auto md:pt-0 md:mr-auto`}
-                >
-                    {site.name}
-                </span>
+                <div className="basis-full pt-1.5 md:mr-auto md:basis-auto md:pt-0">
+                    <Link
+                        href="/"
+                        aria-current={pathname ? undefined : 'page'}
+                        className={`${BRAND_LABEL} inline-block py-1 text-[15px] decoration-2 underline-offset-4 hover:underline`}
+                    >
+                        {site.name}
+                    </Link>
+                </div>
                 {SECTIONS.map(({ href, label }) => {
                     const current =
                         pathname === href
