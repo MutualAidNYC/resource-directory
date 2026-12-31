@@ -4,7 +4,7 @@ Powers the Mutual Aid NYC Community Resources Library. A build pulls the directo
 
 It follows the core Human Services Data Specification (HSDS) from the [Open Referral Initiative](https://openreferral.org/), and the build checks every record against HSDS's JSON Schemas.
 
-Note: The code and API use HSDS's terms "service" and "organization", while the site uses "resource" and "group" to better align with the domain of mutual aid.
+Note: The code and API use HSDS's terms "service" and "organization". The site says "resource", and "group / organization" ("group" for short), to better align with the domain of mutual aid.
 
 ## How it works
 

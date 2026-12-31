@@ -1,10 +1,11 @@
 import { DetailsLink } from '@/components/ui/DetailsLink';
 import { Icon } from '@/components/ui/Icon';
+import { ListButton } from '@/components/ui/ListButton';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { TagList } from '@/components/ui/TagList';
 import { WebsiteLink } from '@/components/ui/ExternalLink';
 import { externalHref, formatMonth } from '@/lib/format';
-import { CARD } from '@/lib/styles';
+import { CARD, ICON_PILL } from '@/lib/styles';
 import type { Tag } from '@/lib/types';
 
 interface ServiceCardProps {
@@ -49,28 +50,30 @@ export function ServiceCard({
 
     return (
         <article className={`${CARD} @container flex flex-col h-full p-5`}>
-            {/* The title wraps beside "View on map", which reads "Map" on narrow cards. */}
-            <div className="flex items-start justify-between gap-3">
-                <h3 className="min-w-0">{name}</h3>
-                {onViewOnMap && (
-                    <button
-                        type="button"
-                        onClick={onViewOnMap}
-                        className="flex-none -mt-0.5 inline-flex items-center gap-1.5 rounded-full border border-muted bg-card-bg px-3 py-1 text-[15px] text-secondary hover:bg-highlight-alt-border"
-                    >
-                        <Icon name="pin" className="w-[18px] h-[18px]" />
-                        <span className="@max-[420px]:hidden">View on map</span>
-                        <span className="hidden @max-[420px]:inline">Map</span>
-                        <span className="sr-only">: {name}</span>
-                    </button>
-                )}
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+                <h3 className="min-w-0 flex-1 basis-48">{name}</h3>
+                <div className="flex-none -mt-0.5 mb-1.5 flex items-center gap-1.5">
+                    {onViewOnMap && (
+                        <button
+                            type="button"
+                            onClick={onViewOnMap}
+                            className={`${ICON_PILL} bg-card-bg px-3 h-[34px]`}
+                        >
+                            <Icon name="pin" className="w-[18px] h-[18px]" />
+                            <span className="@max-[420px]:hidden">View on map</span>
+                            <span className="hidden @max-[420px]:inline">Map</span>
+                            <span className="sr-only">: {name}</span>
+                        </button>
+                    )}
+                    <ListButton id={id} name={name} />
+                </div>
             </div>
 
             {organizationName && (
                 <p className="mt-1 flex items-start gap-2 text-secondary">
                     <Icon
                         name="group"
-                        label="group"
+                        label="Group / organization"
                         className="w-[18px] h-[18px] mt-0.5 shrink-0"
                     />
                     <span>{organizationName}</span>

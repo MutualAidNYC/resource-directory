@@ -15,6 +15,8 @@ const PATHS = {
     ],
     'chevron-left': ['M15 19l-7-7 7-7'],
     'chevron-down': ['M19 9l-7 7-7-7'],
+    plus: ['M12 5v14M5 12h14'],
+    minus: ['M5 12h14'],
     menu: ['M3 6h18M3 12h18M3 18h18'],
     close: ['M18 6L6 18M6 6l12 12'],
     search: ['M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],

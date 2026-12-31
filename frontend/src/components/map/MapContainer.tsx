@@ -9,7 +9,7 @@ import dynamic from 'next/dynamic';
 export const MapContainer = dynamic(() => import('./MapView'), {
     ssr: false,
     loading: () => (
-        <div className="w-full h-full bg-section-alt flex items-center justify-center">
+        <div className="w-full h-full bg-panel flex items-center justify-center">
             <p className="text-muted text-sm">Loading map…</p>
         </div>
     ),

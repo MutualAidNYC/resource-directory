@@ -15,6 +15,7 @@
     --color-secondary-border: #6b9495;
     --color-tertiary: #47133d;
     --color-tertiary-border: #a17193;
+    --color-highlight: #f7cf56;
     --color-highlight-alt: #a4cacb;
     --color-highlight-alt-light: #bcd8d8;
     --color-highlight-alt-border: #ebf3f3;
@@ -24,7 +25,7 @@
     --color-card-bg: #fff;
     --color-card-border: #e8e2da;
     --color-muted: #586069;
-    --color-section-alt: #ede8e1;
+    --color-panel: #dfe4e2;
     --color-tag-purple-bg: #f3e9f0;
 }
 
@@ -57,7 +58,7 @@
         background: var(--color-background);
         color: var(--color-foreground);
         font-family: var(--font-body);
-        letter-spacing: -0.5px;
+        letter-spacing: -0.25px;
         overflow-wrap: break-word;
     }
 
@@ -69,6 +70,7 @@
     h6 {
         font-family: var(--font-header);
         font-weight: 700;
+        letter-spacing: -0.5px;
     }
 
     h1,
@@ -85,8 +87,14 @@
         text-wrap: balance;
     }
 
+    /* A service's or organization's name: often long, so smaller on phones. */
+    .detail-heading {
+        font-size: 28px;
+    }
+
     @media (width >= 48rem) {
-        h1 {
+        h1,
+        .detail-heading {
             font-size: 48px;
         }
     }
@@ -180,6 +188,7 @@
         font-size: 18px;
         line-height: 1.4;
         font-weight: 600;
+        letter-spacing: -0.5px;
         color: white;
     }
 
@@ -223,7 +232,6 @@
     font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.4;
-    letter-spacing: -0.5px;
     padding: 2px 28px 0 0;
     max-width: 260px;
     /* A pin shared by several services lists them all: scroll rather than run past the
@@ -251,4 +259,16 @@
     margin-top: 8px;
     padding-top: 8px;
     border-top: 1px solid var(--color-card-border);
+}
+
+/* A printed list has its own heading, so leave out the site's header and footer. Smaller, to
+ * fit more on a page. */
+@media print {
+    html:has(#my-list) {
+        font-size: 10.5pt;
+    }
+
+    body:has(#my-list) > :not(main) {
+        display: none;
+    }
 }

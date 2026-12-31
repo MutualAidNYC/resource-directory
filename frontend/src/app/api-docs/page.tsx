@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 // The offset keeps underscores in linked names (`service_list`) visible.
 const LINK = 'hover:text-accent-hover underline underline-offset-4 hover:no-underline';
-const CODE = 'text-sm bg-section-alt rounded px-1';
+const CODE = 'text-sm bg-panel rounded px-1';
 
 /**
  * API docs, built from the OpenAPI description (`lib/openapi.ts`). Not at
@@ -22,7 +22,7 @@ export default function ApiDocsPage() {
     const docs = apiDocs();
 
     return (
-        <div className="mx-auto max-w-3xl px-4 py-8 space-y-10">
+        <div className="mx-auto w-full max-w-3xl px-4 py-8 space-y-10">
             <div className="space-y-4">
                 <h1>{site.owner.name} Resource Directory API</h1>
                 <p>

@@ -31,7 +31,7 @@ export function NoMatchNote({
     withoutFilters,
 }: NoMatchNoteProps) {
     return (
-        <div className="mb-5 border-l-4 border-accent-bright bg-section-alt px-4 py-3">
+        <div className="mb-5 border-l-4 border-accent-bright bg-panel px-4 py-3">
             <p className="font-semibold">
                 {someWords
                     ? `No ${things} match every word of “${searched}”. These match some of them.`

@@ -28,9 +28,9 @@ export interface SiteConfig {
     /** The directory's name: home page heading, nav links and page titles. */
     name: string;
     /** The organization running the directory. `name` starts the home page title and is the
-     * logo's alt text; the logo (`public/logo.png`) links to `url`. */
+     * logo's alt text; the logo (`public/logo.png`) links to `url`. Visitors' lists credit both. */
     owner: { name: string; url: string };
-    /** Under the home page heading. `\n` starts a new line. */
+    /** Under the home page heading. */
     tagline: string;
     /** Search-result descriptions: the home page's, and the services list's. */
     description: string;
@@ -50,8 +50,8 @@ export interface SiteConfig {
     /** Footer links after the directory's own lists. */
     footerLinks: SiteLink[];
     newsletterUrl?: string;
-    /** The data's license, in the footer and the API docs. The API's own copy is in `api.toml`:
-     * change both. Leave out to hide it. */
+    /** The data's license, in the footer, the API docs and visitors' lists. The API's own copy is
+     * in `api.toml`: change both. Leave out to hide it. */
     dataLicense?: { name: string; url: string };
     social: { icon: BrandIcon; label: string; href: string }[];
     /** Where the map starts before pins load: [longitude, latitude] and zoom. */
@@ -71,9 +71,9 @@ export const site: SiteConfig = {
     name: 'Community Resources Library',
     owner: { name: 'Mutual Aid NYC', url: 'https://mutualaid.nyc' },
     tagline:
-        'Find what you need. Share what you know.\nResources for New Yorkers, gathered by community members and maintained by volunteers.',
+        'Resources for New Yorkers, gathered by community members and maintained by volunteers.',
     description:
-        'Community-sourced information about free and low-cost resources for New Yorkers, including food, housing, legal help, social services, and more.',
+        'Community-sourced information about free and low-cost resources for New Yorkers: food, housing, legal help, and more. Make your own list to share or print.',
     servicesDescription: 'Search community resources in New York, as a list or on a map.',
     shareImageAlt: 'Mutual Aid NYC logo above the words “Community Resources Library”',
     submitUrl: 'https://mutualaid.nyc/submit-a-resource/',
@@ -93,7 +93,7 @@ export const site: SiteConfig = {
         {
             taxonomy: 'MANYC Community Focus',
             param: 'community',
-            label: 'Community focus',
+            label: 'Community',
             all: 'All communities',
         },
     ],

@@ -384,7 +384,7 @@ export default function MapView({
         return (
             <div
                 key="fallback"
-                className="w-full h-full bg-section-alt flex flex-col items-center justify-center p-4 text-center"
+                className="w-full h-full bg-panel flex flex-col items-center justify-center p-4 text-center"
             >
                 <p className="text-muted">
                     {canRender ? 'The map didn’t load.' : 'This browser can’t show the map.'}

@@ -8,7 +8,7 @@ import type { MapLocation } from '@/components/map/MapView';
 import { ContactList } from '@/components/ui/ContactList';
 import { BackLink } from '@/components/ui/BackLink';
 import { SuggestChange } from '@/components/ui/SuggestChange';
-import { BRAND_LABEL, PAGE } from '@/lib/styles';
+import { BRAND_LABEL, PAGE, TEXT_BOX } from '@/lib/styles';
 
 interface OrganizationDetailPageProps {
     params: Promise<{ id: string }>;
@@ -27,7 +27,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: OrganizationDetailPageProps): Promise<Metadata> {
     const { id } = await params;
     const organization = getOrganization(id);
-    if (!organization) return { title: 'Group not found' };
+    if (!organization) return { title: 'Group / Organization not found' };
     return {
         title: organization.name,
         description: organization.description || `Resources provided by ${organization.name}`,
@@ -36,8 +36,8 @@ export async function generateMetadata({ params }: OrganizationDetailPageProps):
 
 /**
  * Organization detail page: a full-width head (name, contact information with the
- * organization's own address, a form to suggest a change), then "About this group" and its
- * services beside a map of them.
+ * organization's own address), then "About this group" and its services beside a map of them,
+ * and a section to suggest a change.
  */
 export default async function OrganizationDetailPage({ params }: OrganizationDetailPageProps) {
     const { id } = await params;
@@ -70,68 +70,75 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
     }
 
     return (
-        <div className={`${PAGE} pt-10 pb-16`}>
-            <p className={`${BRAND_LABEL} text-[15px] mb-2`}>Group</p>
-            <h1>{organization.name}</h1>
+        <>
+            <div className={`${PAGE} pt-10 pb-16`}>
+                <p className={`${BRAND_LABEL} text-[15px] mb-2`}>Group / Organization</p>
+                <h1 className="detail-heading">{organization.name}</h1>
 
-            <ContactList
-                name={organization.name}
-                website={externalHref(organization.website)}
-                phones={(organization.phones ?? []).map((phone) => phone.number)}
-                email={organization.email}
-                // The organization's own addresses only; never one borrowed from its services.
-                locations={organization.locations ?? []}
-            />
+                <ContactList
+                    name={organization.name}
+                    website={externalHref(organization.website)}
+                    phones={(organization.phones ?? []).map((phone) => phone.number)}
+                    email={organization.email}
+                    // The organization's own addresses only; never one borrowed from its services.
+                    locations={organization.locations ?? []}
+                />
 
-            <SuggestChange organization={organization.name} />
-
-            <div
-                className={`mt-10 grid gap-10 ${mapLocations.length > 0 ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-12' : ''}`}
-            >
-                <div className="space-y-10">
-                    {organization.description && (
-                        <section>
-                            <h2 className="mb-4">About this group</h2>
-                            <p className="max-w-prose text-lg whitespace-pre-wrap wrap-anywhere">
-                                {organization.description}
-                            </p>
-                        </section>
-                    )}
-
-                    <section>
-                        <h2 className="mb-4">Resources ({relatedServices.length})</h2>
-
-                        {relatedServices.length > 0 ? (
-                            <ul role="list" className="flex flex-col gap-4">
-                                {relatedServices.map((service) => (
-                                    <li key={service.id}>
-                                        <ServiceCard
-                                            id={service.id}
-                                            name={service.name}
-                                            description={service.description}
-                                            url={service.url}
-                                            addresses={getMapService(service.id)?.addresses}
-                                            phones={service.phones?.map((phone) => phone.number)}
-                                            email={service.email}
-                                            assuredDate={service.assured_date}
-                                        />
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <div className="text-center py-12 bg-section-alt">
-                                <p className="text-muted">
-                                    No resources listed for this group yet.
-                                </p>
-                            </div>
+                <div
+                    className={`mt-10 grid gap-10 ${mapLocations.length > 0 ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-12' : ''}`}
+                >
+                    <div className="space-y-10">
+                        {organization.description && (
+                            <section>
+                                <h2 className="mb-4">About this group</h2>
+                                <div className={TEXT_BOX}>
+                                    <p className="max-w-prose text-lg whitespace-pre-wrap wrap-anywhere">
+                                        {organization.description}
+                                    </p>
+                                </div>
+                            </section>
                         )}
-                    </section>
 
-                    <BackLink list="/organizations">Back to groups</BackLink>
+                        <section>
+                            <h2 className="mb-4">Resources ({relatedServices.length})</h2>
+
+                            {relatedServices.length > 0 ? (
+                                <ul role="list" className="flex flex-col gap-4">
+                                    {relatedServices.map((service) => (
+                                        <li key={service.id}>
+                                            <ServiceCard
+                                                id={service.id}
+                                                name={service.name}
+                                                description={service.description}
+                                                url={service.url}
+                                                addresses={getMapService(service.id)?.addresses}
+                                                phones={service.phones?.map(
+                                                    (phone) => phone.number,
+                                                )}
+                                                email={service.email}
+                                                assuredDate={service.assured_date}
+                                            />
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <div className="text-center py-12 bg-panel">
+                                    <p className="text-muted">
+                                        No resources listed for this group yet.
+                                    </p>
+                                </div>
+                            )}
+                        </section>
+                    </div>
+
+                    {mapLocations.length > 0 && <MapAside locations={mapLocations} />}
                 </div>
 
-                {mapLocations.length > 0 && <MapAside locations={mapLocations} />}
+                <div className="mt-10">
+                    <BackLink list="/organizations">Back to groups</BackLink>
+                </div>
             </div>
-        </div>
+            <SuggestChange organization={organization.name} />
+        </>
     );
 }

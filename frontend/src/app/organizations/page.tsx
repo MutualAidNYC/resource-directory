@@ -1,10 +1,11 @@
 import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { listOrganizations } from '@/lib/data';
+import { SubmitSection } from '@/components/ui/ShareSection';
 import OrganizationsPageClient, { OrganizationGrid } from './OrganizationsPageClient';
 
 export const metadata: Metadata = {
-    title: 'Groups',
+    title: 'Groups and Organizations',
     description: 'Browse groups providing community resources.',
 };
 
@@ -18,8 +19,11 @@ export default function OrganizationsPage() {
     const organizations = listOrganizations();
 
     return (
-        <Suspense fallback={<OrganizationGrid organizations={organizations} noscript />}>
-            <OrganizationsPageClient organizations={organizations} />
-        </Suspense>
+        <>
+            <Suspense fallback={<OrganizationGrid organizations={organizations} noscript />}>
+                <OrganizationsPageClient organizations={organizations} />
+            </Suspense>
+            <SubmitSection />
+        </>
     );
 }

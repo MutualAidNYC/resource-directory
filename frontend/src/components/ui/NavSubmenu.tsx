@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
 import { Icon } from './Icon';
+import { useDisclosure } from '@/lib/useDisclosure';
 import type { SiteLink } from '@/site.config';
 
 interface NavSubmenuProps {
@@ -11,43 +11,9 @@ interface NavSubmenuProps {
     items: SiteLink[];
 }
 
-/**
- * Accessible nav submenu using the disclosure pattern. Opens and closes on the button only
- * (no hover: a mouse click right after a hover-open would close it). Closes on Escape, a
- * click outside, or focus leaving it.
- */
+/** A header button that opens a submenu of links. */
 export function NavSubmenu({ label, items }: NavSubmenuProps) {
-    const [open, setOpen] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const buttonRef = useRef<HTMLButtonElement>(null);
-
-    useEffect(() => {
-        if (!open) return;
-        const inside = (node: EventTarget | null) =>
-            containerRef.current?.contains(node as Node) ?? false;
-        // Escape from a link in the menu goes back to the button, not to the page top.
-        function onKeyDown(e: KeyboardEvent) {
-            if (e.key !== 'Escape') return;
-            if (inside(document.activeElement)) buttonRef.current?.focus();
-            setOpen(false);
-        }
-        // Safari doesn't focus a button on click, so focusout alone misses clicks outside.
-        function onPointerDown(e: PointerEvent) {
-            if (!inside(e.target)) setOpen(false);
-        }
-        function onFocusOut(e: FocusEvent) {
-            if (!inside(e.relatedTarget)) setOpen(false);
-        }
-        const el = containerRef.current;
-        document.addEventListener('keydown', onKeyDown);
-        document.addEventListener('pointerdown', onPointerDown);
-        el?.addEventListener('focusout', onFocusOut);
-        return () => {
-            document.removeEventListener('keydown', onKeyDown);
-            document.removeEventListener('pointerdown', onPointerDown);
-            el?.removeEventListener('focusout', onFocusOut);
-        };
-    }, [open]);
+    const { open, setOpen, containerRef, buttonRef } = useDisclosure();
 
     return (
         <div ref={containerRef} className="relative">

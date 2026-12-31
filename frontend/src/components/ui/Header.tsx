@@ -64,7 +64,7 @@ export function Header() {
     const menuButtonRef = useRef<HTMLButtonElement>(null);
 
     // Escape closes the phone menu; from inside the header, focus goes back to the menu
-    // button, not to the page top (as in NavSubmenu).
+    // button, not to the page top (as in useDisclosure).
     useEffect(() => {
         if (!mobileOpen) return;
         function onKeyDown(e: KeyboardEvent) {

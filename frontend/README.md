@@ -18,7 +18,7 @@ What belongs to Mutual Aid NYC is in these places. Change them to run the direct
 
 | What | Where |
 |------|-------|
-| Names, copy, header, footer and social links, submit and suggest links, the data license, category filters, the map's starting view | `src/site.config.ts` |
+| Names, most copy (the "Share what you know" text is in `src/app/page.tsx`, and in `ShareSection.tsx` and `SuggestChange.tsx` in `src/components/ui/`), header, footer and social links, submit and suggest links, the data license, category filters, the map's starting view | `src/site.config.ts` |
 | Logo | `public/logo.png` (square) |
 | Share preview image | `public/share-preview.png` (1200×630), with its alt text in `src/site.config.ts`. Needs [`PRODUCTION_URL`](../README.md#frontend-settings) |
 | Category icons | `public/icons/need_categories/` (below) |
@@ -29,7 +29,7 @@ What belongs to Mutual Aid NYC is in these places. Change them to run the direct
 
 Leave `submitUrl`, `suggestUrl`, `newsletterUrl` or `dataLicense` out of the config to hide it. `suggestFormUrl` is optional (see below); without it, service and organization pages link to `suggestUrl`. If you change `dataLicense`, change `[license]` in `../api.toml` too.
 
-**Suggest change form.** `suggestFormUrl` puts a "suggest change" form on each service's and organization's page. It's a function that returns the form's embed URL. It's given the organization's name and, on a service's page, the service's name, in case your form can be prefilled:
+**Suggest change form.** `suggestFormUrl` puts a "suggest change" form at the end of each service's and organization's page. It's a function that returns the form's embed URL. It's given the organization's name and, on a service's page, the service's name, in case your form can be prefilled:
 
 ```ts
 // The same form everywhere
@@ -40,11 +40,11 @@ suggestFormUrl: (organization = '') =>
     `https://example.org/change-form?organization=${encodeURIComponent(organization)}`,
 ```
 
-The form's site must allow embedding. The frame's height is set in `src/components/ui/SuggestChange.tsx`; change it if your form is longer or shorter.
+The form's site must allow embedding. An Airtable form's frame resizes to fit it; for any other form, set the height in `src/components/ui/SuggestChange.tsx`.
 
 **Category filters.** `categories` in the config lists the taxonomies the site shows, each with its filter's label and URL param (`category` or `community`; the param also sets the tags' color). The names must match `taxonomies` in the data; one that doesn't fails the site build. If you rename a taxonomy in Airtable, change it here too; until then the last deployed site stays up. The home page's category tiles come from the first taxonomy in the list (for MANYC, "MANYC Need": Food, Housing and so on). A taxonomy you leave out of `categories` gets no filter or tags, but people can still search by its category names.
 
-**Category icons.** The home page's category tiles show `<slug>.png` from `public/icons/need_categories/`. The slug is the category name in lowercase with each run of other characters replaced by `-` ("Delivery/Transport" → `delivery-transport.png`). Square PNG, at least 60×60, shown at 32–40px, with empty alt text because the name is beside it. A category without an icon shows a plain circle. Renaming a category in Airtable means renaming its icon.
+**Category icons.** The home page's category tiles show `<slug>.png` from `public/icons/need_categories/`. The slug is the category name in lowercase with each run of other characters replaced by `-` ("Delivery/Transport" → `delivery-transport.png`). Square PNG, at least 60×60, shown at 28–40px, with empty alt text because the name is beside it. A category without an icon shows a plain circle. Renaming a category in Airtable means renaming its icon.
 
 **Search synonyms.** `src/search-synonyms.json` is a list of groups of single words; a search for any word in a group also finds the others, as whole words, ranked after what was typed (`["lawyer", "attorney"]`). Lowercase, no punctuation. Words under 5 letters don't get a plural. Renaming a category in Airtable means checking this file.
 
@@ -60,6 +60,10 @@ The form's site must allow embedding. The frame's height is set in `src/componen
 From `../dist` by default (`SITE_DATA_DIR` to change it). Missing files fail the build.
 
 The API docs page (`/api-docs`) is built from `../static_build/openapi.json` by `src/lib/openapi.ts`, not from `dist/`, so a branch's preview shows that branch's description. A response or parameter the page can't show fails the build.
+
+## My list
+
+Visitors add services to their own list, then share or copy it as text, print it or download a CSV from `/list`. Share shows only in browsers with a share menu. The list is in `sessionStorage` (`src/lib/savedList.ts`): this browser tab only. `DETAILS` in `src/lib/listFile.ts` sets what the page, text and CSV include about each service; visitors can leave out details with the "Include" menu. The `/list` page holds every service and the browser makes the text and files, so the site never receives what's on a list.
 
 ## Search
 

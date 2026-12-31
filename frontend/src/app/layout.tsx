@@ -71,7 +71,8 @@ export default function RootLayout({
                 </a>
                 <Header />
                 <LibraryNav />
-                <main id="main-content" className="flex-1">
+                {/* A column, so on a short page `ShareSection` (`mt-auto`) sits against the footer. */}
+                <main id="main-content" className="flex flex-1 flex-col print:block">
                     {children}
                 </main>
                 <Footer />

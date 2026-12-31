@@ -4,11 +4,13 @@ import { useEffect, useState, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { MapContainer } from '@/components/map/MapContainer';
 import { ServiceCard } from '@/components/services/ServiceCard';
+import { CheckboxList } from '@/components/ui/CheckboxList';
 import { CountLine } from '@/components/ui/CountLine';
 import { Icon } from '@/components/ui/Icon';
 import { InlineSelect } from '@/components/ui/InlineSelect';
 import { NoMatchNote } from '@/components/ui/NoMatchNote';
 import { Pagination, PerPage, paginate } from '@/components/ui/Pagination';
+import { Toggle } from '@/components/ui/Toggle';
 import { resources } from '@/lib/format';
 import { rememberOnDetailClick } from '@/lib/listUrl';
 import { noMatchHelp, search, SERVICE_FIELDS } from '@/lib/search';
@@ -74,7 +76,7 @@ interface Filter<K extends keyof State> {
 type MultiFilter = Filter<(typeof MULTI)[number]>;
 const CATEGORIES = site.categories.map(({ param, ...c }) => ({ ...c, key: param }));
 // The panel spells out what "area" means; chips keep it short.
-const AREA: MultiFilter = { key: 'area', label: 'Area', field: 'Who it’s for (area)' };
+const AREA: MultiFilter = { key: 'area', label: 'Area', field: 'Area it’s for' };
 const ADDRESS: Filter<'address'> = { key: 'address', label: 'Address' };
 const FILTERS: (MultiFilter | typeof ADDRESS)[] = [...CATEGORIES, AREA, ADDRESS];
 
@@ -282,35 +284,26 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
         focusCount();
     };
 
-    const searchInput = (id: string, className: string) => (
+    const searchInput = (id: string) => (
         <input
             id={id}
             type="text"
             value={state.q}
             onChange={(e) => update({ q: e.target.value })}
             placeholder="Search resources"
-            className={className}
+            className={FIELD}
         />
     );
 
-    /** List or Map: beside the Filters button on phones, above the results otherwise. */
-    const viewToggle = (className: string) => (
-        <div
-            role="group"
-            aria-label="Show results as"
-            className={`${className} border border-muted bg-card-bg`}
-        >
-            {(['', 'map'] as const).map((view) => (
-                <button
-                    key={view}
-                    onClick={() => showView(view)}
-                    aria-pressed={isMap === (view === 'map')}
-                    className={`px-4.5 py-2 font-semibold ${isMap === (view === 'map') ? 'bg-secondary text-white' : 'text-secondary'}`}
-                >
-                    {view ? 'Map' : 'List'}
-                </button>
-            ))}
-        </div>
+    /** List or Map: beside the Filters button on phones, the page heading otherwise. */
+    const viewToggle = (className?: string) => (
+        <Toggle
+            label="Show results as"
+            options={['List', 'Map']}
+            picked={isMap ? 'Map' : 'List'}
+            onPick={(view) => showView(view === 'Map' ? 'map' : '')}
+            className={className}
+        />
     );
 
     /**
@@ -341,29 +334,13 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
                             className="w-4 h-4 shrink-0 text-secondary group-open:rotate-180"
                         />
                     </summary>
-                    <fieldset className="border border-t-0 border-muted bg-card-bg px-3 py-1">
-                        <legend className="sr-only">{name}</legend>
-                        {options.map((option) => (
-                            <label
-                                key={option}
-                                className="flex cursor-pointer items-start gap-2 py-1.5"
-                            >
-                                <input
-                                    type="checkbox"
-                                    checked={picked.includes(option)}
-                                    onChange={(e) =>
-                                        update({
-                                            [filter.key]: e.target.checked
-                                                ? [...picked, option]
-                                                : picked.filter((v) => v !== option),
-                                        } as Partial<State>)
-                                    }
-                                    className="mt-0.5 size-4.5 shrink-0 accent-secondary"
-                                />
-                                {option}
-                            </label>
-                        ))}
-                    </fieldset>
+                    <CheckboxList
+                        legend={name}
+                        options={options}
+                        picked={picked}
+                        onChange={(to) => update({ [filter.key]: to } as Partial<State>)}
+                        className="border border-t-0 border-muted bg-card-bg px-3 py-1"
+                    />
                 </details>
                 {help && (
                     <p id={helpId} className="mt-1 text-sm leading-tight">
@@ -414,18 +391,18 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
             onClickCapture={rememberOnDetailClick('/services')}
         >
             <div className={`${BAR} mb-4`} />
-            <h1 className="mb-6">Resources</h1>
+            <div className="mb-6 flex items-end justify-between gap-6">
+                <h1>Resources</h1>
+                {viewToggle('max-md:hidden')}
+            </div>
 
             {/* Phones: search on its own, then the Filters button for the filters, and List/Map. */}
-            <div className="md:hidden mb-4 bg-section-alt p-3">
+            <div className="md:hidden mb-4 bg-panel p-3">
                 <form role="search" onSubmit={handleSearchSubmit}>
                     <label htmlFor="search-resources-phone" className="sr-only">
                         Search resources
                     </label>
-                    {searchInput(
-                        'search-resources-phone',
-                        'w-full rounded-full border border-muted bg-card-bg px-4 py-2.5 text-base',
-                    )}
+                    {searchInput('search-resources-phone')}
                 </form>
                 <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                     <button
@@ -439,14 +416,14 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
                         {/* As text, so it doesn't rely on color. */}
                         {applied.length > 0 && ` (${applied.length})`}
                     </button>
-                    {viewToggle('flex')}
+                    {viewToggle()}
                 </div>
             </div>
 
             <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:gap-8 md:items-start">
                 <div
                     id="filters-panel"
-                    className={`${isFiltersOpen ? 'block' : 'hidden'} md:block mb-4 md:mb-0 bg-section-alt p-5 md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:overflow-y-auto`}
+                    className={`${isFiltersOpen ? 'block' : 'hidden'} md:block mb-4 md:mb-0 bg-panel p-5 md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:overflow-y-auto`}
                 >
                     <h2 className="text-xl mb-4">Filters</h2>
                     <form
@@ -457,7 +434,7 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
                         <label htmlFor="search-resources" className={LABEL}>
                             Search
                         </label>
-                        {searchInput('search-resources', FIELD)}
+                        {searchInput('search-resources')}
                     </form>
                     {CATEGORIES.map(
                         (c) => categories[c.key].length > 0 && multi(c, c.all, categories[c.key]),
@@ -467,7 +444,7 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
                             AREA,
                             'All areas',
                             serviceAreas,
-                            'Where a resource is offered, not where it is located.',
+                            'The area a resource is for, not its address.',
                         )}
                     {select(
                         ADDRESS,
@@ -481,14 +458,13 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
                     <h2 id="results-heading" className="sr-only">
                         Results
                     </h2>
-                    <div className="mb-4">
-                        <div className="flex items-center justify-between gap-6">
+                    <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+                        <div className="mr-auto">
                             <CountLine ref={countRef} text={countText} status={countStatus} />
-                            {viewToggle('hidden md:flex')}
                         </div>
                         {/* The map shows every result, in no order. */}
                         {!isMap && (
-                            <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 empty:hidden">
+                            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 empty:hidden">
                                 {total > 1 && sorts.length > 1 && (
                                     <InlineSelect
                                         label="Sort by"
