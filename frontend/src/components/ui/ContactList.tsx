@@ -23,7 +23,7 @@ interface ContactListProps {
 }
 
 /**
- * A detail page's contact information, phone first: a white box, with when it was last
+ * A detail page's contact information, website first: a white box, with when it was last
  * checked and a link to the "Suggest a change" section. Only that last line when there's no
  * contact information.
  */
@@ -75,6 +75,15 @@ export function ContactList({
     return (
         <div className={`${TEXT_BOX} mt-6`}>
             <dl className="flex flex-wrap gap-x-12 gap-y-5">
+                {website && (
+                    <Entry label="Website">
+                        <WebsiteLink
+                            href={website}
+                            name={name}
+                            className="underline hover:no-underline"
+                        />
+                    </Entry>
+                )}
                 {phones.length > 0 && (
                     <Entry label="Phone">
                         {phones.map((phone) => (
@@ -109,15 +118,6 @@ export function ContactList({
                                 </ExternalLink>
                             </div>
                         ))}
-                    </Entry>
-                )}
-                {website && (
-                    <Entry label="Website">
-                        <WebsiteLink
-                            href={website}
-                            name={name}
-                            className="underline hover:no-underline"
-                        />
                     </Entry>
                 )}
             </dl>
