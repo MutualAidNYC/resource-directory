@@ -70,7 +70,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                     <p className={`${BRAND_LABEL} text-[15px]`}>Resource</p>
                     <ListButton id={id} name={service.name} withText />
                 </div>
-                <h1>{service.name}</h1>
+                <h1 className="detail-heading">{service.name}</h1>
 
                 {/* Organization, linked to its page */}
                 {organization && (

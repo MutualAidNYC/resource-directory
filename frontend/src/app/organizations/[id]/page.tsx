@@ -73,7 +73,7 @@ export default async function OrganizationDetailPage({ params }: OrganizationDet
         <>
             <div className={`${PAGE} pt-10 pb-16`}>
                 <p className={`${BRAND_LABEL} text-[15px] mb-2`}>Group / Organization</p>
-                <h1>{organization.name}</h1>
+                <h1 className="detail-heading">{organization.name}</h1>
 
                 <ContactList
                     name={organization.name}

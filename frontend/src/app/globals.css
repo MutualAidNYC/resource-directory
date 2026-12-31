@@ -87,8 +87,14 @@
         text-wrap: balance;
     }
 
+    /* A service's or organization's name: often long, so smaller on phones. */
+    .detail-heading {
+        font-size: 28px;
+    }
+
     @media (width >= 48rem) {
-        h1 {
+        h1,
+        .detail-heading {
             font-size: 48px;
         }
     }
