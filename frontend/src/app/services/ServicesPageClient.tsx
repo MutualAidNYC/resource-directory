@@ -76,7 +76,7 @@ interface Filter<K extends keyof State> {
 type MultiFilter = Filter<(typeof MULTI)[number]>;
 const CATEGORIES = site.categories.map(({ param, ...c }) => ({ ...c, key: param }));
 // The panel spells out what "area" means; chips keep it short.
-const AREA: MultiFilter = { key: 'area', label: 'Area', field: 'Who it’s for (area)' };
+const AREA: MultiFilter = { key: 'area', label: 'Area', field: 'Area it’s for' };
 const ADDRESS: Filter<'address'> = { key: 'address', label: 'Address' };
 const FILTERS: (MultiFilter | typeof ADDRESS)[] = [...CATEGORIES, AREA, ADDRESS];
 
@@ -284,14 +284,14 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
         focusCount();
     };
 
-    const searchInput = (id: string, className: string) => (
+    const searchInput = (id: string) => (
         <input
             id={id}
             type="text"
             value={state.q}
             onChange={(e) => update({ q: e.target.value })}
             placeholder="Search resources"
-            className={className}
+            className={FIELD}
         />
     );
 
@@ -397,15 +397,12 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
             </div>
 
             {/* Phones: search on its own, then the Filters button for the filters, and List/Map. */}
-            <div className="md:hidden mb-4 bg-section-alt p-3">
+            <div className="md:hidden mb-4 bg-panel p-3">
                 <form role="search" onSubmit={handleSearchSubmit}>
                     <label htmlFor="search-resources-phone" className="sr-only">
                         Search resources
                     </label>
-                    {searchInput(
-                        'search-resources-phone',
-                        'w-full rounded-full border border-muted bg-card-bg px-4 py-2.5 text-base',
-                    )}
+                    {searchInput('search-resources-phone')}
                 </form>
                 <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                     <button
@@ -426,7 +423,7 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
             <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:gap-8 md:items-start">
                 <div
                     id="filters-panel"
-                    className={`${isFiltersOpen ? 'block' : 'hidden'} md:block mb-4 md:mb-0 bg-section-alt p-5 md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:overflow-y-auto`}
+                    className={`${isFiltersOpen ? 'block' : 'hidden'} md:block mb-4 md:mb-0 bg-panel p-5 md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:overflow-y-auto`}
                 >
                     <h2 className="text-xl mb-4">Filters</h2>
                     <form
@@ -437,7 +434,7 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
                         <label htmlFor="search-resources" className={LABEL}>
                             Search
                         </label>
-                        {searchInput('search-resources', FIELD)}
+                        {searchInput('search-resources')}
                     </form>
                     {CATEGORIES.map(
                         (c) => categories[c.key].length > 0 && multi(c, c.all, categories[c.key]),
@@ -447,7 +444,7 @@ export default function ServicesPageClient({ services, categories, serviceAreas 
                             AREA,
                             'All areas',
                             serviceAreas,
-                            'Where a resource is offered, not where it is located.',
+                            'The area a resource is for, not its address.',
                         )}
                     {select(
                         ADDRESS,

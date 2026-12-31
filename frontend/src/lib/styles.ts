@@ -6,7 +6,10 @@ export const PAGE = 'mx-auto w-full max-w-(--default-content-width) px-4';
 /** A white card with a thin border, square. Add padding and anything else per use. */
 export const CARD = 'border border-card-border bg-card-bg';
 
-/** A featured block's frame (category tiles, maps): 4px teal tint, decorative. */
+/** A detail page's white box of text (contact information, "About"). */
+export const TEXT_BOX = `${CARD} px-4 py-5 md:px-7 md:py-6`;
+
+/** A featured block's frame (category tiles, the services map): 4px teal tint, decorative. */
 export const FRAME = 'border-4 border-secondary-border';
 
 /** A title that's a link (map popups, My list). */
@@ -15,6 +18,13 @@ export const TITLE_LINK =
 
 /** A Francois One label ("Resource", "Type of aid"). Add the size per use. */
 export const BRAND_LABEL = 'font-label uppercase tracking-[0.04em] text-secondary';
+
+/** A large section heading: the home page's "Find what you need", and `ShareSection`'s. */
+export const SECTION_HEADING = 'text-[26px] leading-[1.1] font-black text-balance md:text-[34px]';
+
+/** A link on the purple `ShareSection`: yellow, because red is too dark there. */
+export const SHARE_SECTION_LINK =
+    'font-bold text-highlight underline decoration-2 underline-offset-4 hover:text-white';
 
 /** The short red bar above a list page's h1 (brand guide). */
 export const BAR = 'h-1.5 w-16 bg-accent-bright';
