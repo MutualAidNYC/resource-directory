@@ -10,7 +10,7 @@ export interface Detail {
     values: (service: ListedService) => string[];
     /** Kept with "Contact info only": whose it is, and how to reach it. */
     contact?: boolean;
-    /** Not a choice in the Show menu. */
+    /** Not a choice in the Include menu. */
     always?: boolean;
     /** What the page links it as. */
     link?: 'phone' | 'email' | 'website';
@@ -39,7 +39,7 @@ export const DETAILS: Detail[] = [
             return filled(names.join(', '));
         },
     })),
-    { label: 'Who it’s for (area)', values: (s) => filled(s.service_areas.join(', ')) },
+    { label: 'Area it’s for', values: (s) => filled(s.service_areas.join(', ')) },
     {
         label: 'Phone',
         values: (s) => s.phones.map((phone) => phoneLink(phone).text),
@@ -59,7 +59,7 @@ export const UNNAMED = 'My resources list';
 /** Who to credit, in everything made from a list. */
 export const LIBRARY = `${site.owner.name} ${site.name}`;
 
-export const CHECK_FIRST = 'Details can change, so check before you go.';
+export const CHECK_FIRST = 'Details may have changed since they were last checked.';
 
 /** A list's order: by organization, then name. No organization goes last. */
 export const byOrganization = (a: ListedService, b: ListedService): number =>

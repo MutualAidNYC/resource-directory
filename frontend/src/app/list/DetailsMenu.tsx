@@ -21,7 +21,7 @@ interface DetailsMenuProps {
 }
 
 /**
- * "Show All details ⌄": opens into quick picks and a checkbox for each choice. The menu is
+ * "Include All details ⌄": opens into quick picks and a checkbox for each choice. The menu is
  * placed by the nearest `relative` parent, so it can be as wide as the page on phones.
  */
 export function DetailsMenu({ hidden, onChange }: DetailsMenuProps) {
@@ -40,14 +40,14 @@ export function DetailsMenu({ hidden, onChange }: DetailsMenuProps) {
                 onClick={() => setOpen((v) => !v)}
                 className="flex items-center gap-2"
             >
-                Show{' '}
+                Include{' '}
                 <span className="flex items-center gap-1.5 border-b border-secondary py-1 font-semibold text-secondary">
                     {quickPick ?? `${shown.length} of ${ALL.length} details`}
                     <Icon name="chevron-down" className={`w-4 h-4 ${open ? 'rotate-180' : ''}`} />
                 </span>
             </button>
             {open && (
-                <div className="absolute right-0 top-full z-20 mt-1.5 w-full border border-muted bg-card-bg p-2 sm:w-72">
+                <div className="absolute right-0 top-full z-20 mt-1.5 w-full border border-muted bg-card-bg p-2 sm:w-max">
                     <Toggle
                         label="Quick picks"
                         options={Object.keys(QUICK_PICKS)}
@@ -55,7 +55,7 @@ export function DetailsMenu({ hidden, onChange }: DetailsMenuProps) {
                         onPick={(name) => show(QUICK_PICKS[name]!)}
                     />
                     <CheckboxList
-                        legend="Details to show"
+                        legend="Details to include"
                         options={ALL}
                         picked={shown}
                         onChange={show}
