@@ -53,7 +53,7 @@ it.each([
     [['Community'], `${choices - 1} of ${choices} details`],
 ])('says what the list includes with %j hidden', (hidden, says) => {
     const html = renderToStaticMarkup(createElement(DetailsMenu, { hidden, onChange: () => {} }));
-    expect(html.replace(/<[^>]+>/g, '')).toBe(`Include ${says}`);
+    expect(html.split(/<[^>]+>/).join('')).toBe(`Include ${says}`);
 });
 
 describe('toCsv', () => {
